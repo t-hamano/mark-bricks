@@ -13,9 +13,13 @@ import { trackMarpContext } from './marp-context';
 import { MarpPreview } from './marp-preview';
 import { showCommandQuickPick } from './quick-pick';
 
+// No-op commands bound in `package.json` to shortcuts the visual editor handles
+// itself, so the keys that the webview forwards do not also run VS Code's
+// commands, such as undo or toggling the sidebar with the bold shortcut.
 const SHADOWED_COMMANDS = [
 	'markBricks.suppressUndo',
 	'markBricks.suppressRedo',
+	'markBricks.suppressToggleSidebar',
 ];
 
 function resolveActiveResource(): vscode.Uri | undefined {

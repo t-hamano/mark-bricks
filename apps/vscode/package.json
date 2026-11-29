@@ -118,6 +118,12 @@
 				"command": "markBricks.suppressRedo",
 				"key": "ctrl+y",
 				"when": "activeCustomEditorId == 'markBricks.visualEditor' && !isMac"
+			},
+			{
+				"command": "markBricks.suppressToggleSidebar",
+				"key": "ctrl+b",
+				"mac": "cmd+b",
+				"when": "activeCustomEditorId == 'markBricks.visualEditor'"
 			}
 		],
 		"configuration": {
