@@ -84,10 +84,28 @@ describe( 'aiPlatform', () => {
 		expect( await modelOfRequest() ).toBe( 'claude-opus-5-5' );
 	} );
 
-	it( 'uses the default model when the chosen one is no longer listed', async () => {
+	it( 'forgets a chosen model that is no longer listed, and says so', async () => {
 		dispatch( preferencesStore ).set( 'mark-bricks', 'aiModels', {
 			anthropic: 'claude-opus-4-8',
+			openai: 'gpt-6.1-terra',
 		} );
+		await expect(
+			aiPlatform.chat( {
+				system: '',
+				messages: [ { role: 'user', text: 'Hello' } ],
+				onEvent: () => {},
+				signal: new AbortController().signal,
+			} )
+		).rejects.toThrow(
+			'The model claude-opus-4-8 is no longer available, so no model is selected.'
+		);
+		expect( invoke ).not.toHaveBeenCalledWith(
+			'ai_request',
+			expect.anything()
+		);
+		expect(
+			select( preferencesStore ).get( 'mark-bricks', 'aiModels' )
+		).toEqual( { openai: 'gpt-6.1-terra' } );
 		expect( await modelOfRequest() ).toBe( DEFAULT_MODEL );
 	} );
 
