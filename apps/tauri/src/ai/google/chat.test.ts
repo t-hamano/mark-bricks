@@ -91,7 +91,7 @@ describe( 'createChat with Google Gemini', () => {
 		expect( joinText( events ) ).toBe( '見出しは2つあります。' );
 		expect( bodies ).toEqual( [
 			{
-				model: 'gemini-3.6-flash',
+				model: 'gemini-4-hydrogen',
 				systemInstruction: { parts: [ { text: 'System prompt' } ] },
 				contents: [
 					{ role: 'user', parts: [ { text: 'Make it shorter' } ] },
@@ -110,7 +110,10 @@ describe( 'createChat with Google Gemini', () => {
 				],
 				toolConfig: { functionCallingConfig: { mode: 'AUTO' } },
 				generationConfig: {
-					thinkingConfig: { includeThoughts: true },
+					thinkingConfig: {
+						includeThoughts: true,
+						thinkingLevel: 'low',
+					},
 				},
 			},
 		] );

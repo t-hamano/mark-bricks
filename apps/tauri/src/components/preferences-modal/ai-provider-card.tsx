@@ -2,7 +2,7 @@
  * External dependencies
  */
 import { openUrl } from '@tauri-apps/plugin-opener';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 /**
  * WordPress dependencies
@@ -18,7 +18,6 @@ import {
 	Link,
 	Notice,
 	SelectControl,
-	Spinner,
 	Stack,
 	Text,
 } from '@wordpress/ui';
@@ -26,14 +25,9 @@ import {
 /**
  * Internal dependencies
  */
-import { PROVIDERS, type AiProvider } from '../../ai/providers';
-import {
-	checkApiKey,
-	deleteApiKey,
-	listModels,
-	saveApiKey,
-	type AiModel,
-} from '../../ai/settings';
+import type { AiModel } from '../../ai/provider';
+import { isListedModel, PROVIDERS, type AiProvider } from '../../ai/providers';
+import { checkApiKey, deleteApiKey, saveApiKey } from '../../ai/settings';
 
 type Props = {
 	provider: AiProvider;
@@ -57,12 +51,6 @@ type KeyStatus =
 	| { kind: 'deleted' }
 	| { kind: 'error'; message: string };
 
-type Models =
-	| { kind: 'none' }
-	| { kind: 'loading' }
-	| { kind: 'loaded'; models: AiModel[] }
-	| { kind: 'error'; message: string };
-
 type ModelItem = { value: string; label: string };
 
 /**
@@ -77,46 +65,27 @@ const SAVED_KEY_MASK = '•'.repeat( 24 );
 export const DEFAULT_MODEL_ITEM = 'default';
 
 /**
- * The name of a model, or its id when the API key's models do not list it.
+ * The items of the model list: the default model first, then the
+ * provider's models.
  *
- * @param models The models the API key can use.
- * @param id     The model's id.
- */
-function getModelName( models: AiModel[], id: string ) {
-	return models.find( ( model ) => model.id === id )?.displayName ?? id;
-}
-
-/**
- * The items of the model list: the default model first, then the models the
- * API key can use. A chosen model that is not listed stays, so the setting
- * is not lost while the list cannot be loaded.
- *
- * @param models       The models the API key can use.
- * @param chosen       The chosen model's id, or an empty string.
+ * @param models       The provider's models.
  * @param defaultModel The id of the provider's default model.
  */
-export function getModelItems(
-	models: AiModel[],
-	chosen: string,
-	defaultModel: string
-) {
+export function getModelItems( models: AiModel[], defaultModel: string ) {
 	const items: ModelItem[] = [
 		{
 			value: DEFAULT_MODEL_ITEM,
 			label: sprintf(
-				/* translators: %s: The name of the default AI model. */
+				/* translators: %s: The id of the default AI model, such as claude-sonnet-5-5. */
 				__( 'Default (%s)', 'mark-bricks' ),
-				getModelName( models, defaultModel )
+				defaultModel
 			),
 		},
 		...models.map( ( model ) => ( {
 			value: model.id,
-			label: model.displayName,
+			label: model.id,
 		} ) ),
 	];
-	if ( chosen && ! models.some( ( model ) => model.id === chosen ) ) {
-		items.push( { value: chosen, label: chosen } );
-	}
 	return items;
 }
 
@@ -133,34 +102,6 @@ export function AiProviderCard( {
 	const [ keyStatus, setKeyStatus ] = useState< KeyStatus >( {
 		kind: 'idle',
 	} );
-	const [ models, setModels ] = useState< Models >( { kind: 'none' } );
-
-	// Counts the model requests, so that the answer to a request made for a
-	// key that was since replaced or deleted is ignored.
-	const modelsRequest = useRef( 0 );
-
-	const loadModels = useCallback( async () => {
-		const request = ++modelsRequest.current;
-		setModels( { kind: 'loading' } );
-		let next: Models;
-		try {
-			next = { kind: 'loaded', models: await listModels( provider ) };
-		} catch ( error ) {
-			next = { kind: 'error', message: ( error as Error ).message };
-		}
-		if ( request === modelsRequest.current ) {
-			setModels( next );
-		}
-	}, [ provider ] );
-
-	useEffect( () => {
-		if ( hasKey ) {
-			loadModels();
-		} else {
-			modelsRequest.current++;
-			setModels( { kind: 'none' } );
-		}
-	}, [ hasKey, loadModels ] );
 
 	const onSave = async () => {
 		setKeyStatus( { kind: 'busy' } );
@@ -197,12 +138,13 @@ export function AiProviderCard( {
 	};
 
 	const isBusy = keyStatus.kind === 'busy';
-	const loadedModels = models.kind === 'loaded' ? models.models : [];
 	const modelItems = getModelItems(
-		loadedModels,
-		model,
+		providerInfo.models,
 		providerInfo.defaultModel
 	);
+	// A model chosen before the list changed is no longer used, and the
+	// assistant sends no message until another one is chosen.
+	const isUnlisted = !! model && ! isListedModel( provider, model );
 	const keyHost = new URL( providerInfo.keyUrl ).host;
 	const usageHost = new URL( providerInfo.usageUrl ).host;
 
@@ -365,57 +307,44 @@ export function AiProviderCard( {
 							</Notice.Description>
 						</Notice.Root>
 					) }
-					{ hasKey &&
-						( models.kind === 'loading' ? (
-							<Spinner
-								aria-label={ __(
-									'Loading the models…',
-									'mark-bricks'
-								) }
-							/>
-						) : (
-							<SelectControl
-								size="compact"
-								label={ __( 'Model', 'mark-bricks' ) }
-								items={ modelItems }
-								value={
-									modelItems.find(
-										( item ) =>
-											item.value ===
-											( model || DEFAULT_MODEL_ITEM )
-									) ?? null
+					{ hasKey && (
+						<SelectControl
+							size="compact"
+							label={ __( 'Model', 'mark-bricks' ) }
+							items={ modelItems }
+							value={
+								modelItems.find(
+									( item ) =>
+										item.value ===
+										( model || DEFAULT_MODEL_ITEM )
+								) ?? null
+							}
+							isItemEqualToValue={ ( a, b ) =>
+								a.value === b.value
+							}
+							onValueChange={ ( item ) => {
+								if ( item ) {
+									onModelChange(
+										item.value === DEFAULT_MODEL_ITEM
+											? ''
+											: ( item.value ?? '' )
+									);
 								}
-								isItemEqualToValue={ ( a, b ) =>
-									a.value === b.value
-								}
-								onValueChange={ ( item ) => {
-									if ( item ) {
-										onModelChange(
-											item.value === DEFAULT_MODEL_ITEM
-												? ''
-												: ( item.value ?? '' )
-										);
-									}
-								} }
-							/>
-						) ) }
-					{ hasKey && models.kind === 'error' && (
+							} }
+						/>
+					) }
+					{ hasKey && isUnlisted && (
 						<Notice.Root intent="warning">
 							<Notice.Description>
 								{ sprintf(
-									/* translators: %s: Why the models could not be loaded. */
+									/* translators: %s: The id of the AI model that was chosen, such as claude-opus-4-8. */
 									__(
-										'The models could not be loaded: %s',
+										'The model %s is no longer available, so no model is selected. Choose a model to use the AI Assistant.',
 										'mark-bricks'
 									),
-									models.message
+									model
 								) }
 							</Notice.Description>
-							<Notice.Actions>
-								<Notice.ActionButton onClick={ loadModels }>
-									{ __( 'Try again', 'mark-bricks' ) }
-								</Notice.ActionButton>
-							</Notice.Actions>
 						</Notice.Root>
 					) }
 				</Stack>

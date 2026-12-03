@@ -532,7 +532,6 @@ pub fn run() {
             api_key::has_ai_api_key,
             ai_request::ai_request,
             ai_request::cancel_ai_request,
-            ai_request::list_ai_models,
             ai_request::check_ai_api_key
         ])
         .build(ctx)

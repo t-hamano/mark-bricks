@@ -9,12 +9,44 @@ import type { AiActivity, AiMessage, AiUsage } from '@mark-bricks/editor/ai';
 import type { AiError } from './error';
 
 /**
- * A model the API key can use.
+ * A model the assistant can use.
  */
 export type AiModel = {
 	id: string;
-	displayName: string;
+	/**
+	 * Whether the model is used when none is chosen. One model of each
+	 * provider is the default.
+	 */
+	isDefault?: boolean;
+	/**
+	 * How much the model reasons before it answers, sent with each request.
+	 * Omitted for a model that does not take it, which then uses its own
+	 * default.
+	 */
+	effort?: 'low' | 'medium' | 'high';
 };
+
+/**
+ * Finds the default model of a list.
+ *
+ * @param models The models, one of them the default.
+ * @return The default model's id.
+ */
+export function getDefaultModel( models: AiModel[] ): string {
+	const model = models.find( ( option ) => option.isDefault ) ?? models[ 0 ];
+	return model.id;
+}
+
+/**
+ * Finds the reasoning effort of a model.
+ *
+ * @param models The models.
+ * @param id     The model's id.
+ * @return The effort, or `undefined` when the model has none set.
+ */
+export function getEffort( models: AiModel[], id: string ) {
+	return models.find( ( model ) => model.id === id )?.effort;
+}
 
 /**
  * A finished answer, as the provider read it.
@@ -49,6 +81,10 @@ export type AiProviderAdapter = {
 	 * The provider's name, which is not translated.
 	 */
 	name: string;
+	/**
+	 * The models the assistant can use, in the order the settings list them.
+	 */
+	models: AiModel[];
 	/**
 	 * The model used when none is chosen.
 	 */
@@ -109,11 +145,4 @@ export type AiProviderAdapter = {
 	 * @param body   The response's body.
 	 */
 	createHttpError: ( status: number, body: string ) => AiError;
-	/**
-	 * Keeps the models the assistant can use, when the provider lists
-	 * others too. Omitted when every listed model can be used.
-	 *
-	 * @param models The models of the API key.
-	 */
-	filterModels?: ( models: AiModel[] ) => AiModel[];
 };
