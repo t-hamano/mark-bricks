@@ -260,7 +260,7 @@ describe( 'AiPanel', () => {
 		expect(
 			card( 'anthropic' ).querySelector( '[role="combobox"]' )
 				?.textContent
-		).toContain( 'Default (claude-sonnet-5-5)' );
+		).not.toContain( 'claude' );
 	} );
 
 	it( 'shows no notice for a listed model', async () => {

@@ -61,20 +61,3 @@ export function isListedModel( provider: AiProvider, model: string ): boolean {
 		( option ) => option.id === model
 	);
 }
-
-/**
- * Reads the model chosen for a provider from the preferences, when the
- * provider still lists it.
- *
- * @param models   The saved models, by provider.
- * @param provider The provider.
- * @return The model's id, or an empty string for the default model, also
- *         when the chosen model is no longer listed.
- */
-export function getListedModelOf(
-	models: unknown,
-	provider: AiProvider
-): string {
-	const model = getModelOf( models, provider );
-	return model && isListedModel( provider, model ) ? model : '';
-}

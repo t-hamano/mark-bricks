@@ -17,7 +17,6 @@ import { createChat } from './chat';
 import { AiError } from './error';
 import { withCustomInstructions } from './instructions';
 import {
-	getListedModelOf,
 	getModelOf,
 	isListedModel,
 	PROVIDERS,
@@ -39,11 +38,11 @@ export function getChosenProvider(): AiProvider {
 
 /**
  * The model chosen in the preferences, or the chosen provider's default
- * model when none is chosen, or the chosen one is no longer listed.
+ * model.
  */
 export function getChosenModel(): string {
 	const provider = getChosenProvider();
-	const model = getListedModelOf(
+	const model = getModelOf(
 		select( preferencesStore ).get( 'mark-bricks', 'aiModels' ),
 		provider
 	);
@@ -56,30 +55,30 @@ export function getChosenModel(): string {
  * settings.
  */
 /**
- * Forgets the model chosen for the provider when the provider no longer
- * lists it, such as after an update changed the list, and tells the user.
- * The next message uses the default model.
+ * Stops the message when the model chosen for the provider is no longer
+ * listed, such as after an update changed the list, so that the user
+ * chooses another one instead of the message going to a model they did not
+ * choose.
  *
  * @param provider The provider.
  */
-function forgetUnlistedModel( provider: AiProvider ) {
-	const models = select( preferencesStore ).get( 'mark-bricks', 'aiModels' );
-	const model = getModelOf( models, provider );
-	if ( ! model || isListedModel( provider, model ) ) {
-		return;
-	}
-	const { [ provider ]: _, ...rest } = models as Record< string, unknown >;
-	dispatch( preferencesStore ).set( 'mark-bricks', 'aiModels', rest );
-	throw new AiError(
-		sprintf(
-			/* translators: %s: The id of the AI model that was chosen, such as claude-opus-4-8. */
-			__(
-				'The model %s is no longer available, so no model is selected. Send your message again to use the default model, or choose a model in the settings.',
-				'mark-bricks'
-			),
-			model
-		)
+function checkChosenModel( provider: AiProvider ) {
+	const model = getModelOf(
+		select( preferencesStore ).get( 'mark-bricks', 'aiModels' ),
+		provider
 	);
+	if ( model && ! isListedModel( provider, model ) ) {
+		throw new AiError(
+			sprintf(
+				/* translators: %s: The id of the AI model that was chosen, such as claude-opus-4-8. */
+				__(
+					'The model %s is no longer available, so no model is selected. Choose a model in the settings.',
+					'mark-bricks'
+				),
+				model
+			)
+		);
+	}
 }
 
 export const aiPlatform: AiPlatform = {
@@ -107,7 +106,7 @@ export const aiPlatform: AiPlatform = {
 		// The provider, the model, and the custom instructions are read for each message, so that the
 		// ones changed during the conversation are used for the next message.
 		const provider = getChosenProvider();
-		forgetUnlistedModel( provider );
+		checkChosenModel( provider );
 		const chat = createChat( {
 			provider: PROVIDERS[ provider ],
 			transport: createTauriTransport( provider ),

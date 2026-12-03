@@ -143,9 +143,8 @@ export function AiProviderCard( {
 		providerInfo.defaultModel
 	);
 	// A model chosen before the list changed is no longer used, and the
-	// default model takes its place until another one is chosen.
+	// assistant sends no message until another one is chosen.
 	const isUnlisted = !! model && ! isListedModel( provider, model );
-	const listedModel = isUnlisted ? '' : model;
 	const keyHost = new URL( providerInfo.keyUrl ).host;
 	const usageHost = new URL( providerInfo.usageUrl ).host;
 
@@ -317,7 +316,7 @@ export function AiProviderCard( {
 								modelItems.find(
 									( item ) =>
 										item.value ===
-										( listedModel || DEFAULT_MODEL_ITEM )
+										( model || DEFAULT_MODEL_ITEM )
 								) ?? null
 							}
 							isItemEqualToValue={ ( a, b ) =>
@@ -340,7 +339,7 @@ export function AiProviderCard( {
 								{ sprintf(
 									/* translators: %s: The id of the AI model that was chosen, such as claude-opus-4-8. */
 									__(
-										'The model %s is no longer available, so no model is selected. The default model is used until you choose one.',
+										'The model %s is no longer available, so no model is selected. Choose a model to use the AI Assistant.',
 										'mark-bricks'
 									),
 									model
