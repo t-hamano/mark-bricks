@@ -88,7 +88,7 @@ describe( 'createChat with OpenAI', () => {
 		expect( joinText( events ) ).toBe( '見出しは2つあります。' );
 		expect( bodies ).toEqual( [
 			{
-				model: 'gpt-6-astra',
+				model: 'gpt-6.2-sol',
 				instructions: 'System prompt',
 				input: [ { role: 'user', content: 'Make it shorter' } ],
 				tools: [
@@ -103,6 +103,7 @@ describe( 'createChat with OpenAI', () => {
 				stream: true,
 				store: false,
 				include: [ 'reasoning.encrypted_content' ],
+				reasoning: { effort: 'low' },
 			},
 		] );
 	} );

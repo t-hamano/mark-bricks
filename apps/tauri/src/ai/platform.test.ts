@@ -79,15 +79,22 @@ describe( 'aiPlatform', () => {
 
 	it( 'uses the model chosen in the preferences', async () => {
 		dispatch( preferencesStore ).set( 'mark-bricks', 'aiModels', {
-			anthropic: 'claude-sonnet-5-5',
+			anthropic: 'claude-opus-5-5',
 		} );
-		expect( await modelOfRequest() ).toBe( 'claude-sonnet-5-5' );
+		expect( await modelOfRequest() ).toBe( 'claude-opus-5-5' );
+	} );
+
+	it( 'uses the default model when the chosen one is no longer listed', async () => {
+		dispatch( preferencesStore ).set( 'mark-bricks', 'aiModels', {
+			anthropic: 'claude-opus-4-8',
+		} );
+		expect( await modelOfRequest() ).toBe( DEFAULT_MODEL );
 	} );
 
 	it( 'uses the model chosen for the chosen provider', async () => {
 		dispatch( preferencesStore ).set( 'mark-bricks', 'aiModels', {
-			anthropic: 'claude-sonnet-5-5',
-			openai: 'gpt-6-mini',
+			anthropic: 'claude-opus-5-5',
+			openai: 'gpt-6.1-terra',
 		} );
 		dispatch( preferencesStore ).set(
 			'mark-bricks',
@@ -96,7 +103,7 @@ describe( 'aiPlatform', () => {
 		);
 		expect( await requestOf() ).toEqual( {
 			provider: 'openai',
-			model: 'gpt-6-mini',
+			model: 'gpt-6.1-terra',
 		} );
 	} );
 

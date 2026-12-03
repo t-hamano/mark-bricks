@@ -15,7 +15,7 @@ import { store as preferencesStore } from '@wordpress/preferences';
 import { createChat } from './chat';
 import { withCustomInstructions } from './instructions';
 import {
-	getModelOf,
+	getListedModelOf,
 	PROVIDERS,
 	toProvider,
 	type AiProvider,
@@ -35,11 +35,11 @@ export function getChosenProvider(): AiProvider {
 
 /**
  * The model chosen in the preferences, or the chosen provider's default
- * model.
+ * model when none is chosen, or the chosen one is no longer listed.
  */
 export function getChosenModel(): string {
 	const provider = getChosenProvider();
-	const model = getModelOf(
+	const model = getListedModelOf(
 		select( preferencesStore ).get( 'mark-bricks', 'aiModels' ),
 		provider
 	);
