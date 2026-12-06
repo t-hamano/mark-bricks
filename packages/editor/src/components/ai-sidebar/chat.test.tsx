@@ -24,12 +24,39 @@ const ai: AiPlatform = {
 	chat: () => Promise.resolve(),
 };
 
+const NOTICE = 'This conversation has grown long';
+
+/**
+ * A conversation with one question and its answer, which used the tokens.
+ *
+ * @param inputTokens The input tokens of the answer.
+ * @param status      The status of the answer.
+ */
+function conversationWith(
+	inputTokens: number,
+	status: 'streaming' | 'done' = 'done'
+): Conversation {
+	return {
+		id: 'conversation',
+		messages: [
+			{ id: 'question', role: 'user', text: 'Question' },
+			{
+				id: 'answer',
+				role: 'assistant',
+				text: 'Answer',
+				status,
+				usage: { inputTokens, outputTokens: 100 },
+			},
+		],
+	};
+}
+
 /**
  * A conversation with one question and an answer that is still streaming.
  *
  * @param answer The answer's text so far.
  */
-function conversationWith( answer: string ): Conversation {
+function streamingConversation( answer: string ): Conversation {
 	return {
 		id: 'conversation',
 		messages: [
@@ -47,6 +74,7 @@ function conversationWith( answer: string ): Conversation {
 describe( 'AiChat', () => {
 	let container: HTMLDivElement;
 	let root: Root;
+	const reset = vi.fn();
 
 	beforeEach( () => {
 		// jsdom has no ResizeObserver, which the message box uses.
@@ -57,6 +85,7 @@ describe( 'AiChat', () => {
 				disconnect() {}
 			}
 		);
+		reset.mockReset();
 		container = document.createElement( 'div' );
 		document.body.appendChild( container );
 		root = createRoot( container );
@@ -71,10 +100,14 @@ describe( 'AiChat', () => {
 	function render( conversation: Conversation ) {
 		const chat: AiChatState = {
 			conversation,
-			isResponding: true,
+			isResponding: conversation.messages.some(
+				( message ) =>
+					message.role === 'assistant' &&
+					message.status === 'streaming'
+			),
 			send: vi.fn(),
 			stop: vi.fn(),
-			reset: vi.fn(),
+			reset,
 		};
 		act( () =>
 			root.render(
@@ -110,18 +143,38 @@ describe( 'AiChat', () => {
 	}
 
 	it( 'follows the answer while the messages are scrolled to the bottom', () => {
-		render( conversationWith( 'One' ) );
+		render( streamingConversation( 'One' ) );
 		const element = messages();
 		scrollTo( element, 800 );
-		render( conversationWith( 'One two' ) );
+		render( streamingConversation( 'One two' ) );
 		expect( element.scrollTop ).toBe( 1000 );
 	} );
 
 	it( 'stays where the user scrolled up to', () => {
-		render( conversationWith( 'One' ) );
+		render( streamingConversation( 'One' ) );
 		const element = messages();
 		scrollTo( element, 300 );
-		render( conversationWith( 'One two' ) );
+		render( streamingConversation( 'One two' ) );
 		expect( element.scrollTop ).toBe( 300 );
+	} );
+
+	it( 'asks to start a new conversation once it has grown long', () => {
+		render( conversationWith( 300000 ) );
+		expect( container.textContent ).toContain( NOTICE );
+		const button = [ ...container.querySelectorAll( 'button' ) ].find(
+			( element ) => element.textContent === 'New conversation'
+		);
+		act( () => button!.click() );
+		expect( reset ).toHaveBeenCalled();
+	} );
+
+	it( 'does not ask while the conversation is short', () => {
+		render( conversationWith( 1000 ) );
+		expect( container.textContent ).not.toContain( NOTICE );
+	} );
+
+	it( 'does not ask while an answer streams', () => {
+		render( conversationWith( 300000, 'streaming' ) );
+		expect( container.textContent ).not.toContain( NOTICE );
 	} );
 } );

@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	conversationReducer,
 	createConversation,
+	getConversationTokens,
 	getLastSeenDocument,
 	toAiMessages,
 	type AssistantChatMessage,
@@ -238,5 +239,34 @@ describe( 'document context', () => {
 				'visual'
 			)
 		).toBeNull();
+	} );
+} );
+
+describe( 'getConversationTokens', () => {
+	it( 'adds up the input and output tokens of the answers', () => {
+		const conversation = run(
+			{ type: 'START', text: 'One' },
+			{
+				type: 'USAGE',
+				usage: {
+					inputTokens: 1000,
+					cachedInputTokens: 800,
+					outputTokens: 50,
+				},
+			},
+			{ type: 'FINISH', status: 'done' },
+			{ type: 'START', text: 'Two' },
+			{ type: 'USAGE', usage: { inputTokens: 2000, outputTokens: 70 } },
+			{ type: 'FINISH', status: 'done' }
+		);
+		expect( getConversationTokens( conversation.messages ) ).toBe( 3120 );
+	} );
+
+	it( 'counts nothing for answers without usage', () => {
+		const conversation = run(
+			{ type: 'START', text: 'One' },
+			{ type: 'FINISH', status: 'stopped' }
+		);
+		expect( getConversationTokens( conversation.messages ) ).toBe( 0 );
 	} );
 } );

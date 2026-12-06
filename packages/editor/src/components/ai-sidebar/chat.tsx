@@ -30,7 +30,12 @@ import {
 /**
  * Internal dependencies
  */
-import type { AssistantChatMessage, ChatMessage } from '../../ai/conversation';
+import {
+	CONVERSATION_TOKEN_LIMIT,
+	getConversationTokens,
+	type AssistantChatMessage,
+	type ChatMessage,
+} from '../../ai/conversation';
 import type { AiChat as AiChatState } from '../../ai/use-ai-chat';
 import type { AiPlatform, AiUsage } from '../../ai/types';
 import { AnswerMarkdown } from './answer-markdown';
@@ -182,7 +187,7 @@ type Props = {
 };
 
 export function AiChat( { ai, chat, selectionSummary }: Props ) {
-	const { conversation, isResponding, send, stop } = chat;
+	const { conversation, isResponding, send, stop, reset } = chat;
 	const [ draft, setDraft ] = useState( '' );
 	const [ hasApiKey, setHasApiKey ] = useState< boolean | null >( null );
 	const messagesRef = useRef< HTMLDivElement >( null );
@@ -244,6 +249,12 @@ export function AiChat( { ai, chat, selectionSummary }: Props ) {
 	}, [ draft ] );
 
 	const canSend = !! draft.trim() && ! isResponding;
+
+	// Shown between answers, so that it does not move while one streams.
+	const isLong =
+		! isResponding &&
+		getConversationTokens( conversation.messages ) >
+			CONVERSATION_TOKEN_LIMIT;
 
 	const submit = async () => {
 		if ( ! canSend ) {
@@ -329,6 +340,21 @@ export function AiChat( { ai, chat, selectionSummary }: Props ) {
 				{ conversation.messages.map( ( message ) => (
 					<Message key={ message.id } message={ message } />
 				) ) }
+				{ isLong && (
+					<Notice.Root intent="warning">
+						<Notice.Description>
+							{ __(
+								'This conversation has grown long, so each message costs more. Start a new conversation to keep the cost down.',
+								'mark-bricks'
+							) }
+						</Notice.Description>
+						<Notice.Actions>
+							<Notice.ActionButton onClick={ reset }>
+								{ __( 'New conversation', 'mark-bricks' ) }
+							</Notice.ActionButton>
+						</Notice.Actions>
+					</Notice.Root>
+				) }
 			</div>
 			<Stack
 				render={ <form onSubmit={ onSubmit } /> }
