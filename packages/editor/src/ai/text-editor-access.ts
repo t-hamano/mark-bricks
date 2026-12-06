@@ -6,6 +6,11 @@ import type { editor as MonacoEditor } from 'monaco-editor';
 /**
  * Internal dependencies
  */
+import {
+	announceChange,
+	HIGHLIGHT_DURATION,
+	TEXT_HIGHLIGHT_CLASS_NAME,
+} from './highlight-changes';
 import type { TextEditorAccess, TextRange } from './text-edit-target';
 
 // `monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges`. Written
@@ -92,6 +97,30 @@ export function getTextEditorAccess(
 				},
 			] );
 			editor.pushUndoStop();
+		},
+
+		highlightRange( range ) {
+			const model = editor.getModel();
+			if ( ! model ) {
+				return;
+			}
+			announceChange();
+			// Removed text leaves nothing to highlight.
+			if ( range.start === range.end ) {
+				return;
+			}
+			const monacoRange = toMonacoRange( model, range );
+			const decorations = editor.createDecorationsCollection( [
+				{
+					range: monacoRange,
+					options: {
+						className: TEXT_HIGHLIGHT_CLASS_NAME,
+						stickiness: NEVER_GROWS_WHEN_TYPING_AT_EDGES,
+					},
+				},
+			] );
+			editor.revealRangeInCenterIfOutsideViewport( monacoRange );
+			setTimeout( () => decorations.clear(), HIGHLIGHT_DURATION );
 		},
 	};
 }

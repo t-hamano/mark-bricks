@@ -29,7 +29,20 @@ export type BlockEditorAccess = {
 	getBlockHierarchyRootClientId: ( clientId: string ) => string;
 	replaceBlocks: ( clientIds: string[], blocks: Block[] ) => void;
 	insertBlocks: ( blocks: Block[], index?: number ) => void;
+	/**
+	 * Shows the user the blocks an edit added, or that the edit changed
+	 * only the front matter when there are none.
+	 */
+	highlightBlocks?: ( clientIds: string[] ) => void;
 };
+
+/**
+ * Lists the client IDs of blocks.
+ *
+ * @param blocks The blocks.
+ */
+const toClientIds = ( blocks: Block[] ) =>
+	blocks.map( ( block ) => block.clientId );
 
 /**
  * Returns the top-level blocks that contain the selected blocks, in
@@ -145,6 +158,7 @@ function replaceText(
 			};
 		}
 		frontMatterAccess.set( next.frontMatter );
+		access.highlightBlocks?.( [] );
 		return { status: 'applied' };
 	}
 
@@ -167,10 +181,12 @@ function replaceText(
 		body.slice( Math.min( from, start ), start ) +
 		markdown +
 		body.slice( end, Math.max( to, end ) );
+	const newBlocks = markdownToBlocks( replaced );
 	access.replaceBlocks(
 		touched.map( ( segment ) => segment.clientId ),
-		markdownToBlocks( replaced )
+		newBlocks
 	);
+	access.highlightBlocks?.( toClientIds( newBlocks ) );
 	return { status: 'applied' };
 }
 
@@ -311,6 +327,7 @@ export function createBlockEditTarget(
 			// are.
 			if ( split.frontMatter !== null && split.body.trim() === '' ) {
 				frontMatterAccess?.set( split.frontMatter );
+				access.highlightBlocks?.( [] );
 				return { status: 'applied' };
 			}
 			const newBlocks = markdownToBlocks( split.body );
@@ -327,6 +344,7 @@ export function createBlockEditTarget(
 			if ( split.frontMatter !== null ) {
 				frontMatterAccess?.merge( split.frontMatter );
 			}
+			access.highlightBlocks?.( toClientIds( newBlocks ) );
 			return { status: 'applied' };
 		},
 	};

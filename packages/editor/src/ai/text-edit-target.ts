@@ -31,7 +31,31 @@ export type TextEditorAccess = {
 	 * Replaces `range` with `text` as one undo step.
 	 */
 	replaceRange: ( range: TextRange, text: string ) => void;
+	/**
+	 * Shows the user the text an edit wrote, which may be empty when the
+	 * edit removed text.
+	 */
+	highlightRange?: ( range: TextRange ) => void;
 };
+
+/**
+ * Replaces `range` with `text`, and shows the user the new text.
+ *
+ * @param access Text editor access.
+ * @param range  The range to replace.
+ * @param text   The new text.
+ */
+function replaceAndHighlight(
+	access: TextEditorAccess,
+	range: TextRange,
+	text: string
+) {
+	access.replaceRange( range, text );
+	access.highlightRange?.( {
+		start: range.start,
+		end: range.start + text.length,
+	} );
+}
 
 /**
  * Widens an empty selection to the line it is on.
@@ -205,7 +229,7 @@ export function createTextEditTarget( access: TextEditorAccess ): EditTarget {
 				if ( 'reason' in found ) {
 					return { status: 'failed', reason: found.reason };
 				}
-				access.replaceRange( found, edit.markdown );
+				replaceAndHighlight( access, found, edit.markdown );
 				return { status: 'applied' };
 			}
 			const { action, markdown } = edit;
@@ -228,7 +252,7 @@ export function createTextEditTarget( access: TextEditorAccess ): EditTarget {
 								body
 							)
 						);
-			access.replaceRange( replacement.range, replacement.text );
+			replaceAndHighlight( access, replacement.range, replacement.text );
 			return { status: 'applied' };
 		},
 	};

@@ -8,6 +8,7 @@ import type { DataRegistry } from '@wordpress/data';
  * Internal dependencies
  */
 import type { BlockEditorAccess } from './block-edit-target';
+import { highlightBlocks } from './highlight-changes';
 
 /**
  * Reads the block editor store of `registry` for `createBlockEditTarget`.
@@ -29,5 +30,6 @@ export function getBlockEditorAccess(
 			dispatch.replaceBlocks( clientIds, blocks ),
 		insertBlocks: ( blocks, index ) =>
 			dispatch.insertBlocks( blocks, index ),
+		highlightBlocks,
 	};
 }
