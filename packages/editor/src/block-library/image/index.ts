@@ -21,5 +21,5 @@ export const settings: Partial< BlockConfiguration > = {
 			type: 'object',
 		},
 	},
-	edit: Edit as BlockConfiguration[ 'edit' ],
+	edit: Edit,
 };

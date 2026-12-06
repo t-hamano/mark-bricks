@@ -14,13 +14,7 @@ import {
 
 export type BlockEditProps<
 	Attributes extends Block[ 'attributes' ] = Block[ 'attributes' ],
-> = CoreBlockEditProps< Attributes > & {
-	// Gutenberg runtime injects these editor callbacks, but @wordpress/blocks typings do not expose them on BlockEditProps.
-	mergeBlocks?: ( forward?: boolean ) => void;
-	onReplace?: ( ...args: unknown[] ) => void;
-	onRemove?: () => void;
-	insertBlocksAfter?: ( blocks: unknown ) => void;
-};
+> = CoreBlockEditProps< Attributes >;
 
 /**
  * The result of converting a block into an mdast node.

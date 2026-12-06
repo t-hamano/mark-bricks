@@ -15,5 +15,5 @@ export const { name, metadata } = paragraph;
 
 export const settings: Partial< BlockConfiguration > = {
 	...paragraph.settings,
-	edit: Edit as BlockConfiguration[ 'edit' ],
+	edit: Edit,
 };

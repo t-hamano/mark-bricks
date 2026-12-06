@@ -18,5 +18,5 @@ export const settings: Partial< BlockConfiguration > = {
 	// Unlike the inherited template, omit the placeholder attribute: the
 	// paragraph edit component renders its own placeholder.
 	template: [ [ 'core/paragraph' ] ],
-	edit: Edit as BlockConfiguration[ 'edit' ],
+	edit: Edit,
 };

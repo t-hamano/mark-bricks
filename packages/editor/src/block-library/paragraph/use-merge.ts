@@ -7,7 +7,7 @@ import { create } from '@wordpress/rich-text';
 
 export default function useMerge(
 	clientId: string,
-	onMerge: ( forward?: boolean ) => void
+	onMerge: ( forward: boolean ) => void
 ) {
 	const registry = useRegistry();
 	const {
@@ -19,7 +19,7 @@ export default function useMerge(
 	const { updateBlockAttributes, removeBlock, selectionChange } =
 		useDispatch( blockEditorStore );
 
-	return ( forward?: boolean ) => {
+	return ( forward = false ) => {
 		const listItemId = getBlockRootClientId( clientId );
 
 		// A paragraph right after the text of a list item joins the text.
