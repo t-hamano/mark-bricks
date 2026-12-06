@@ -11,6 +11,7 @@ import { useSelect } from '@wordpress/data';
  */
 import useIndentListItem from './use-indent-list-item';
 import useOutdentListItem from './use-outdent-list-item';
+import { subscribeOwnedListener } from '../../../subscribe-owned-listener';
 
 export default function useSpace( clientId: string ) {
 	const { getSelectionStart, getSelectionEnd, getBlockIndex } =
@@ -53,10 +54,12 @@ export default function useSpace( clientId: string ) {
 				}
 			}
 
-			element.addEventListener( 'keydown', onKeyDown );
-			return () => {
-				element.removeEventListener( 'keydown', onKeyDown );
-			};
+			return subscribeOwnedListener(
+				element,
+				'keydown',
+				onKeyDown,
+				true
+			);
 		},
 		[ clientId, indentListItem ]
 	);

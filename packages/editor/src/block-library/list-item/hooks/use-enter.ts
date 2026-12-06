@@ -17,6 +17,7 @@ import { store as blockEditorStore } from '@wordpress/block-editor';
  * Internal dependencies
  */
 import useOutdentListItem from './use-outdent-list-item';
+import { subscribeOwnedListener } from '../../../subscribe-owned-listener';
 
 type Props = {
 	content: string;
@@ -149,9 +150,6 @@ export default function useEnter( props: Props ) {
 			selectionChange( middle.clientId );
 		}
 
-		element.addEventListener( 'keydown', onKeyDown );
-		return () => {
-			element.removeEventListener( 'keydown', onKeyDown );
-		};
+		return subscribeOwnedListener( element, 'keydown', onKeyDown, true );
 	}, [] );
 }
