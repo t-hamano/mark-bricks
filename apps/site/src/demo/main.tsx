@@ -64,7 +64,7 @@ function Demo() {
 						theme,
 					},
 				} }
-				headerActions={
+				headerActionsRight={
 					<HeaderActions
 						topToolbar={ topToolbar }
 						onTopToolbarChange={ setTopToolbar }

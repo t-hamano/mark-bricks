@@ -254,7 +254,7 @@ function App() {
 					focusMode: settings.spotlightMode,
 				} }
 				editorStyles={ toEditorStyles( settings ) }
-				headerActions={
+				headerActionsRight={
 					<HeaderActions
 						isMarp={ isMarpDocument( content ) }
 						onOpenMarpPreview={ () =>
