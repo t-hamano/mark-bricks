@@ -7,6 +7,8 @@ export type {
 	AiEditResult,
 	AiMessage,
 	AiPlatform,
+	AiRead,
+	AiReadResult,
 	AiStreamEvent,
 	AiUsage,
 } from './ai/types';
@@ -20,3 +22,13 @@ export {
 	toEdit,
 	toToolInput,
 } from './ai/edit-tool';
+export {
+	FIND_TEXT_TOOL,
+	INVALID_READ,
+	READ_LINES_TOOL,
+	READ_TOOLS,
+	getToolActivity,
+	isReadTool,
+	toRead,
+	type ReadTool,
+} from './ai/read-tools';

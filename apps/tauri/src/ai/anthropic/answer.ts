@@ -2,20 +2,18 @@
  * External dependencies
  */
 import type { AiActivity } from '@mark-bricks/editor/ai';
-import { EDIT_RESULT } from '@mark-bricks/editor/ai';
 
 /**
  * Internal dependencies
  */
 import { lengthLimitError, refusalError } from '../error';
-import type { ProviderAnswer } from '../provider';
-import { createMessageStream, type StreamedMessage } from './message-stream';
 import {
-	EDIT_TOOL_NAME,
-	type ContentBlock,
-	type MessageParam,
-	type ToolUseBlock,
-} from './request';
+	isAssistantTool,
+	type ProviderAnswer,
+	type ToolOutput,
+} from '../provider';
+import { createMessageStream, type StreamedMessage } from './message-stream';
+import type { ContentBlock, MessageParam, ToolUseBlock } from './request';
 
 /**
  * Reads a streamed Messages API answer. See `AiProviderAdapter.readAnswer`.
@@ -48,36 +46,34 @@ function toAnswer( message: StreamedMessage ): ProviderAnswer {
 			? content.filter(
 					( block ): block is ToolUseBlock =>
 						block.type === 'tool_use' &&
-						( block as ToolUseBlock ).name === EDIT_TOOL_NAME
+						isAssistantTool( ( block as ToolUseBlock ).name )
 				)
 			: [];
 	const { usage } = message;
 	if ( ! toolUses.length ) {
-		return { editCalls: [], continuation: () => [], usage };
+		return { toolCalls: [], continuation: () => [], usage };
 	}
-	const continuation = (
-		errors: ( string | undefined )[]
-	): MessageParam[] => [
+	const continuation = ( outputs: ToolOutput[] ): MessageParam[] => [
 		{ role: 'assistant', content },
 		{
 			role: 'user',
 			content: toolUses.map( ( toolUse, index ) => {
-				const error = errors[ index ];
+				const { text, isError } = outputs[ index ];
 				return {
 					type: 'tool_result',
 					tool_use_id: toolUse.id,
-					content: error ?? EDIT_RESULT,
-					...( error ? { is_error: true } : {} ),
+					content: text,
+					...( isError ? { is_error: true } : {} ),
 				};
 			} ),
 		},
 	];
 	return {
-		editCalls: toolUses.map( ( toolUse ) => {
+		toolCalls: toolUses.map( ( toolUse ) => {
 			const invalidJson = message.invalidInputs.get( toolUse.id );
 			return invalidJson === undefined
-				? { input: toolUse.input }
-				: { input: undefined, invalidJson };
+				? { name: toolUse.name, input: toolUse.input }
+				: { name: toolUse.name, input: undefined, invalidJson };
 		} ),
 		continuation,
 		usage,

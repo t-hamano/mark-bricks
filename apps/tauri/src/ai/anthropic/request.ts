@@ -13,6 +13,7 @@ import {
 	EDIT_TOOL_DESCRIPTION,
 	EDIT_TOOL_NAME,
 	EDIT_TOOL_SCHEMA,
+	READ_TOOLS,
 	toToolInput,
 } from '@mark-bricks/editor/ai';
 
@@ -86,6 +87,16 @@ const EDIT_TOOL = {
 	input_schema: EDIT_TOOL_SCHEMA,
 };
 
+const TOOLS = [
+	EDIT_TOOL,
+	...READ_TOOLS.map( ( tool ) => ( {
+		name: tool.name,
+		description: tool.description,
+		strict: true,
+		input_schema: tool.schema,
+	} ) ),
+];
+
 /**
  * Builds the tool use and its result that stand for an edit in an earlier
  * turn.
@@ -152,12 +163,12 @@ export function toMessageParams( messages: AiMessage[] ): MessageParam[] {
 }
 
 /**
- * Told to the model when it may not edit the document again in this answer.
- * The tool stays available, since changing `tool_choice` would keep the
+ * Told to the model when it may not call the tools again in this answer.
+ * The tools stay available, since changing `tool_choice` would keep the
  * request from reading the messages from the prompt cache.
  */
-export const NO_MORE_EDITS =
-	'You cannot edit the document again in this answer. Answer in text only.';
+export const NO_MORE_TOOLS =
+	'You cannot edit or read the document again in this answer. Answer in text only.';
 
 /**
  * Marks the last block of the last message as the end of a cache entry, so
@@ -165,14 +176,14 @@ export const NO_MORE_EDITS =
  * reads them from the cache. The API finds the entry of an earlier request
  * by looking back from this mark.
  *
- * @param messages      The messages.
- * @param allowEditTool Whether the model may call the edit tool. When it
- *                      may not, the last message says so.
+ * @param messages   The messages.
+ * @param allowTools Whether the model may call the edit tool. When it
+ *                   may not, the last message says so.
  * @return The messages, with the mark.
  */
 export function withCacheBreakpoint(
 	messages: MessageParam[],
-	allowEditTool: boolean
+	allowTools: boolean
 ): MessageParam[] {
 	const last = messages[ messages.length - 1 ];
 	if ( ! last ) {
@@ -182,8 +193,8 @@ export function withCacheBreakpoint(
 		typeof last.content === 'string'
 			? [ { type: 'text', text: last.content } ]
 			: [ ...last.content ];
-	if ( ! allowEditTool ) {
-		blocks.push( { type: 'text', text: NO_MORE_EDITS } );
+	if ( ! allowTools ) {
+		blocks.push( { type: 'text', text: NO_MORE_TOOLS } );
 	}
 	const end = blocks[ blocks.length - 1 ];
 	blocks[ blocks.length - 1 ] = {
@@ -207,22 +218,22 @@ function effortOf( model: string ) {
 /**
  * Builds the body of a streamed Messages API request.
  *
- * @param options               The request.
- * @param options.model         The model to use.
- * @param options.system        The system prompt.
- * @param options.messages      The messages, in the Messages API format.
- * @param options.allowEditTool Whether the model may call the edit tool.
+ * @param options            The request.
+ * @param options.model      The model to use.
+ * @param options.system     The system prompt.
+ * @param options.messages   The messages, in the Messages API format.
+ * @param options.allowTools Whether the model may call the edit tool.
  */
 export function buildRequestBody( {
 	model,
 	system,
 	messages,
-	allowEditTool = true,
+	allowTools = true,
 }: {
 	model: string;
 	system: string;
 	messages: MessageParam[];
-	allowEditTool?: boolean;
+	allowTools?: boolean;
 } ): RequestBody {
 	return {
 		model,
@@ -242,10 +253,10 @@ export function buildRequestBody( {
 					},
 				]
 			: [],
-		messages: withCacheBreakpoint( messages, allowEditTool ),
-		// The tool stays declared when it may no longer be called, so the
+		messages: withCacheBreakpoint( messages, allowTools ),
+		// The tools stay declared when they may no longer be called, so the
 		// request keeps the same tools as the one before it.
-		tools: [ EDIT_TOOL ],
+		tools: TOOLS,
 		// The model may make several edits in one answer, which are applied
 		// in order. The choice stays the same when the model may no longer
 		// edit, since a change keeps the messages from being read from the

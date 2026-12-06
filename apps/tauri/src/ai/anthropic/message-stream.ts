@@ -2,13 +2,15 @@
  * External dependencies
  */
 import type { AiActivity, AiUsage } from '@mark-bricks/editor/ai';
+import { getToolActivity } from '@mark-bricks/editor/ai';
 
 /**
  * Internal dependencies
  */
 import { connectionClosedError, createApiError } from '../error';
+import { isAssistantTool } from '../provider';
 import { PROVIDER_NAME } from './errors';
-import { EDIT_TOOL_NAME, type ContentBlock } from './request';
+import type { ContentBlock } from './request';
 
 const THINKING_TYPES = [ 'thinking', 'redacted_thinking' ];
 
@@ -67,8 +69,8 @@ type BlockState = {
  * Builds a message from the events of a streamed Messages API response.
  *
  * @param onText     Called with each piece of the answer's text.
- * @param onActivity Called when a thinking block starts, or the edit tool's
- *                   call does.
+ * @param onActivity Called when a thinking block starts, or a call of the
+ *                   assistant's tools does.
  * @return `handle` takes each event, and `finish` returns the message.
  */
 export function createMessageStream(
@@ -105,8 +107,8 @@ export function createMessageStream(
 				const { type, name, text } = event.content_block;
 				if ( THINKING_TYPES.includes( type ) ) {
 					onActivity( 'thinking' );
-				} else if ( type === 'tool_use' && name === EDIT_TOOL_NAME ) {
-					onActivity( 'editing' );
+				} else if ( type === 'tool_use' && isAssistantTool( name ) ) {
+					onActivity( getToolActivity( name ) );
 				}
 				if ( type === 'text' && typeof text === 'string' && text ) {
 					onText( text );

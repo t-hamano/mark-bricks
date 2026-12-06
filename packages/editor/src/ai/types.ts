@@ -51,10 +51,29 @@ export type AiEditResult =
 	| { status: 'failed'; reason: string };
 
 /**
- * What the model is doing while it is not writing text: `thinking` while it
- * reasons, and `editing` while it writes an edit of the selection.
+ * A request of the model to read the document, which the editor answers
+ * without changing it:
+ *
+ * - `read_lines`: the lines from `start` to `end`, numbered.
+ * - `find_text`: the lines that have `query`, numbered.
  */
-export type AiActivity = 'thinking' | 'editing';
+export type AiRead =
+	| { tool: 'read_lines'; start: number; end: number }
+	| { tool: 'find_text'; query: string };
+
+/**
+ * What the editor found for a read: `done` with what goes back to the
+ * model, or `failed` with what the model can fix.
+ */
+export type AiReadResult =
+	{ status: 'done'; content: string } | { status: 'failed'; reason: string };
+
+/**
+ * What the model is doing while it is not writing text: `thinking` while it
+ * reasons, `editing` while it writes an edit of the selection, and
+ * `reading` while it reads the document.
+ */
+export type AiActivity = 'thinking' | 'editing' | 'reading';
 
 /**
  * The tokens a request to the model used, as the provider counted them.
@@ -137,6 +156,11 @@ export type AiChatRequest = {
 	 * the model.
 	 */
 	onEvent: ( event: AiStreamEvent ) => AiEditResult | void;
+	/**
+	 * Answers the model's request to read the document, as it is now.
+	 * Omitted when the document is not available.
+	 */
+	read?: ( read: AiRead ) => AiReadResult;
 	/**
 	 * Aborted when the user stops the answer.
 	 */

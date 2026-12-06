@@ -2,6 +2,7 @@
  * External dependencies
  */
 import type { AiActivity, AiMessage, AiUsage } from '@mark-bricks/editor/ai';
+import { EDIT_TOOL_NAME, isReadTool } from '@mark-bricks/editor/ai';
 
 /**
  * Internal dependencies
@@ -49,29 +50,44 @@ export function getEffort( models: AiModel[], id: string ) {
 }
 
 /**
- * A call of the edit tool, as the provider read it.
+ * A call of the edit tool or a read tool, as the provider read it.
  */
-export type EditCall = { input: unknown; invalidJson?: string };
+export type ToolCall = { name: string; input: unknown; invalidJson?: string };
+
+/**
+ * What goes back to the model for a tool call: the edit's result, or what
+ * the model read, and whether the call failed.
+ */
+export type ToolOutput = { text: string; isError: boolean };
+
+/**
+ * Tells whether the model's call is of one of the assistant's tools. Calls
+ * of other tools are left out of the answer.
+ *
+ * @param name The tool's name.
+ */
+export function isAssistantTool( name: unknown ): boolean {
+	return name === EDIT_TOOL_NAME || isReadTool( name );
+}
 
 /**
  * A finished answer, as the provider read it.
  */
 export type ProviderAnswer = {
 	/**
-	 * The model's calls of the edit tool, in order. Empty when it made
-	 * none. `input` is `undefined` when it could not be parsed, and
+	 * The model's calls of the tools, in order. Empty when it made none.
+	 * `input` is `undefined` when it could not be parsed, and
 	 * `invalidJson` then holds its text when the provider has it.
 	 */
-	editCalls: EditCall[];
+	toolCalls: ToolCall[];
 	/**
 	 * Builds what follows the conversation to continue the answer after
-	 * its edits: the answer, and the edit tool's results, in the
-	 * provider's own format. Each result is its error in `errors` when the
-	 * edit failed, and `EDIT_RESULT` otherwise.
+	 * its tool calls: the answer, and the tools' results, in the
+	 * provider's own format.
 	 *
-	 * @param errors For each call, in order, why it failed, if it did.
+	 * @param outputs For each call, in order, what goes back to the model.
 	 */
-	continuation: ( errors: ( string | undefined )[] ) => unknown[];
+	continuation: ( outputs: ToolOutput[] ) => unknown[];
 	/**
 	 * The tokens the request used, when the provider reported them.
 	 */
@@ -113,23 +129,23 @@ export type AiProviderAdapter = {
 	/**
 	 * Builds the body of a streamed request.
 	 *
-	 * @param options               The request.
-	 * @param options.model         The model to use.
-	 * @param options.system        The system prompt.
-	 * @param options.messages      The conversation, ending with the user's
-	 *                              new message.
-	 * @param options.continuation  The `continuation` of the answers that
-	 *                              edited the document, when the request
-	 *                              continues them.
-	 * @param options.allowEditTool Whether the model may call the edit
-	 *                              tool. Defaults to `true`.
+	 * @param options              The request.
+	 * @param options.model        The model to use.
+	 * @param options.system       The system prompt.
+	 * @param options.messages     The conversation, ending with the user's
+	 *                             new message.
+	 * @param options.continuation The `continuation` of the answers that
+	 *                             called the tools, when the request
+	 *                             continues them.
+	 * @param options.allowTools   Whether the model may call the tools.
+	 *                             Defaults to `true`.
 	 */
 	buildRequest: ( options: {
 		model: string;
 		system: string;
 		messages: AiMessage[];
 		continuation?: unknown[];
-		allowEditTool?: boolean;
+		allowTools?: boolean;
 	} ) => object;
 	/**
 	 * Reads a streamed answer from the payloads of its server-sent events.
@@ -137,7 +153,7 @@ export type AiProviderAdapter = {
 	 *
 	 * @param onText     Called with each piece of the answer's text.
 	 * @param onActivity Called when the model starts to think, or to write
-	 *                   its edit.
+	 *                   a tool call.
 	 */
 	readAnswer: (
 		onText: ( text: string ) => void,

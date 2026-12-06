@@ -7,6 +7,12 @@ import { applyPatch, structuredPatch } from 'diff';
  * Internal dependencies
  */
 import { SELECTION_END, type EditContext } from './edit-target';
+import {
+	formatNearby,
+	formatOutline,
+	isLongDocument,
+} from './document-outline';
+import { getSelectionLines, numberLines, toLines } from './lines';
 
 /**
  * How many unchanged lines are shown around each change.
@@ -18,30 +24,6 @@ const CONTEXT_LINES = 8;
  * whole document is sent again instead.
  */
 export const MAX_CHANGES_LENGTH = 16384;
-
-/**
- * Prefixes each line with its line number and a tab.
- *
- * @param lines     The lines.
- * @param firstLine The number of the first line.
- * @return The numbered lines.
- */
-function numberLines( lines: string[], firstLine: number ): string {
-	return lines
-		.map( ( line, index ) => `${ firstLine + index }\t${ line }` )
-		.join( '\n' );
-}
-
-/**
- * Splits a document into lines, without the empty line after the last line
- * break.
- *
- * @param document The document.
- * @return The lines.
- */
-function toLines( document: string ): string[] {
-	return document === '' ? [] : document.replace( /\n$/, '' ).split( '\n' );
-}
 
 /**
  * Shows the document as the model reads it: each line with its number.
@@ -171,18 +153,12 @@ export function applyChange(
  */
 export function formatSelection( context: EditContext ): string {
 	const { document, selection, selectionStart, selectionEnd } = context;
-	const lineAt = ( offset: number ) =>
-		document.slice( 0, offset ).split( '\n' ).length;
-	if ( selectionStart === selectionEnd ) {
-		const afterLine = lineAt( selectionStart ) - 1;
-		return `<selection after-line="${ afterLine }"></selection>`;
+	const lines = getSelectionLines( document, selectionStart, selectionEnd );
+	if ( 'afterLine' in lines ) {
+		return `<selection after-line="${ lines.afterLine }"></selection>`;
 	}
-	// A selection that ends with a line break ends on the line before it.
-	const endLine = lineAt(
-		document[ selectionEnd - 1 ] === '\n' ? selectionEnd - 1 : selectionEnd
-	);
 	return [
-		`<selection lines="${ lineAt( selectionStart ) }-${ endLine }">`,
+		`<selection lines="${ lines.start }-${ lines.end }">`,
 		selection.replace( /\n+$/, '' ),
 		SELECTION_END,
 	].join( '\n' );
@@ -193,7 +169,9 @@ export function formatSelection( context: EditContext ): string {
  * document: the whole document in the first message, and after that the
  * lines the user changed since the model's last answer. When those are
  * many, or the model has not seen the document in this form, the whole
- * document is sent again. The selection comes last.
+ * document is sent again. A long document is sent as its outline instead,
+ * and every message has the lines around the selection, which the model
+ * may not have read. The selection comes last.
  *
  * @param context  The selection and the document now.
  * @param previous The document as it was when the model's last answer
@@ -206,18 +184,23 @@ export function buildMessageContext(
 ): string {
 	const parts: string[] = [];
 	const { document } = context;
+	const isLong = isLongDocument( document );
+	const formatWhole = () =>
+		isLong ? formatOutline( document ) : formatDocument( document );
 	const changes =
 		previous === null ? null : formatChangedLines( previous, document );
 	if ( previous === null ) {
-		parts.push( formatDocument( document ) );
+		parts.push( formatWhole() );
 	} else if (
 		changes === null ||
 		changes.length > MAX_CHANGES_LENGTH ||
 		changes.length > document.length
 	) {
 		parts.push(
-			'The document changed a lot after your last answer. This is the whole document now.',
-			formatDocument( document )
+			isLong
+				? 'The document changed a lot after your last answer. This is the outline of the document now.'
+				: 'The document changed a lot after your last answer. This is the whole document now.',
+			formatWhole()
 		);
 	} else if ( changes ) {
 		const lineCount = toLines( document ).length;
@@ -231,6 +214,12 @@ export function buildMessageContext(
 				'</document_changes>',
 			].join( '\n' )
 		);
+	}
+	if ( isLong ) {
+		const nearby = formatNearby( context );
+		if ( nearby ) {
+			parts.push( nearby );
+		}
 	}
 	parts.push( formatSelection( context ) );
 	return parts.join( '\n\n' );

@@ -177,6 +177,41 @@ describe( 'buildMessageContext', () => {
 		);
 	} );
 
+	describe( 'with a long document', () => {
+		const longDocument = `# Title\n\n${ lines( 3000, 'A long line of text' ) }`;
+		const long = joinAroundSelection( longDocument, '', '' );
+
+		it( 'sends the outline and the lines around the selection', () => {
+			const result = buildMessageContext( long, null );
+			expect( result ).toMatch( /^<outline>\n/ );
+			expect( result ).toContain( '1\t# Title' );
+			expect( result ).not.toContain( '<document>' );
+			expect( result ).toContain( '<nearby>' );
+			expect( result ).toMatch(
+				/<\/nearby>\n\n<selection after-line="3002"><\/selection>$/
+			);
+		} );
+
+		it( 'sends the changed lines, and the lines around the selection', () => {
+			const previous = longDocument.replace(
+				'A long line of text 20.',
+				'Old.'
+			);
+			const result = buildMessageContext( long, previous );
+			expect( result ).toMatch( /^<document_changes>\n/ );
+			expect( result ).toContain( '<nearby>' );
+			expect( result ).not.toContain( '<outline>' );
+		} );
+
+		it( 'sends the outline again when the changes are long', () => {
+			const result = buildMessageContext( long, 'Old.\n' );
+			expect( result ).toContain(
+				'This is the outline of the document now.'
+			);
+			expect( result ).toContain( '<outline>' );
+		} );
+	} );
+
 	it( 'sends the whole document again when it is shorter than the changes', () => {
 		const short = joinAroundSelection( 'New.\n', '', '' );
 		const result = buildMessageContext( short, 'Old.\n' );

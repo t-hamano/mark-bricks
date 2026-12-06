@@ -27,7 +27,7 @@ export const anthropic: AiProviderAdapter = {
 		system,
 		messages,
 		continuation,
-		allowEditTool = true,
+		allowTools = true,
 	} ) =>
 		buildRequestBody( {
 			model,
@@ -36,7 +36,7 @@ export const anthropic: AiProviderAdapter = {
 				...toMessageParams( messages ),
 				...( ( continuation ?? [] ) as MessageParam[] ),
 			],
-			allowEditTool,
+			allowTools,
 		} ),
 	readAnswer,
 	createHttpError,

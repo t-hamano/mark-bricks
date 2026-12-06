@@ -7,14 +7,15 @@ import type { AiStreamEvent } from '@mark-bricks/editor/ai';
 /**
  * Internal dependencies
  */
-import { createChat } from '../chat';
+import { createChat, MAX_REQUESTS } from '../chat';
 import { toEchoContent } from './answer';
 import { anthropic } from '.';
 import { createHttpError } from './errors';
-import { NO_MORE_EDITS, type RequestBody } from './request';
+import { NO_MORE_TOOLS, type RequestBody } from './request';
 import answer from './fixtures/answer.sse?raw';
 import edit from './fixtures/edit.sse?raw';
 import twoEdits from './fixtures/two-edits.sse?raw';
+import readLines from './fixtures/read-lines.sse?raw';
 import editWithoutText from './fixtures/edit-without-text.sse?raw';
 import afterEdit from './fixtures/after-edit.sse?raw';
 import invalidEdit from './fixtures/invalid-edit.sse?raw';
@@ -214,6 +215,95 @@ describe( 'createChat with Anthropic', () => {
 		] );
 	} );
 
+	it( 'sends what the model read back, and lets it edit after', async () => {
+		const { transport, bodies } = createTransport( [ readLines, edit ] );
+		const chat = createChat( { provider: anthropic, transport } );
+		const events: AiStreamEvent[] = [];
+		const reads: unknown[] = [];
+		await chat( {
+			system: 'System prompt',
+			messages: [ { role: 'user', text: 'Make it shorter' } ],
+			read: ( request ) => {
+				reads.push( request );
+				return { status: 'done', content: '1\t# Title' };
+			},
+			onEvent: ( event ) => {
+				events.push( event );
+				return event.type === 'edit'
+					? { status: 'applied' }
+					: undefined;
+			},
+			signal: new AbortController().signal,
+		} );
+
+		expect( reads ).toEqual( [ { tool: 'read_lines', start: 1, end: 3 } ] );
+		expect( events ).toContainEqual( {
+			type: 'activity',
+			activity: 'reading',
+		} );
+		expect( events ).toContainEqual( {
+			type: 'discard_text',
+			text: 'Reading the introduction.',
+		} );
+		expect( bodies ).toHaveLength( 2 );
+		expect( bodies[ 1 ].messages[ 2 ] ).toEqual( {
+			role: 'user',
+			content: [
+				{
+					type: 'tool_result',
+					tool_use_id: 'toolu_read',
+					content: '1\t# Title',
+					cache_control: { type: 'ephemeral' },
+				},
+			],
+		} );
+		expect(
+			events.filter( ( event ) => event.type === 'edit' )
+		).toHaveLength( 1 );
+	} );
+
+	it( 'stops letting the model read after too many requests', async () => {
+		const { transport, bodies } = createTransport( [
+			...Array( MAX_REQUESTS ).fill( readLines ),
+			answer,
+		] );
+		const chat = createChat( { provider: anthropic, transport } );
+		await chat( {
+			system: 'System prompt',
+			messages: [ { role: 'user', text: 'Make it shorter' } ],
+			read: () => ( { status: 'done', content: '1\t# Title' } ),
+			onEvent: () => undefined,
+			signal: new AbortController().signal,
+		} );
+
+		expect( bodies ).toHaveLength( MAX_REQUESTS + 1 );
+		expect(
+			JSON.stringify(
+				bodies[ MAX_REQUESTS ].messages[
+					bodies[ MAX_REQUESTS ].messages.length - 1
+				]
+			)
+		).toContain( NO_MORE_TOOLS );
+	} );
+
+	it( 'tells the model when the document cannot be read', async () => {
+		const { transport, bodies } = createTransport( [ readLines, answer ] );
+		const chat = createChat( { provider: anthropic, transport } );
+		await chat( {
+			system: 'System prompt',
+			messages: [ { role: 'user', text: 'Make it shorter' } ],
+			onEvent: () => undefined,
+			signal: new AbortController().signal,
+		} );
+
+		expect( bodies[ 1 ].messages[ 2 ].content ).toEqual( [
+			expect.objectContaining( {
+				content: 'The document is not available.',
+				is_error: true,
+			} ),
+		] );
+	} );
+
 	it( 'sends the result of each edit back when one of them failed', async () => {
 		const { transport, bodies } = createTransport( [
 			twoEdits,
@@ -331,7 +421,7 @@ describe( 'createChat with Anthropic', () => {
 					},
 					{
 						type: 'text',
-						text: NO_MORE_EDITS,
+						text: NO_MORE_TOOLS,
 						cache_control: { type: 'ephemeral' },
 					},
 				],
@@ -400,7 +490,7 @@ describe( 'createChat with Anthropic', () => {
 			JSON.stringify(
 				bodies[ 3 ].messages[ bodies[ 3 ].messages.length - 1 ]
 			)
-		).toContain( 'You cannot edit the document again' );
+		).toContain( 'You cannot edit or read the document again' );
 	} );
 
 	it( 'sends an edit whose input is not valid JSON back to the model', async () => {

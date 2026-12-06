@@ -2,7 +2,7 @@
  * External dependencies
  */
 import type { AiActivity, AiUsage } from '@mark-bricks/editor/ai';
-import { EDIT_RESULT } from '@mark-bricks/editor/ai';
+import { getToolActivity } from '@mark-bricks/editor/ai';
 
 /**
  * Internal dependencies
@@ -12,13 +12,9 @@ import {
 	lengthLimitError,
 	refusalError,
 } from '../error';
-import type { ProviderAnswer } from '../provider';
+import { isAssistantTool, type ProviderAnswer } from '../provider';
 import { createStreamError } from './errors';
-import {
-	EDIT_TOOL_NAME,
-	type FunctionCallOutputItem,
-	type OutputItem,
-} from './request';
+import type { FunctionCallOutputItem, OutputItem } from './request';
 
 type ApiError = { code?: string | null; message?: string | null };
 
@@ -69,7 +65,7 @@ export function readAnswer(
 	// The answer's items, as the API sent them, including the reasoning
 	// that led to the edit.
 	const outputItems: OutputItem[] = [];
-	const editCalls: { callId: string; arguments: string }[] = [];
+	const toolCalls: { callId: string; name: string; arguments: string }[] = [];
 	let refused = false;
 	let incompleteReason: string | null = null;
 	let isComplete = false;
@@ -88,9 +84,9 @@ export function readAnswer(
 					onActivity( 'thinking' );
 				} else if (
 					event.item?.type === 'function_call' &&
-					event.item.name === EDIT_TOOL_NAME
+					isAssistantTool( event.item.name )
 				) {
-					onActivity( 'editing' );
+					onActivity( getToolActivity( event.item.name ) );
 				}
 				return;
 			case 'response.refusal.delta':
@@ -104,11 +100,12 @@ export function readAnswer(
 				outputItems.push( item );
 				if (
 					item.type === 'function_call' &&
-					item.name === EDIT_TOOL_NAME &&
+					isAssistantTool( item.name ) &&
 					item.call_id
 				) {
-					editCalls.push( {
+					toolCalls.push( {
 						callId: item.call_id,
+						name: item.name as string,
 						arguments: item.arguments ?? '',
 					} );
 				} else if (
@@ -156,18 +153,18 @@ export function readAnswer(
 			throw lengthLimitError();
 		}
 		return {
-			editCalls: editCalls.map( ( call ) => {
+			toolCalls: toolCalls.map( ( call ) => {
 				const input = parseArguments( call.arguments );
 				return input === undefined
-					? { input, invalidJson: call.arguments }
-					: { input };
+					? { name: call.name, input, invalidJson: call.arguments }
+					: { name: call.name, input };
 			} ),
-			continuation: ( errors ) => [
+			continuation: ( outputs ) => [
 				...outputItems,
-				...editCalls.map( ( call, index ): FunctionCallOutputItem => ( {
+				...toolCalls.map( ( call, index ): FunctionCallOutputItem => ( {
 					type: 'function_call_output',
 					call_id: call.callId,
-					output: errors[ index ] ?? EDIT_RESULT,
+					output: outputs[ index ].text,
 				} ) ),
 			],
 			usage,

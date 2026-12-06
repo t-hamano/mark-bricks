@@ -27,7 +27,7 @@ export const google: AiProviderAdapter = {
 		system,
 		messages,
 		continuation,
-		allowEditTool = true,
+		allowTools = true,
 	} ) =>
 		buildRequestBody( {
 			model,
@@ -36,7 +36,7 @@ export const google: AiProviderAdapter = {
 				messages,
 				( continuation ?? [] ) as Content[]
 			),
-			allowEditTool,
+			allowTools,
 		} ),
 	readAnswer,
 	createHttpError,

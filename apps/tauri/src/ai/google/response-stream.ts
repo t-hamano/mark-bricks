@@ -2,6 +2,7 @@
  * External dependencies
  */
 import type { AiActivity, AiUsage } from '@mark-bricks/editor/ai';
+import { getToolActivity } from '@mark-bricks/editor/ai';
 
 /**
  * Internal dependencies
@@ -11,11 +12,11 @@ import {
 	lengthLimitError,
 	refusalError,
 } from '../error';
-import type { ProviderAnswer } from '../provider';
+import { isAssistantTool, type ProviderAnswer } from '../provider';
 import { createStreamError, type ApiError } from './errors';
 import {
 	EDIT_TOOL_NAME,
-	toEditResponses,
+	toToolResponses,
 	type FunctionCall,
 	type Part,
 } from './request';
@@ -85,8 +86,8 @@ function canJoin( last: Part | undefined, part: Part ) {
  * Reads a streamed Gemini API answer. See `AiProviderAdapter.readAnswer`.
  *
  * @param onText     Called with each piece of the answer's text.
- * @param onActivity Called when the model starts to think, or calls the
- *                   edit tool.
+ * @param onActivity Called when the model starts to think, or calls one of
+ *                   the assistant's tools.
  */
 export function readAnswer(
 	onText: ( text: string ) => void,
@@ -95,7 +96,7 @@ export function readAnswer(
 	// The answer's parts, as the API sent them, to be sent back with the
 	// edit's response. The thoughts are left out, but not their signatures.
 	const parts: Part[] = [];
-	const editCalls: FunctionCall[] = [];
+	const toolCalls: FunctionCall[] = [];
 	let finishReason: string | undefined;
 	let blocked = false;
 	let usage: AiUsage | undefined;
@@ -111,9 +112,9 @@ export function readAnswer(
 		if ( part.functionCall ) {
 			// Calls of other functions are left out: each call sent back
 			// needs its response.
-			if ( part.functionCall.name === EDIT_TOOL_NAME ) {
-				editCalls.push( part.functionCall );
-				onActivity( 'editing' );
+			if ( isAssistantTool( part.functionCall.name ) ) {
+				toolCalls.push( part.functionCall );
+				onActivity( getToolActivity( part.functionCall.name ) );
 				parts.push( part );
 			}
 			return;
@@ -168,21 +169,24 @@ export function readAnswer(
 		if ( finishReason === 'MAX_TOKENS' ) {
 			throw lengthLimitError();
 		}
-		if ( ! editCalls.length ) {
+		if ( ! toolCalls.length ) {
 			if ( MALFORMED_CALL_REASONS.includes( finishReason ) ) {
 				return {
-					editCalls: [ { input: undefined } ],
+					toolCalls: [ { name: EDIT_TOOL_NAME, input: undefined } ],
 					continuation: () => [],
 					usage,
 				};
 			}
-			return { editCalls: [], continuation: () => [], usage };
+			return { toolCalls: [], continuation: () => [], usage };
 		}
 		return {
-			editCalls: editCalls.map( ( call ) => ( { input: call.args } ) ),
-			continuation: ( errors ) => [
+			toolCalls: toolCalls.map( ( call ) => ( {
+				name: call.name,
+				input: call.args,
+			} ) ),
+			continuation: ( outputs ) => [
 				{ role: 'model', parts },
-				toEditResponses( editCalls, errors ),
+				toToolResponses( toolCalls, outputs ),
 			],
 			usage,
 		};
