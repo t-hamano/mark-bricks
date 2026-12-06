@@ -33,7 +33,7 @@ type Props = {
 		focusMode?: boolean;
 		spellCheck?: boolean;
 	};
-	headerActions?: ReactNode;
+	headerActionsRight?: ReactNode;
 	editorStyles?: EditorStyles;
 	style?: CSSProperties;
 	platform?: Partial< Platform >;
@@ -46,7 +46,7 @@ function UnforwardedBlockEditor(
 		content,
 		onChange,
 		settings,
-		headerActions,
+		headerActionsRight,
 		editorStyles,
 		style,
 		platform,
@@ -64,7 +64,7 @@ function UnforwardedBlockEditor(
 			onChange={ onChange }
 			editorMode="visual"
 			settings={ settings }
-			headerActions={ headerActions }
+			headerActionsRight={ headerActionsRight }
 			style={ style }
 			platform={ platform }
 			onSelectedLineChange={ onSelectedLineChange }
