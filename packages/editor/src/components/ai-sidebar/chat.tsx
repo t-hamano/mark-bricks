@@ -15,7 +15,7 @@ import {
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { arrowUp } from '@wordpress/icons';
-import { isKeyboardEvent } from '@wordpress/keycodes';
+import { isKeyboardEvent, withIgnoreIMEEvents } from '@wordpress/keycodes';
 import {
 	IconButton,
 	Notice,
@@ -249,6 +249,15 @@ export function AiChat( { ai, chat, selectionSummary }: Props ) {
 
 	// Enter sends, and Shift+Enter adds a line. Enter that confirms an IME
 	// conversion does neither.
+	const onEnter = withIgnoreIMEEvents(
+		( event: KeyboardEvent< HTMLTextAreaElement > ) => {
+			if ( event.key === 'Enter' && ! event.shiftKey ) {
+				event.preventDefault();
+				submit();
+			}
+		}
+	);
+
 	const onKeyDown = ( event: KeyboardEvent< HTMLTextAreaElement > ) => {
 		// Undo and redo act on the draft, not on the document.
 		if (
@@ -259,17 +268,7 @@ export function AiChat( { ai, chat, selectionSummary }: Props ) {
 			event.stopPropagation();
 			return;
 		}
-		if (
-			event.key === 'Enter' &&
-			! event.shiftKey &&
-			! event.nativeEvent.isComposing &&
-			// Safari ends the composition before the Enter that confirms it,
-			// so that Enter reports keyCode 229 instead.
-			event.nativeEvent.keyCode !== 229
-		) {
-			event.preventDefault();
-			submit();
-		}
+		onEnter( event );
 	};
 
 	return (
