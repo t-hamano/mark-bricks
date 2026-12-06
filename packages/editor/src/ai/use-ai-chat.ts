@@ -13,7 +13,6 @@ import {
 	toAiMessages,
 	toUserText,
 	type Conversation,
-	type ConversationAction,
 	type DocumentSnapshot,
 } from './conversation';
 import { applyChange, buildMessageContext } from './document-context';
@@ -40,6 +39,45 @@ export type AiChat = {
 	stop: () => void;
 	reset: () => void;
 };
+
+/**
+ * Joins text that arrives in many small pieces, and passes it on once per
+ * frame, so the chat does not render for each piece.
+ *
+ * Other changes to the conversation are made after committing the buffered
+ * text, so they come after the text that arrived before them.
+ *
+ * @param onCommit Receives the joined text.
+ * @return Functions that add text, commit the buffered text now, and drop it.
+ */
+function useFrameBufferedText( onCommit: ( text: string ) => void ) {
+	const pendingTextRef = useRef( '' );
+	const frameRef = useRef< number | null >( null );
+	const discard = useCallback( () => {
+		if ( frameRef.current !== null ) {
+			cancelAnimationFrame( frameRef.current );
+			frameRef.current = null;
+		}
+		pendingTextRef.current = '';
+	}, [] );
+	const commit = useCallback( () => {
+		const text = pendingTextRef.current;
+		discard();
+		if ( text ) {
+			onCommit( text );
+		}
+	}, [ discard, onCommit ] );
+	const add = useCallback(
+		( text: string ) => {
+			pendingTextRef.current += text;
+			if ( frameRef.current === null ) {
+				frameRef.current = requestAnimationFrame( commit );
+			}
+		},
+		[ commit ]
+	);
+	return { add, commit, discard };
+}
 
 /**
  * Runs a conversation with the AI assistant. The selection is captured when
@@ -77,41 +115,15 @@ export function useAiChat( {
 		( () => DocumentSnapshot | undefined ) | null
 	>( null );
 
-	// Streamed text is added to the answer once per frame, instead of once
-	// for each piece the model sends, so a long answer renders less often.
-	const pendingTextRef = useRef( '' );
-	const frameRef = useRef< number | null >( null );
-	const discardText = useCallback( () => {
-		if ( frameRef.current !== null ) {
-			cancelAnimationFrame( frameRef.current );
-			frameRef.current = null;
-		}
-		pendingTextRef.current = '';
-	}, [] );
-	const flushText = useCallback( () => {
-		const text = pendingTextRef.current;
-		discardText();
-		if ( text ) {
-			dispatch( { type: 'APPEND_TEXT', text } );
-		}
-	}, [ discardText ] );
 	const appendText = useCallback(
-		( text: string ) => {
-			pendingTextRef.current += text;
-			if ( frameRef.current === null ) {
-				frameRef.current = requestAnimationFrame( flushText );
-			}
-		},
-		[ flushText ]
+		( text: string ) => dispatch( { type: 'APPEND_TEXT', text } ),
+		[]
 	);
-	// Every other change comes after the text streamed before it.
-	const update = useCallback(
-		( action: ConversationAction ) => {
-			flushText();
-			dispatch( action );
-		},
-		[ flushText ]
-	);
+	const {
+		add: addTextToBuffer,
+		commit: commitBufferedText,
+		discard: discardBufferedText,
+	} = useFrameBufferedText( appendText );
 
 	const send = useCallback(
 		( text: string ) => {
@@ -146,7 +158,8 @@ export function useAiChat( {
 					? undefined
 					: { editorMode: mode, document: seenDocument };
 			readDocumentRef.current = readDocument;
-			update( {
+			commitBufferedText();
+			dispatch( {
 				type: 'START',
 				text: message,
 				context: messageContext,
@@ -167,15 +180,17 @@ export function useAiChat( {
 						return;
 					}
 					if ( event.type === 'text' ) {
-						appendText( event.text );
+						addTextToBuffer( event.text );
 						return;
 					}
 					if ( event.type === 'usage' ) {
-						update( { type: 'USAGE', usage: event.usage } );
+						commitBufferedText();
+						dispatch( { type: 'USAGE', usage: event.usage } );
 						return;
 					}
 					if ( event.type === 'activity' ) {
-						update( {
+						commitBufferedText();
+						dispatch( {
 							type: 'ACTIVITY',
 							activity: event.activity,
 						} );
@@ -204,7 +219,8 @@ export function useAiChat( {
 					// answer shows only the edit that changed the document,
 					// or that was dropped.
 					if ( result.status !== 'failed' ) {
-						update( {
+						commitBufferedText();
+						dispatch( {
 							type: 'EDIT',
 							edit: event.edit,
 							applied: result.status === 'applied',
@@ -216,7 +232,8 @@ export function useAiChat( {
 				.then(
 					() => {
 						if ( isCurrent() ) {
-							update( {
+							commitBufferedText();
+							dispatch( {
 								type: 'FINISH',
 								status: 'done',
 								documentAfter: readDocument(),
@@ -225,7 +242,8 @@ export function useAiChat( {
 					},
 					( error: unknown ) => {
 						if ( isCurrent() ) {
-							update( {
+							commitBufferedText();
+							dispatch( {
 								type: 'FINISH',
 								status: 'error',
 								error:
@@ -242,7 +260,7 @@ export function useAiChat( {
 					}
 				} );
 		},
-		[ ai, createTarget, appendText, update ]
+		[ ai, createTarget, addTextToBuffer, commitBufferedText ]
 	);
 
 	const stop = useCallback( () => {
@@ -252,20 +270,21 @@ export function useAiChat( {
 		}
 		controllerRef.current = null;
 		controller.abort();
-		update( {
+		commitBufferedText();
+		dispatch( {
 			type: 'FINISH',
 			status: 'stopped',
 			documentAfter: readDocumentRef.current?.(),
 		} );
-	}, [ update ] );
+	}, [ commitBufferedText ] );
 
 	const reset = useCallback( () => {
 		const controller = controllerRef.current;
 		controllerRef.current = null;
 		controller?.abort();
-		discardText();
+		discardBufferedText();
 		dispatch( { type: 'RESET' } );
-	}, [ discardText ] );
+	}, [ discardBufferedText ] );
 
 	// Abandon the answer when the editor closes, so its late edits do not
 	// reach a document that is gone.
@@ -274,9 +293,9 @@ export function useAiChat( {
 			const controller = controllerRef.current;
 			controllerRef.current = null;
 			controller?.abort();
-			discardText();
+			discardBufferedText();
 		},
-		[ discardText ]
+		[ discardBufferedText ]
 	);
 
 	const last = conversation.messages[ conversation.messages.length - 1 ];
