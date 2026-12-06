@@ -149,9 +149,11 @@ msgstr "Impossibile esportare la presentazione: %s"
 
 #: src/hooks/use-file-open-events.ts:43
 msgid "Could not open the following file:"
-msgid_plural "Could not open the following files:"
-msgstr[0] "Impossibile aprire il file seguente:"
-msgstr[1] "Impossibile aprire i file seguenti:"
+msgstr "Impossibile aprire il file seguente:"
+
+#: src/hooks/use-file-open-events.ts:43
+msgid "Could not open the following files:"
+msgstr "Impossibile aprire i file seguenti:"
 
 #: src/components/editor-placeholder/index.tsx:26
 msgid "Create a new Markdown file or open an existing one to start editing."

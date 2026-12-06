@@ -145,9 +145,11 @@ msgstr "无法导出幻灯片: %s"
 
 #: src/hooks/use-file-open-events.ts:43
 msgid "Could not open the following file:"
-msgid_plural "Could not open the following files:"
-msgstr[0] "无法打开以下文件："
-msgstr[1] "无法打开以下文件："
+msgstr "无法打开以下文件："
+
+#: src/hooks/use-file-open-events.ts:43
+msgid "Could not open the following files:"
+msgstr "无法打开以下文件："
 
 #: src/components/editor-placeholder/index.tsx:26
 msgid "Create a new Markdown file or open an existing one to start editing."
