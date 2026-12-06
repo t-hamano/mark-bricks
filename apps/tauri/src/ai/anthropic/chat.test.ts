@@ -15,6 +15,7 @@ import { NO_MORE_EDITS, type RequestBody } from './request';
 import answer from './fixtures/answer.sse?raw';
 import edit from './fixtures/edit.sse?raw';
 import afterEdit from './fixtures/after-edit.sse?raw';
+import invalidEdit from './fixtures/invalid-edit.sse?raw';
 import refusal from './fixtures/refusal.sse?raw';
 import overloaded from './fixtures/overloaded.sse?raw';
 
@@ -288,6 +289,41 @@ describe( 'createChat with Anthropic', () => {
 				bodies[ 3 ].messages[ bodies[ 3 ].messages.length - 1 ]
 			)
 		).toContain( 'You cannot edit the document again' );
+	} );
+
+	it( 'sends an edit whose input is not valid JSON back to the model', async () => {
+		const { result, events, bodies } = await run( [
+			invalidEdit,
+			edit,
+			afterEdit,
+		] );
+		await result;
+
+		expect( bodies ).toHaveLength( 3 );
+		expect(
+			events.filter( ( event ) => event.type === 'edit' )
+		).toHaveLength( 1 );
+		expect( bodies[ 1 ].messages[ 1 ].content ).toContainEqual( {
+			type: 'tool_use',
+			id: 'toolu_01',
+			name: 'edit_document',
+			input: {},
+		} );
+		expect( bodies[ 1 ].messages[ 2 ] ).toEqual( {
+			role: 'user',
+			content: [
+				{
+					type: 'tool_result',
+					tool_use_id: 'toolu_01',
+					content: JSON.stringify( {
+						INVALID_JSON:
+							'{"action": "replace", "markdown": "A short',
+					} ),
+					is_error: true,
+					cache_control: { type: 'ephemeral' },
+				},
+			],
+		} );
 	} );
 
 	it( 'does not continue when the answer is stopped after the edit', async () => {

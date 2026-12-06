@@ -54,9 +54,10 @@ export function getEffort( models: AiModel[], id: string ) {
 export type ProviderAnswer = {
 	/**
 	 * The model's call of the edit tool, if it made one. `input` is
-	 * `undefined` when it could not be parsed.
+	 * `undefined` when it could not be parsed, and `invalidJson` then holds
+	 * its text when the provider has it.
 	 */
-	editCall?: { input: unknown };
+	editCall?: { input: unknown; invalidJson?: string };
 	/**
 	 * Builds what follows the conversation to continue the answer after
 	 * the edit: the answer, and the edit tool's result, in the provider's

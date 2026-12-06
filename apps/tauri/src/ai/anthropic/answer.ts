@@ -69,7 +69,15 @@ function toAnswer( message: StreamedMessage ): ProviderAnswer {
 			],
 		},
 	];
-	return { editCall: { input: toolUse.input }, continuation, usage };
+	const invalidJson = message.invalidInputs.get( toolUse.id );
+	return {
+		editCall:
+			invalidJson === undefined
+				? { input: toolUse.input }
+				: { input: undefined, invalidJson },
+		continuation,
+		usage,
+	};
 }
 
 /**

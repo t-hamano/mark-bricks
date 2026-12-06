@@ -1,21 +1,46 @@
 /**
  * External dependencies
  */
-import type { AiActivity, AiChatRequest } from '@mark-bricks/editor/ai';
-import { MAX_EDIT_ATTEMPTS, toEdit } from '@mark-bricks/editor/ai';
-
-/**
- * WordPress dependencies
- */
-import { __ } from '@wordpress/i18n';
+import type {
+	AiActivity,
+	AiChatRequest,
+	AiEditResult,
+} from '@mark-bricks/editor/ai';
+import {
+	EDIT_ACTIONS,
+	EDIT_TOOL_NAME,
+	MAX_EDIT_ATTEMPTS,
+	toEdit,
+} from '@mark-bricks/editor/ai';
 
 /**
  * Internal dependencies
  */
-import { AiError } from './error';
 import type { AiProviderAdapter, ProviderAnswer } from './provider';
 import { createSseParser } from './sse';
 import type { AiTransport } from './transport-type';
+
+/**
+ * What the model is told when its call of the edit tool does not match the
+ * tool's parameters.
+ */
+const INVALID_EDIT = `Call ${ EDIT_TOOL_NAME } with "action" set to one of ${ EDIT_ACTIONS.join(
+	', '
+) }, "markdown" set to the new content, and "find" set to the text to replace for "replace_text", or empty otherwise.`;
+
+/**
+ * Tells the model why its call of the edit tool could not be read: its
+ * JSON, when it is not valid, or else the tool's parameters.
+ *
+ * @param editCall The model's call of the edit tool.
+ */
+function describeInvalidEdit(
+	editCall: NonNullable< ProviderAnswer[ 'editCall' ] >
+): string {
+	return editCall.invalidJson === undefined
+		? INVALID_EDIT
+		: JSON.stringify( { INVALID_JSON: editCall.invalidJson } );
+}
 
 export type ChatOptions = {
 	provider: AiProviderAdapter;
@@ -33,8 +58,8 @@ export type ChatOptions = {
  * conversation continues in another request so that the model can say
  * what it changed. That request does not allow another edit, unless the
  * edit failed, for example because its text to replace was not in the
- * document: then the model may try again, up to `MAX_EDIT_ATTEMPTS` edits
- * in all.
+ * document, or its input did not match the tool: then the model may try
+ * again, up to `MAX_EDIT_ATTEMPTS` edits in all.
  *
  * @param options           The provider, the transport, and the model.
  * @param options.provider
@@ -111,16 +136,15 @@ export function createChat( {
 				return;
 			}
 			const edit = toEdit( answer.editCall.input );
-			if ( ! edit ) {
-				throw new AiError(
-					__(
-						'The edit from the model could not be read.',
-						'mark-bricks'
-					)
-				);
-			}
 			attempts++;
-			const result = onEvent( { type: 'edit', edit } );
+			// An edit that cannot be read goes back to the model as a
+			// failed edit, so that it can correct it.
+			const result: AiEditResult | void = edit
+				? onEvent( { type: 'edit', edit } )
+				: {
+						status: 'failed',
+						reason: describeInvalidEdit( answer.editCall ),
+					};
 
 			if ( signal.aborted ) {
 				throw new DOMException(

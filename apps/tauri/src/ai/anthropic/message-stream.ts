@@ -43,9 +43,13 @@ type StreamEvent = {
 export type StreamedMessage = {
 	/**
 	 * The message's content blocks, as the API sent them. Tool inputs are
-	 * parsed, or `undefined` when their JSON is incomplete.
+	 * parsed, or `{}` when their JSON is not valid.
 	 */
 	content: ContentBlock[];
+	/**
+	 * The JSON of each tool input that is not valid, by the tool use's ID.
+	 */
+	invalidInputs: Map< string, string >;
 	stopReason: string | null;
 	/**
 	 * The tokens the message used, or `undefined` when the API did not
@@ -72,6 +76,7 @@ export function createMessageStream(
 	onActivity: ( activity: AiActivity ) => void = () => {}
 ) {
 	const blocks: BlockState[] = [];
+	const invalidInputs = new Map< string, string >();
 	let stopReason: string | null = null;
 	let isComplete = false;
 	// `message_start` counts the input, and `message_delta` the output so
@@ -141,7 +146,16 @@ export function createMessageStream(
 						? undefined
 						: blocks[ event.index ];
 				if ( state?.block.type === 'tool_use' ) {
-					state.block.input = parseToolInput( state.partialJson );
+					const input = parseToolInput( state.partialJson );
+					// The input is sent back with the answer, so it must be
+					// an object even when its JSON is not valid.
+					state.block.input = input ?? {};
+					if ( input === undefined ) {
+						invalidInputs.set(
+							state.block.id as string,
+							state.partialJson
+						);
+					}
 				}
 				return;
 			}
@@ -179,6 +193,7 @@ export function createMessageStream(
 				.filter( ( state ) => state !== undefined )
 				.map( ( state ) => state.block as ContentBlock ),
 			stopReason,
+			invalidInputs,
 			usage: usage && toAiUsage( usage ),
 		};
 	};
@@ -190,7 +205,7 @@ export function createMessageStream(
  * Parses the JSON a tool's input streamed as. An empty input is `{}`.
  *
  * @param json The tool input's JSON.
- * @return The input, or `undefined` when the JSON is incomplete.
+ * @return The input, or `undefined` when the JSON is not valid.
  */
 function parseToolInput( json: string ): unknown {
 	if ( ! json ) {
