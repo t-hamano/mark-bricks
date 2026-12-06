@@ -8,8 +8,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
-"POT-Creation-Date: 2026-11-14T12:14:49.238Z\n"
-"PO-Revision-Date: 2026-11-14T12:14:57.123Z\n"
+"POT-Creation-Date: 2026-12-06T06:36:02.244Z\n"
+"PO-Revision-Date: 2026-12-06T06:37:54.409Z\n"
 "Last-Translator: Aki Hamano <->\n"
 "Language-Team: Aki Hamano <->\n"
 "X-Generator: @wp-blocks/make-pot 1.6.6\n"
@@ -17,12 +17,12 @@ msgstr ""
 "X-Domain: mark-bricks\n"
 
 # 1: The number of tokens the AI model read. 2: How many of them it read from the cache, at a lower price. 3: The number of tokens it wrote.
-#: src/components/ai-sidebar/chat.tsx:74
+#: src/components/ai-sidebar/chat.tsx:83
 msgid "%1$s input tokens (%2$s cached), %3$s output tokens"
 msgstr "输入 %1$s 个 token（缓存 %2$s 个），输出 %3$s 个 token"
 
 # 1: The number of tokens the AI model read. 2: The number of tokens it wrote.
-#: src/components/ai-sidebar/chat.tsx:85
+#: src/components/ai-sidebar/chat.tsx:94
 msgid "%1$s input tokens, %2$s output tokens"
 msgstr "输入 %1$s 个 token，输出 %2$s 个 token"
 
@@ -148,11 +148,11 @@ msgstr "应用"
 msgid "Apply to"
 msgstr "应用于"
 
-#: src/components/ai-sidebar/chat.tsx:318
+#: src/components/ai-sidebar/chat.tsx:379
 msgid "Ask the AI Assistant"
 msgstr "询问 AI 助手"
 
-#: src/components/ai-sidebar/chat.tsx:296
+#: src/components/ai-sidebar/chat.tsx:342
 msgid ""
 "Ask the AI Assistant to write or edit. Your selection, or the line the "
 "cursor is on in the code editor, is sent with your message."
@@ -186,12 +186,12 @@ msgctxt "slide pattern"
 msgid "Binary file"
 msgstr "二进制文件"
 
-#: src/components/editor-header/index.tsx:112
+#: src/components/editor-header/index.tsx:114
 msgid "Block Inserter"
 msgstr "区块插入器"
 
-#: src/components/inserter-sidebar/index.tsx:168
-#: src/components/inserter-sidebar/index.tsx:300
+#: src/components/inserter-sidebar/index.tsx:174
+#: src/components/inserter-sidebar/index.tsx:306
 msgid "Blocks"
 msgstr "区块"
 
@@ -269,9 +269,9 @@ msgstr "带有彩色背景的经典风格。"
 msgid "Clear formatting"
 msgstr "清除格式"
 
-#: src/components/slide-pattern-modal/index.tsx:224
+#: src/components/slide-pattern-modal/index.tsx:225
 #: src/components/list-view-sidebar/index.tsx:64
-#: src/components/inserter-sidebar/index.tsx:284
+#: src/components/inserter-sidebar/index.tsx:290
 #: src/components/ai-sidebar/sidebar.tsx:107
 msgid "Close"
 msgstr "关闭"
@@ -280,11 +280,11 @@ msgstr "关闭"
 msgid "Close AI Assistant"
 msgstr "关闭 AI 助手"
 
-#: src/components/editor-header/index.tsx:111
+#: src/components/editor-header/index.tsx:113
 msgid "Close Block Inserter"
 msgstr "关闭区块插入器"
 
-#: src/components/editor/index.tsx:111
+#: src/components/editor/index.tsx:113
 msgid "Code editor"
 msgstr "代码编辑器"
 
@@ -335,7 +335,7 @@ msgid "Display these keyboard shortcuts."
 msgstr "显示这些键盘快捷键。"
 
 #: src/components/list-view-sidebar/index.tsx:43
-#: src/components/editor-header/index.tsx:153
+#: src/components/editor-header/index.tsx:155
 msgid "Document Overview"
 msgstr "文档概览"
 
@@ -347,11 +347,11 @@ msgstr "编辑图片"
 msgid "Edit table"
 msgstr "编辑表格"
 
-#: src/components/ai-sidebar/chat.tsx:106
+#: src/components/ai-sidebar/chat.tsx:121
 msgid "Edited the document."
 msgstr "已编辑文档。"
 
-#: src/components/ai-sidebar/chat.tsx:55
+#: src/components/ai-sidebar/chat.tsx:62
 msgid "Editing the document…"
 msgstr "正在编辑文档…"
 
@@ -476,7 +476,7 @@ msgid "Heading"
 msgstr "标题"
 
 # %d: heading level e.g: "1", "2", "3"
-#: src/block-library/heading/index.ts:51
+#: src/block-library/heading/index.ts:53
 msgid "Heading %d"
 msgstr "标题 %d"
 
@@ -543,7 +543,7 @@ msgstr "高度"
 msgid "Hide"
 msgstr "隐藏"
 
-#: src/components/editor-header/index.tsx:152
+#: src/components/editor-header/index.tsx:154
 msgid "Hide Document Overview"
 msgstr "隐藏文档概览"
 
@@ -663,11 +663,11 @@ msgid ""
 "side by side."
 msgstr "将幻灯片的背景图片从上到下排列，而不是并排。"
 
-#: src/format-library/link/index.tsx:36
+#: src/format-library/link/index.tsx:37
 msgid "Link"
 msgstr "链接"
 
-#: src/block-library/list-item/edit.tsx:149
+#: src/block-library/list-item/edit.tsx:146
 msgid "List"
 msgstr "列表"
 
@@ -675,7 +675,7 @@ msgstr "列表"
 msgid "List View"
 msgstr "列表视图"
 
-#: src/block-library/list-item/edit.tsx:147
+#: src/block-library/list-item/edit.tsx:144
 msgid "List text"
 msgstr "列表文字"
 
@@ -700,7 +700,7 @@ msgstr "Markdown"
 msgid "Marp"
 msgstr "Marp"
 
-#: src/components/editor-header/index.tsx:184
+#: src/components/editor-header/index.tsx:183
 msgid "Marp Mode"
 msgstr "Marp 模式"
 
@@ -718,11 +718,11 @@ msgstr "Marp 模式"
 msgid "Marp reads these words as settings: %s"
 msgstr "Marp 会将这些词读作设置：%s"
 
-#: src/block-library/html/edit.tsx:80
+#: src/block-library/html/edit.tsx:135
 msgid "Marp slide settings"
 msgstr "Marp 幻灯片设置"
 
-#: src/components/ai-sidebar/chat.tsx:316
+#: src/components/ai-sidebar/chat.tsx:377
 msgid "Message"
 msgstr "消息"
 
@@ -741,6 +741,7 @@ msgid ""
 msgstr "浏览文档结构并解决标题级别为空或不正确等问题。"
 
 #: src/components/ai-sidebar/sidebar.tsx:97
+#: src/components/ai-sidebar/chat.tsx:361
 msgid "New conversation"
 msgstr "新对话"
 
@@ -774,11 +775,11 @@ msgstr "专用应用"
 msgid "Open by default"
 msgstr "默认打开"
 
-#: src/components/ai-sidebar/chat.tsx:288
+#: src/components/ai-sidebar/chat.tsx:334
 msgid "Open settings"
 msgstr "打开设置"
 
-#: src/block-library/list/edit.tsx:51
+#: src/block-library/list/edit.tsx:50
 msgid "Ordered"
 msgstr "有序"
 
@@ -806,7 +807,7 @@ msgstr "页码"
 msgid "Paginate"
 msgstr "页码"
 
-#: src/format-library/link/inline.tsx:138
+#: src/format-library/link/inline.tsx:141
 #: src/format-library/image/inline.tsx:119
 msgid "Paste or type URL"
 msgstr "粘贴或键入 URL"
@@ -865,11 +866,15 @@ msgctxt "slide pattern"
 msgid "Quote on an image"
 msgstr "图片上的引用"
 
+#: src/components/ai-sidebar/chat.tsx:64
+msgid "Reading the document…"
+msgstr "正在读取文档…"
+
 #: src/components/front-matter-editor/index.tsx:498
 msgid "Recolor the theme. The colors are written to style."
 msgstr "为主题重新配色。颜色会写入 style。"
 
-#: src/components/editor-header/index.tsx:137
+#: src/components/editor-header/index.tsx:139
 msgid "Redo"
 msgstr "重做"
 
@@ -889,7 +894,7 @@ msgstr "移除滤镜"
 msgid "Reset"
 msgstr "重置"
 
-#: src/components/inserter-sidebar/index.tsx:269
+#: src/components/inserter-sidebar/index.tsx:275
 msgid "Reset search"
 msgstr "重置搜索"
 
@@ -914,15 +919,15 @@ msgstr "无衬线"
 msgid "Scale"
 msgstr "缩放"
 
-#: src/components/inserter-sidebar/index.tsx:256
+#: src/components/inserter-sidebar/index.tsx:262
 msgid "Search"
 msgstr "搜索"
 
-#: src/components/inserter-sidebar/index.tsx:251
+#: src/components/inserter-sidebar/index.tsx:257
 msgid "Search for blocks"
 msgstr "搜索区块"
 
-#: src/components/inserter-sidebar/index.tsx:247
+#: src/components/inserter-sidebar/index.tsx:253
 msgid "Search for slide patterns"
 msgstr "搜索幻灯片模式"
 
@@ -937,7 +942,7 @@ msgstr "边输入边查看每张幻灯片"
 msgid "See the <a>Marp documentation</a> for other settings."
 msgstr "其他设置请参阅 <a>Marp 文档</a>。"
 
-#: src/components/ai-sidebar/chat.tsx:339
+#: src/components/ai-sidebar/chat.tsx:400
 msgid "Send"
 msgstr "发送"
 
@@ -945,7 +950,7 @@ msgstr "发送"
 msgid "Serif"
 msgstr "衬线"
 
-#: src/components/ai-sidebar/chat.tsx:278
+#: src/components/ai-sidebar/chat.tsx:324
 msgid "Set an API key to use the AI Assistant."
 msgstr "请设置 API 密钥以使用 AI 助手。"
 
@@ -978,7 +983,7 @@ msgctxt "slide pattern"
 msgid "Show your slides in full screen"
 msgstr "全屏显示幻灯片"
 
-#: src/format-library/link/inline.tsx:115
+#: src/format-library/link/inline.tsx:119
 #: src/format-library/image/inline.tsx:161
 #: src/block-library/image/edit.tsx:312
 msgid "Shown as a tooltip on hover."
@@ -1015,7 +1020,7 @@ msgid "Slide app"
 msgstr "幻灯片应用"
 
 #: src/components/inserter-sidebar/slide-pattern-list.tsx:99
-#: src/components/inserter-sidebar/index.tsx:303
+#: src/components/inserter-sidebar/index.tsx:309
 msgid "Slide patterns"
 msgstr "幻灯片模式"
 
@@ -1047,11 +1052,11 @@ msgstr "分割宽度"
 msgid "Stack vertically"
 msgstr "垂直堆叠"
 
-#: src/components/ai-sidebar/chat.tsx:330
+#: src/components/ai-sidebar/chat.tsx:391
 msgid "Stop"
 msgstr "停止"
 
-#: src/components/ai-sidebar/chat.tsx:133
+#: src/components/ai-sidebar/chat.tsx:148
 msgid "Stopped."
 msgstr "已停止。"
 
@@ -1100,7 +1105,18 @@ msgstr "显示在每张幻灯片顶部的文本。"
 msgid "Text shown at the top of the slide."
 msgstr "显示在幻灯片顶部的文字。"
 
-#: src/components/ai-sidebar/chat.tsx:140
+# %d: The number of blocks.
+#: src/ai/highlight-changes.ts:103
+msgid "The AI changed %d block."
+msgid_plural "The AI changed %d blocks."
+msgstr[0] "AI 修改了 %d 个区块。"
+msgstr[1] "AI 修改了 %d 个区块。"
+
+#: src/ai/highlight-changes.ts:119
+msgid "The AI changed the document."
+msgstr "AI 修改了文档。"
+
+#: src/components/ai-sidebar/chat.tsx:155
 msgid "The answer could not be loaded."
 msgstr "无法加载回答。"
 
@@ -1112,7 +1128,7 @@ msgstr "幻灯片的宽高比。"
 msgid "The diagram could not be rendered."
 msgstr "无法渲染图表。"
 
-#: src/components/ai-sidebar/chat.tsx:111
+#: src/components/ai-sidebar/chat.tsx:126
 msgid ""
 "The edit was not applied because the selection changed, for example by "
 "switching editors."
@@ -1168,9 +1184,15 @@ msgstr "主题颜色"
 msgid "Theme font"
 msgstr "主题字体"
 
-#: src/components/ai-sidebar/chat.tsx:53
+#: src/components/ai-sidebar/chat.tsx:60
 msgid "Thinking…"
 msgstr "正在思考…"
+
+#: src/components/ai-sidebar/chat.tsx:354
+msgid ""
+"This conversation has grown long, so each message costs more. Start a new "
+"conversation to keep the cost down."
+msgstr "此对话已经很长，每条消息的费用都会增加。开始新对话以降低费用。"
 
 #: src/block-library/html/marp-directive-settings.tsx:198
 msgid "This slide"
@@ -1190,7 +1212,7 @@ msgstr "上下排列的三张图片和文本"
 msgid "Tip"
 msgstr "提示"
 
-#: src/format-library/link/inline.tsx:100
+#: src/format-library/link/inline.tsx:104
 #: src/format-library/image/inline.tsx:157
 #: src/components/slide-pattern-modal/index.tsx:70
 #: src/block-library/image/edit.tsx:305
@@ -1242,15 +1264,15 @@ msgctxt "slide pattern"
 msgid "Title on an image"
 msgstr "图片上的标题"
 
-#: src/block-library/list-item/edit.tsx:133
+#: src/block-library/list-item/edit.tsx:132
 msgid "Toggle task"
 msgstr "切换任务"
 
-#: src/block-library/list-item/edit.tsx:162
+#: src/block-library/list-item/edit.tsx:159
 msgid "Turn into a regular item"
 msgstr "转换为普通项目"
 
-#: src/block-library/list-item/edit.tsx:163
+#: src/block-library/list-item/edit.tsx:160
 msgid "Turn into a task item"
 msgstr "转换为任务项目"
 
@@ -1293,7 +1315,7 @@ msgstr "不可用，因为 style 使用了编辑器无法更改的 YAML 功能�
 msgid "Underline the selected text."
 msgstr "给选中的文字加下划线。"
 
-#: src/components/editor-header/index.tsx:128
+#: src/components/editor-header/index.tsx:130
 msgid "Undo"
 msgstr "撤销"
 
@@ -1301,7 +1323,7 @@ msgstr "撤销"
 msgid "Undo your last changes."
 msgstr "撤销您的上一个更改。"
 
-#: src/block-library/list/edit.tsx:45
+#: src/block-library/list/edit.tsx:44
 msgid "Unordered"
 msgstr "无序"
 
@@ -1316,7 +1338,7 @@ msgctxt "slide pattern"
 msgid "Use any text editor"
 msgstr "使用任意文本编辑器"
 
-#: src/components/ai-sidebar/chat.tsx:57
+#: src/components/ai-sidebar/chat.tsx:66
 msgid "Waiting for the answer…"
 msgstr "正在等待回答…"
 
@@ -1335,7 +1357,7 @@ msgctxt "slide pattern"
 msgid "Write"
 msgstr "编写"
 
-#: src/block-library/html/edit.tsx:52
+#: src/block-library/html/edit.tsx:107
 msgid "Write HTML…"
 msgstr "编写 HTML…"
 
