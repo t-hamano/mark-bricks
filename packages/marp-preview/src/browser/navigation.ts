@@ -57,25 +57,6 @@ export function getSlideIndexForKey(
 }
 
 /**
- * Finds the slide a click moves to: the left half of the window goes back a
- * slide, and the right half forward.
- *
- * @param x       Horizontal position of the click, from the window's left.
- * @param width   Width of the window.
- * @param current Index of the slide shown.
- * @param count   Number of slides.
- * @return Index of the slide to show.
- */
-export function getSlideIndexForClick(
-	x: number,
-	width: number,
-	current: number,
-	count: number
-): number {
-	return clampSlideIndex( current + ( x < width / 2 ? -1 : 1 ), count );
-}
-
-/**
  * Tracks wheel gestures, so that a gesture moves to another slide as soon as
  * it scrolls a little, and then to one more slide each time it scrolls
  * further, however many wheel events it sends.

@@ -4,7 +4,6 @@
 import {
 	clampSlideIndex,
 	createWheelTracker,
-	getSlideIndexForClick,
 	getSlideIndexForKey,
 } from './navigation';
 import type { SlideView } from './slide-view';
@@ -235,10 +234,9 @@ export function createSlideMode(
 		) {
 			return;
 		}
-		current = getSlideIndexForClick(
-			event.clientX,
-			window.innerWidth,
-			current,
+		// The left half goes back a slide, and the right half forward.
+		current = clampSlideIndex(
+			current + ( event.clientX < window.innerWidth / 2 ? -1 : 1 ),
 			slides.length
 		);
 		showCurrentSlide();

@@ -9,7 +9,6 @@ import { describe, expect, it } from 'vitest';
 import {
 	clampSlideIndex,
 	createWheelTracker,
-	getSlideIndexForClick,
 	getSlideIndexForKey,
 } from './navigation';
 
@@ -28,21 +27,6 @@ describe( 'clampSlideIndex', () => {
 
 	it( 'returns 0 for an empty deck', () => {
 		expect( clampSlideIndex( 3, 0 ) ).toBe( 0 );
-	} );
-} );
-
-describe( 'getSlideIndexForClick', () => {
-	it( 'moves to the previous slide on the left half', () => {
-		expect( getSlideIndexForClick( 100, 1000, 2, 5 ) ).toBe( 1 );
-	} );
-
-	it( 'moves to the next slide on the right half', () => {
-		expect( getSlideIndexForClick( 500, 1000, 2, 5 ) ).toBe( 3 );
-	} );
-
-	it( 'stays within the deck', () => {
-		expect( getSlideIndexForClick( 0, 1000, 0, 5 ) ).toBe( 0 );
-		expect( getSlideIndexForClick( 999, 1000, 4, 5 ) ).toBe( 4 );
 	} );
 } );
 
