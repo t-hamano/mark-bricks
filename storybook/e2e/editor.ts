@@ -67,8 +67,30 @@ export class Editor {
 		text: string,
 		edge: 'start' | 'end' = 'end'
 	) {
-		await this.text( selector, text ).click();
+		const field = this.text( selector, text );
+		await field.click();
+		// Keys pressed before the editor has selected the block can act on
+		// the previous selection.
+		await expect(
+			field.locator( 'xpath=ancestor-or-self::*[@data-block][1]' )
+		).toHaveClass( /\bis-selected\b/ );
 		await this.page.keyboard.press( edge === 'start' ? 'Home' : 'End' );
+	}
+
+	/**
+	 * Extends the selection from the caret to the start of the document and
+	 * waits until the editor has selected the blocks up to there. The key is
+	 * pressed again when the editor has not picked up the caret yet.
+	 *
+	 * @param count The number of blocks to select.
+	 */
+	async selectToStart( count: number ) {
+		await expect( async () => {
+			await this.page.keyboard.press( 'Shift+ControlOrMeta+Home' );
+			await expect(
+				this.canvas.locator( '.is-multi-selected' )
+			).toHaveCount( count, { timeout: 1000 } );
+		} ).toPass();
 	}
 
 	/**
