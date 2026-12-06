@@ -145,9 +145,11 @@ msgstr "無法匯出投影片: %s"
 
 #: src/hooks/use-file-open-events.ts:43
 msgid "Could not open the following file:"
-msgid_plural "Could not open the following files:"
-msgstr[0] "無法開啟下列檔案："
-msgstr[1] "無法開啟下列檔案："
+msgstr "無法開啟下列檔案："
+
+#: src/hooks/use-file-open-events.ts:43
+msgid "Could not open the following files:"
+msgstr "無法開啟下列檔案："
 
 #: src/components/editor-placeholder/index.tsx:26
 msgid "Create a new Markdown file or open an existing one to start editing."
