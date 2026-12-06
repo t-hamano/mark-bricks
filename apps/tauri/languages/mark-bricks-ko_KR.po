@@ -151,9 +151,11 @@ msgstr "슬라이드 덱을 내보낼 수 없습니다: %s"
 
 #: src/hooks/use-file-open-events.ts:43
 msgid "Could not open the following file:"
-msgid_plural "Could not open the following files:"
-msgstr[0] "다음 파일을 열 수 없습니다:"
-msgstr[1] "다음 파일을 열 수 없습니다:"
+msgstr "다음 파일을 열 수 없습니다:"
+
+#: src/hooks/use-file-open-events.ts:43
+msgid "Could not open the following files:"
+msgstr "다음 파일을 열 수 없습니다:"
 
 #: src/components/editor-placeholder/index.tsx:26
 msgid "Create a new Markdown file or open an existing one to start editing."

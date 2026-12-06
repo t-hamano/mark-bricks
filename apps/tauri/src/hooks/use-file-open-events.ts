@@ -9,7 +9,7 @@ import { message } from '@tauri-apps/plugin-dialog';
 /**
  * WordPress dependencies
  */
-import { __, _n } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
@@ -40,12 +40,10 @@ async function openPendingDocuments() {
 	const failedPaths = [ ...new Set( failed ) ];
 
 	if ( failedPaths.length > 0 ) {
-		const intro = _n(
-			'Could not open the following file:',
-			'Could not open the following files:',
-			failedPaths.length,
-			'mark-bricks'
-		);
+		const intro =
+			1 === failedPaths.length
+				? __( 'Could not open the following file:', 'mark-bricks' )
+				: __( 'Could not open the following files:', 'mark-bricks' );
 		await message( `${ intro }\n${ failedPaths.join( '\n' ) }`, {
 			title: __( 'Open file', 'mark-bricks' ),
 			kind: 'error',

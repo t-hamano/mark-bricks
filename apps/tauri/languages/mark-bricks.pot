@@ -8,7 +8,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
-"POT-Creation-Date: 2026-12-06T06:36:03.284Z\n"
+"POT-Creation-Date: 2026-12-06T07:27:17.602Z\n"
 "PO-Revision-Date: 2026-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Aki Hamano <->\n"
 "Language-Team: Aki Hamano <->\n"
@@ -87,13 +87,15 @@ msgstr ""
 msgid "Slide Preview"
 msgstr ""
 
-#: src/hooks/use-file-open-events.ts:43
+#: src/hooks/use-file-open-events.ts:45
 msgid "Could not open the following file:"
-msgid_plural "Could not open the following files:"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
-#: src/hooks/use-file-open-events.ts:50
+#: src/hooks/use-file-open-events.ts:46
+msgid "Could not open the following files:"
+msgstr ""
+
+#: src/hooks/use-file-open-events.ts:48
 msgid "Open file"
 msgstr ""
 
