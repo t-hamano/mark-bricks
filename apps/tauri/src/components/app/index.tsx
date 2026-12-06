@@ -194,7 +194,7 @@ export function App() {
 								[ activeTab.id ]: size,
 							} ) )
 						}
-						headerActions={
+						headerActionsRight={
 							<HeaderActions
 								editorMode={ editorMode }
 								onEditorModeChange={ setEditorMode }

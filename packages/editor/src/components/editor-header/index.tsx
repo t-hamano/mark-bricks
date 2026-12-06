@@ -38,7 +38,8 @@ type Props = {
 	aiSidebarToggleRef: RefObject< HTMLButtonElement | null >;
 	editorMode: 'visual' | 'text';
 	fixedToolbar: boolean;
-	headerActions?: ReactNode;
+	headerActionsLeft?: ReactNode;
+	headerActionsRight?: ReactNode;
 };
 
 export function EditorHeader( {
@@ -52,7 +53,8 @@ export function EditorHeader( {
 	aiSidebarToggleRef,
 	editorMode,
 	fixedToolbar,
-	headerActions,
+	headerActionsLeft,
+	headerActionsRight,
 }: Props ) {
 	const {
 		isListViewOpened,
@@ -181,6 +183,7 @@ export function EditorHeader( {
 						{ __( 'Marp Mode', 'mark-bricks' ) }
 					</Badge>
 				) }
+				{ headerActionsLeft }
 				{ hasAi && (
 					<IconButton
 						ref={ aiSidebarToggleRef }
@@ -200,7 +203,7 @@ export function EditorHeader( {
 						aria-pressed={ isAiSidebarOpened }
 					/>
 				) }
-				{ headerActions }
+				{ headerActionsRight }
 			</Stack>
 		</Stack>
 	);
