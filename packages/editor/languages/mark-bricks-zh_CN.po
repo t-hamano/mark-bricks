@@ -8,8 +8,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
-"POT-Creation-Date: 2026-12-06T06:36:02.244Z\n"
-"PO-Revision-Date: 2026-12-06T06:37:54.409Z\n"
+"POT-Creation-Date: 2026-12-06T12:06:18.659Z\n"
+"PO-Revision-Date: 2026-12-06T12:06:23.725Z\n"
 "Last-Translator: Aki Hamano <->\n"
 "Language-Team: Aki Hamano <->\n"
 "X-Generator: @wp-blocks/make-pot 1.6.6\n"
@@ -284,7 +284,7 @@ msgstr "关闭 AI 助手"
 msgid "Close Block Inserter"
 msgstr "关闭区块插入器"
 
-#: src/components/editor/index.tsx:113
+#: src/components/editor/index.tsx:193
 msgid "Code editor"
 msgstr "代码编辑器"
 
@@ -678,6 +678,10 @@ msgstr "列表视图"
 #: src/block-library/list-item/edit.tsx:144
 msgid "List text"
 msgstr "列表文字"
+
+#: src/components/editor/index.tsx:109
+msgid "Loading the code editor…"
+msgstr "正在加载代码编辑器…"
 
 #: src/components/keyboard-shortcuts/hooks.ts:106
 msgid "Make the selected text bold."

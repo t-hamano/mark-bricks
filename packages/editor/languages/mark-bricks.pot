@@ -8,7 +8,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
-"POT-Creation-Date: 2026-12-06T06:36:02.244Z\n"
+"POT-Creation-Date: 2026-12-06T12:06:18.659Z\n"
 "PO-Revision-Date: 2026-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Aki Hamano <->\n"
 "Language-Team: Aki Hamano <->\n"
@@ -455,7 +455,11 @@ msgstr ""
 msgid "AI Assistant"
 msgstr ""
 
-#: src/components/editor/index.tsx:113
+#: src/components/editor/index.tsx:109
+msgid "Loading the code editor…"
+msgstr ""
+
+#: src/components/editor/index.tsx:193
 msgid "Code editor"
 msgstr ""
 

@@ -8,8 +8,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
-"POT-Creation-Date: 2026-12-06T06:36:02.244Z\n"
-"PO-Revision-Date: 2026-12-06T06:37:53.525Z\n"
+"POT-Creation-Date: 2026-12-06T12:06:18.659Z\n"
+"PO-Revision-Date: 2026-12-06T12:06:22.686Z\n"
 "Last-Translator: Aki Hamano <->\n"
 "Language-Team: Aki Hamano <->\n"
 "X-Generator: @wp-blocks/make-pot 1.6.6\n"
@@ -284,7 +284,7 @@ msgstr "Fechar o assistente de IA"
 msgid "Close Block Inserter"
 msgstr "Fechar Inserir bloco"
 
-#: src/components/editor/index.tsx:113
+#: src/components/editor/index.tsx:193
 msgid "Code editor"
 msgstr "Editor de código"
 
@@ -679,6 +679,10 @@ msgstr "Visualização em lista"
 #: src/block-library/list-item/edit.tsx:144
 msgid "List text"
 msgstr "Texto da lista"
+
+#: src/components/editor/index.tsx:109
+msgid "Loading the code editor…"
+msgstr "Carregando o editor de código…"
 
 #: src/components/keyboard-shortcuts/hooks.ts:106
 msgid "Make the selected text bold."
