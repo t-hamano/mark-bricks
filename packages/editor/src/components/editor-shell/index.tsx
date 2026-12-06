@@ -76,8 +76,6 @@ export type EditorShellProps = {
 		fixedToolbar?: boolean;
 		focusMode?: boolean;
 	};
-	// Actions shown left and right of the AI Assistant toggle. Toggles for
-	// panels that open left of the AI Assistant sidebar go in `headerActionsLeft`.
 	headerActionsLeft?: ReactNode;
 	headerActionsRight?: ReactNode;
 	style?: CSSProperties;
