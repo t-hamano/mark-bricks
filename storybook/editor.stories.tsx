@@ -27,7 +27,7 @@ const meta: Meta< typeof Editor > = {
 			options: [ 'visual', 'text' ],
 		},
 		content: { control: false },
-		headerActions: { control: false },
+		headerActionsRight: { control: false },
 	},
 	args: {
 		editorMode: 'visual',
@@ -105,7 +105,7 @@ export const WithMarpDeck: Story = {
 
 export const WithHeaderActions: Story = {
 	args: {
-		headerActions: (
+		headerActionsRight: (
 			<Button tone="neutral" size="compact">
 				Header Action Button
 			</Button>

@@ -2,6 +2,12 @@
  * External dependencies
  */
 import type { AiEdit, AiMessage } from '@mark-bricks/editor/ai';
+
+/**
+ * Internal dependencies
+ */
+import { getEffort } from '../provider';
+import { DEFAULT_MODEL, MODELS } from './models';
 import {
 	EDIT_RESULT,
 	EDIT_TOOL_DESCRIPTION,
@@ -10,9 +16,7 @@ import {
 	toToolInput,
 } from '@mark-bricks/editor/ai';
 
-export { EDIT_TOOL_NAME };
-
-export const DEFAULT_MODEL = 'gpt-6-astra';
+export { DEFAULT_MODEL, EDIT_TOOL_NAME };
 
 export type MessageItem = {
 	role: 'user' | 'assistant';
@@ -51,6 +55,7 @@ export type RequestBody = {
 	stream: true;
 	store: false;
 	include: [ 'reasoning.encrypted_content' ];
+	reasoning?: { effort: string };
 };
 
 const EDIT_TOOL = {
@@ -113,6 +118,17 @@ export function toInputItems( messages: AiMessage[] ): InputItem[] {
 }
 
 /**
+ * The reasoning settings of a request with the model: its effort, when the
+ * list of models sets one.
+ *
+ * @param model The model's id.
+ */
+function reasoningOf( model: string ) {
+	const effort = getEffort( MODELS, model );
+	return effort ? { reasoning: { effort } } : {};
+}
+
+/**
  * Builds the body of a streamed Responses API request.
  *
  * @param options               The request.
@@ -149,5 +165,7 @@ export function buildRequestBody( {
 		// Since OpenAI does not keep the answer, the model's reasoning
 		// comes back encrypted, to be sent with the edit's result.
 		include: [ 'reasoning.encrypted_content' ],
+		// The model's effort, from the list of models.
+		...reasoningOf( model ),
 	};
 }

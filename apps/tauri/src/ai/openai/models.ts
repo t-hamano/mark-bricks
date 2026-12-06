@@ -1,27 +1,31 @@
 /**
  * Internal dependencies
  */
-import type { AiModel } from '../provider';
+import { getDefaultModel, type AiModel } from '../provider';
 
 /**
- * Words in the ids of models that do not answer in text through the
- * Responses API, such as audio and image models, or that cannot stream the
- * answer, such as the `pro` models.
+ * The OpenAI models the assistant can use, newest and most capable first.
+ * Each one reasons with low effort, which keeps the answers fast and their
+ * cost down.
  */
-const NON_CHAT_WORDS =
-	/(?:^|-)(?:audio|realtime|tts|transcribe|image|embedding|moderation|instruct|search|computer|deep-research|pro)(?:-|$)/;
+export const MODELS: AiModel[] = [
+	{
+		id: 'gpt-6.2-astra',
+		effort: 'low', // Default: not documented.
+	},
+	{
+		id: 'gpt-6.2-sol',
+		isDefault: true,
+		effort: 'low', // Default: not documented.
+	},
+	{
+		id: 'gpt-6.1-terra',
+		effort: 'low', // Default: medium.
+	},
+	{
+		id: 'gpt-6-luna',
+		effort: 'low', // Default: medium.
+	},
+];
 
-/**
- * Keeps the models the assistant can chat with. The Models API lists every
- * model the API key can use, including embedding and audio models.
- *
- * @param models The models of the API key.
- */
-export function filterChatModels( models: AiModel[] ): AiModel[] {
-	return models.filter(
-		( { id } ) =>
-			/^(?:gpt-|chatgpt-|o\d)/.test( id ) &&
-			! id.startsWith( 'gpt-3.5' ) &&
-			! NON_CHAT_WORDS.test( id )
-	);
-}
+export const DEFAULT_MODEL = getDefaultModel( MODELS );

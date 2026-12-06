@@ -33,6 +33,7 @@ import HeaderActions from '../header-actions';
 import KeyboardShortcutsModal from '../keyboard-shortcuts-modal';
 import PreferencesModal from '../preferences-modal';
 import SlidePreview from '../slide-preview';
+import SlidePreviewToggle from '../slide-preview-toggle';
 import Tabbar from '../tabbar';
 import useAppCloseGuard from '../../hooks/use-app-close-guard';
 import useAutoUpdater from '../../hooks/use-auto-updater';
@@ -194,7 +195,8 @@ export function App() {
 								[ activeTab.id ]: size,
 							} ) )
 						}
-						headerActions={
+						headerActionsLeft={ <SlidePreviewToggle /> }
+						headerActionsRight={
 							<HeaderActions
 								editorMode={ editorMode }
 								onEditorModeChange={ setEditorMode }

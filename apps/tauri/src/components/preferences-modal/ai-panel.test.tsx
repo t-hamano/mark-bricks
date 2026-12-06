@@ -17,27 +17,18 @@ import {
 } from './ai-panel';
 import { PROVIDERS, type AiProvider } from '../../ai/providers';
 
-const MODELS = [
-	{ id: 'claude-opus-5-5', displayName: 'Claude Opus 5.5' },
-	{ id: 'claude-sonnet-5-5', displayName: 'Claude Sonnet 5.5' },
-];
-
 describe( 'getModelItems', () => {
-	it( 'lists the default model first, by its name', () => {
-		expect( getModelItems( MODELS, '', 'claude-opus-5-5' ) ).toEqual( [
-			{ value: 'default', label: 'Default (Claude Opus 5.5)' },
-			{ value: 'claude-opus-5-5', label: 'Claude Opus 5.5' },
-			{ value: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5' },
+	it( 'lists the default model first, then every model by its id', () => {
+		expect(
+			getModelItems(
+				[ { id: 'claude-opus-5-5' }, { id: 'claude-sonnet-5-5' } ],
+				'claude-sonnet-5-5'
+			)
+		).toEqual( [
+			{ value: 'default', label: 'Default (claude-sonnet-5-5)' },
+			{ value: 'claude-opus-5-5', label: 'claude-opus-5-5' },
+			{ value: 'claude-sonnet-5-5', label: 'claude-sonnet-5-5' },
 		] );
-	} );
-
-	it( 'keeps a chosen model that is not listed', () => {
-		expect( getModelItems( [], 'claude-old', 'claude-opus-5-5' ) ).toEqual(
-			[
-				{ value: 'default', label: 'Default (claude-opus-5-5)' },
-				{ value: 'claude-old', label: 'claude-old' },
-			]
-		);
 	} );
 } );
 
@@ -93,8 +84,6 @@ describe( 'AiPanel', () => {
 				case 'delete_ai_api_key':
 					savedKeys[ payload.provider ] = null;
 					return null;
-				case 'list_ai_models':
-					return payload.provider === 'anthropic' ? MODELS : [];
 			}
 		} );
 		container = document.createElement( 'div' );
@@ -213,9 +202,6 @@ describe( 'AiPanel', () => {
 	it( 'hides the provider without a connected provider', async () => {
 		await render();
 		expect( providerSelect() ).toBeUndefined();
-		expect(
-			commands.some( ( { command } ) => command === 'list_ai_models' )
-		).toBe( false );
 	} );
 
 	it( 'saves the API key, then shows the card as connected', async () => {
@@ -245,51 +231,50 @@ describe( 'AiPanel', () => {
 		);
 	} );
 
-	it( 'ignores the models of a replaced API key', async () => {
-		savedKeys.anthropic = 'sk-ant-old';
-		const pending: Array< ( models: unknown ) => void > = [];
-		mockIPC( ( command, args ) => {
-			const payload = args as { key?: string; provider: AiProvider };
-			switch ( command ) {
-				case 'has_ai_api_key':
-					return savedKeys[ payload.provider ] !== null;
-				case 'check_ai_api_key':
-					return null;
-				case 'save_ai_api_key':
-					savedKeys[ payload.provider ] = payload.key ?? '';
-					return null;
-				case 'delete_ai_api_key':
-					savedKeys[ payload.provider ] = null;
-					return null;
-				case 'list_ai_models':
-					return new Promise( ( resolve ) =>
-						pending.push( resolve )
-					);
-			}
-		} );
+	it( 'lists the models of the provider', async () => {
+		savedKeys.anthropic = 'sk-ant-key';
 		await render();
 		await act( async () => {
-			button( 'Delete' )!.click();
+			(
+				card( 'anthropic' ).querySelector(
+					'[role="combobox"]'
+				) as HTMLElement
+			 ).click();
 		} );
-		await typeKey( 'sk-ant-new' );
-		await act( async () => {
-			button( 'Save' )!.click();
-		} );
-		expect( pending ).toHaveLength( 2 );
-		await act( async () => {
-			pending[ 1 ]( [] );
-		} );
-		await act( async () => {
-			pending[ 0 ]( MODELS );
-		} );
-		expect( container.textContent ).not.toContain( 'Loading the models' );
-		const combobox =
-			card( 'anthropic' ).querySelector( '[role="combobox"]' );
-		await act( async () => {
-			( combobox as HTMLElement ).click();
-		} );
-		expect( document.body.textContent ).not.toContain(
-			'Claude Sonnet 5.5'
+		const options = Array.from(
+			document.querySelectorAll( '[role="option"]' ),
+			( option ) => option.textContent
+		);
+		expect( options ).toEqual( [
+			'Default (claude-sonnet-5-5)',
+			...PROVIDERS.anthropic.models.map( ( model ) => model.id ),
+		] );
+	} );
+
+	it( 'shows that a model no longer listed is not selected', async () => {
+		savedKeys.anthropic = 'sk-ant-key';
+		await render( { models: { anthropic: 'claude-opus-4-8' } } );
+		expect( card( 'anthropic' ).textContent ).toContain(
+			'The model claude-opus-4-8 is no longer available, so no model is selected.'
+		);
+		expect( card( 'anthropic' ).textContent ).toContain(
+			'No model selected'
+		);
+		expect( card( 'anthropic' ).textContent ).not.toContain( 'Connected' );
+		expect(
+			card( 'anthropic' ).querySelector( '[role="combobox"]' )
+				?.textContent
+		).not.toContain( 'claude' );
+	} );
+
+	it( 'shows no notice for a listed model', async () => {
+		savedKeys.anthropic = 'sk-ant-key';
+		await render( { models: { anthropic: 'claude-opus-5-5' } } );
+		expect( card( 'anthropic' ).textContent ).not.toContain(
+			'no longer available'
+		);
+		expect( card( 'anthropic' ).textContent ).not.toContain(
+			'No model selected'
 		);
 	} );
 
@@ -317,11 +302,11 @@ describe( 'AiPanel', () => {
 			card( 'anthropic' ).querySelector(
 				'[role="combobox"]'
 			) as HTMLElement,
-			'Claude Sonnet 5.5'
+			'claude-opus-5-5'
 		);
 		expect( onModelChange ).toHaveBeenCalledWith(
 			'anthropic',
-			'claude-sonnet-5-5'
+			'claude-opus-5-5'
 		);
 	} );
 

@@ -128,6 +128,18 @@ describe( 'buildRequestBody', () => {
 		] );
 	} );
 
+	it( 'sets the effort of a listed model', () => {
+		expect( buildRequestBody( base ).output_config ).toEqual( {
+			effort: 'low',
+		} );
+	} );
+
+	it( 'leaves the effort to a model that is not listed', () => {
+		expect(
+			buildRequestBody( { ...base, model: 'claude-opus-4-8' } )
+		).not.toHaveProperty( 'output_config' );
+	} );
+
 	it( 'ends a cache entry after the last message', () => {
 		const messages: MessageParam[] = [
 			{ role: 'user', content: [ { type: 'text', text: 'One' } ] },

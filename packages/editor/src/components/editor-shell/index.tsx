@@ -76,7 +76,8 @@ export type EditorShellProps = {
 		fixedToolbar?: boolean;
 		focusMode?: boolean;
 	};
-	headerActions?: ReactNode;
+	headerActionsLeft?: ReactNode;
+	headerActionsRight?: ReactNode;
 	style?: CSSProperties;
 	platform?: Partial< Platform >;
 	// Called with the line of the document, counted from 0, that the
@@ -102,7 +103,8 @@ function UnforwardedEditorShell(
 		editorMode,
 		onEditorModeChange,
 		settings,
-		headerActions,
+		headerActionsLeft,
+		headerActionsRight,
 		style,
 		platform,
 		onSelectedLineChange,
@@ -247,7 +249,8 @@ function UnforwardedEditorShell(
 								aiSidebarToggleRef={ aiSidebarToggleRef }
 								editorMode={ editorMode }
 								fixedToolbar={ hasFixedToolbar }
-								headerActions={ headerActions }
+								headerActionsLeft={ headerActionsLeft }
+								headerActionsRight={ headerActionsRight }
 							/>
 							{ showMobileToolbar && <MobileBlockToolbar /> }
 							<Stack className="editor-shell__body">
