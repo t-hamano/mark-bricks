@@ -36,8 +36,15 @@ jobs:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   NOTES: ${{ steps.notes.outputs.notes }}
               run: |
-                  # Reuse the release a previous attempt of this run already created.
-                  id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq "map(select(.tag_name == \"$GITHUB_REF_NAME\")) | first | .id // empty")
+                  # Reuse the draft a previous attempt of this run already created.
+                  release=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq "map(select(.tag_name == \"$GITHUB_REF_NAME\")) | first // empty | \"\(.id) \(.draft)\"")
+                  read -r id draft <<< "$release"
+                  # Uploading to a published release replaces its assets, which
+                  # breaks the asset URLs the updater already serves from main.
+                  if [ -n "$id" ] && [ "$draft" != "true" ]; then
+                    echo "::error::The release for $GITHUB_REF_NAME is already published. Refusing to replace its assets."
+                    exit 1
+                  fi
                   if [ -z "$id" ]; then
                     id=$(gh api "repos/$GITHUB_REPOSITORY/releases" \
                       -f tag_name="$GITHUB_REF_NAME" \
