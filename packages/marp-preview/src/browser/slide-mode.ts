@@ -13,7 +13,7 @@ const CURRENT_SLIDE_CLASS = 'is-current';
 
 // Elements inside a slide that keep their own click, such as a link.
 const INTERACTIVE_SELECTOR =
-	'a[href], button, input, select, textarea, summary, label, [contenteditable]';
+	'a[href], button, input, select, textarea, summary, label, video, audio, [contenteditable]';
 
 export type SlideMode = {
 	isEnabled: () => boolean;
