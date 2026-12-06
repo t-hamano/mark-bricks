@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: mark-bricks-desktop 0.17.0\n"
+"Project-Id-Version: mark-bricks-desktop 0.18.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugins/mark-bricks\n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
-"POT-Creation-Date: 2026-11-14T08:40:52.692Z\n"
-"PO-Revision-Date: 2026-11-14T08:40:54.519Z\n"
+"POT-Creation-Date: 2026-12-06T06:36:03.284Z\n"
+"PO-Revision-Date: 2026-12-06T06:37:55.744Z\n"
 "Last-Translator: Aki Hamano <->\n"
 "Language-Team: Aki Hamano <->\n"
 "X-Generator: @wp-blocks/make-pot 1.6.6\n"
@@ -37,11 +37,11 @@ msgstr ""
 msgid "(Untitled)"
 msgstr "(Sans titre)"
 
-#: src/components/preferences-modal/index.tsx:239
+#: src/components/preferences-modal/index.tsx:242
 msgid "AI Assistant"
 msgstr "Assistant IA"
 
-#: src/components/preferences-modal/ai-provider-card.tsx:253
+#: src/components/preferences-modal/ai-provider-card.tsx:200
 msgid "API key"
 msgstr "Clé d’API"
 
@@ -53,38 +53,38 @@ msgstr ""
 "Les clés d’API sont conservées dans le gestionnaire d’identifiants du "
 "système et envoyées uniquement à l’API du fournisseur correspondant."
 
-#: src/components/header-actions/index.tsx:358
+#: src/components/header-actions/index.tsx:338
 #: src/components/about-modal/index.tsx:80
 msgid "About"
 msgstr "À propos de MarkBricks"
 
-#: src/components/header-actions/index.tsx:248
+#: src/components/header-actions/index.tsx:230
 msgid "Access all block and document tools in a single place"
 msgstr "Accéder à tous les blocs et au document à partir d’un endroit unique"
 
-#: src/components/header-actions/index.tsx:327
+#: src/components/header-actions/index.tsx:307
 msgid "Add YAML front matter"
 msgstr "Ajouter un front matter YAML"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:79
+#: src/components/preferences-modal/visual-editor-panel.tsx:80
 msgid "Always open List View"
 msgstr "Toujours ouvrir la vue en liste"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:136
+#: src/components/preferences-modal/visual-editor-panel.tsx:137
 msgid "Base font size of the content area, in pixels."
 msgstr "Taille de police de base de la zone de contenu, en pixels."
 
-#: src/components/keyboard-shortcuts-modal/index.tsx:257
+#: src/components/keyboard-shortcuts-modal/index.tsx:259
 msgid "Block shortcuts"
 msgstr "Raccourcis pour les blocs"
 
-#: src/components/header-actions/index.tsx:385
+#: src/components/header-actions/index.tsx:365
 #: src/components/dirty-confirm-dialog/index.tsx:64
 msgid "Cancel"
 msgstr "Annuler"
 
 #: src/components/preferences-modal/general-panel.tsx:136
-#: src/components/about-modal/index.tsx:122
+#: src/components/about-modal/index.tsx:124
 msgid "Check for updates"
 msgstr "Rechercher des mises à jour"
 
@@ -93,23 +93,23 @@ msgid "Check updates automatically"
 msgstr "Rechercher automatiquement les mises à jour"
 
 # %s: The address of the site that shows the API's usage and billing, such as platform.claude.com.
-#: src/components/preferences-modal/ai-provider-card.tsx:318
+#: src/components/preferences-modal/ai-provider-card.tsx:265
 msgid "Check your usage and billing at <a>%s</a>"
 msgstr "Consultez votre utilisation et votre facturation sur <a>%s</a>"
 
-#: src/components/preferences-modal/ai-provider-card.tsx:277
+#: src/components/preferences-modal/ai-provider-card.tsx:224
 msgid "Checking the API key…"
 msgstr "Vérification de la clé d’API…"
 
 #: src/components/preferences-modal/general-panel.tsx:132
-#: src/components/about-modal/index.tsx:115
+#: src/components/about-modal/index.tsx:117
 msgid "Checking…"
 msgstr "Vérification…"
 
 #: src/components/tabbar/index.tsx:178
-#: src/components/preferences-modal/index.tsx:213
-#: src/components/keyboard-shortcuts-modal/index.tsx:230
-#: src/components/about-modal/index.tsx:82
+#: src/components/preferences-modal/index.tsx:215
+#: src/components/keyboard-shortcuts-modal/index.tsx:231
+#: src/components/about-modal/index.tsx:83
 msgid "Close"
 msgstr "Fermer"
 
@@ -126,16 +126,16 @@ msgstr "Fermer les autres onglets"
 msgid "Close the active tab."
 msgstr "Fermer l’onglet actif."
 
-#: src/components/preferences-modal/index.tsx:236
-#: src/components/header-actions/index.tsx:303
+#: src/components/preferences-modal/index.tsx:239
+#: src/components/header-actions/index.tsx:284
 msgid "Code editor"
 msgstr "Éditeur de code"
 
-#: src/components/preferences-modal/ai-provider-card.tsx:221
+#: src/components/preferences-modal/ai-provider-card.tsx:168
 msgid "Connected"
 msgstr "Connecté"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:106
+#: src/components/preferences-modal/visual-editor-panel.tsx:107
 msgid "Content width"
 msgstr "Largeur du contenu"
 
@@ -173,15 +173,15 @@ msgid "Dark"
 msgstr "Sombre"
 
 # %s: The name of the default AI model.
-#: src/components/preferences-modal/ai-provider-card.tsx:108
+#: src/components/preferences-modal/ai-provider-card.tsx:80
 msgid "Default (%s)"
 msgstr "Par défaut (%s)"
 
-#: src/components/preferences-modal/ai-provider-card.tsx:284
+#: src/components/preferences-modal/ai-provider-card.tsx:231
 msgid "Delete"
 msgstr "Supprimer"
 
-#: src/components/preferences-modal/ai-provider-card.tsx:273
+#: src/components/preferences-modal/ai-provider-card.tsx:220
 msgid "Deleting the API key…"
 msgstr "Suppression de la clé d’API…"
 
@@ -193,20 +193,20 @@ msgstr "Abandonner"
 msgid "Discard changes"
 msgstr "Abandonner les modifications"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:95
+#: src/components/preferences-modal/visual-editor-panel.tsx:96
 msgid "Displays the block hierarchy trail at the bottom of the editor."
 msgstr "Afficher la hiérarchie des blocs en bas de l’éditeur."
 
-#: src/components/header-actions/index.tsx:274
+#: src/components/header-actions/index.tsx:261
 msgid "Editor"
 msgstr "Éditeur"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:103
+#: src/components/preferences-modal/visual-editor-panel.tsx:104
 msgid "Editor styles"
 msgstr "Styles de l’éditeur"
 
 #: src/actions/index.ts:468
-#: src/components/header-actions/index.tsx:204
+#: src/components/header-actions/index.tsx:186
 msgid "Export Slide Deck"
 msgstr "Exporter la présentation"
 
@@ -215,7 +215,7 @@ msgstr "Exporter la présentation"
 msgid "Exported the slide deck to %s."
 msgstr "La présentation a été exportée vers %s."
 
-#: src/components/header-actions/index.tsx:115
+#: src/components/header-actions/index.tsx:110
 msgid "Exporting the slide deck…"
 msgstr "Exportation de la présentation…"
 
@@ -227,37 +227,37 @@ msgstr "Associations de fichiers"
 msgid "File changed"
 msgstr "Fichier modifié"
 
-#: src/components/keyboard-shortcuts-modal/index.tsx:245
+#: src/components/keyboard-shortcuts-modal/index.tsx:247
 msgid "File shortcuts"
 msgstr "Raccourcis de fichier"
 
-#: src/components/header-actions/index.tsx:164
+#: src/components/header-actions/index.tsx:146
 msgid "Files"
 msgstr "Fichiers"
 
-#: src/components/header-actions/index.tsx:264
+#: src/components/header-actions/index.tsx:246
 msgid "Focus on one block at a time"
 msgstr "Se concentrer sur un bloc à la fois"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:143
+#: src/components/preferences-modal/visual-editor-panel.tsx:144
 msgid "Font family"
 msgstr "Famille de police"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:124
+#: src/components/preferences-modal/visual-editor-panel.tsx:125
 #: src/components/preferences-modal/code-editor-panel.tsx:63
 msgid "Font size"
 msgstr "Taille de police"
 
-#: src/components/preferences-modal/index.tsx:230
+#: src/components/preferences-modal/index.tsx:233
 msgid "General"
 msgstr "Général"
 
 # %s: The address of the site where API keys are created, such as platform.claude.com.
-#: src/components/preferences-modal/ai-provider-card.tsx:294
+#: src/components/preferences-modal/ai-provider-card.tsx:241
 msgid "Get your API key at <a>%s</a>"
 msgstr "Obtenez votre clé API sur <a>%s</a>"
 
-#: src/components/keyboard-shortcuts-modal/index.tsx:249
+#: src/components/keyboard-shortcuts-modal/index.tsx:251
 msgid "Global shortcuts"
 msgstr "Raccourcis généraux"
 
@@ -265,19 +265,19 @@ msgstr "Raccourcis généraux"
 msgid "HTML slide deck"
 msgstr "Présentation HTML"
 
-#: src/components/header-actions/index.tsx:217
+#: src/components/header-actions/index.tsx:199
 msgid "HTML…"
 msgstr "HTML…"
 
-#: src/preferences/constants.ts:83
+#: src/preferences/constants.ts:72
 msgid "Handwriting"
 msgstr "Manuscrite"
 
-#: src/components/header-actions/index.tsx:332
+#: src/components/header-actions/index.tsx:312
 msgid "Hide YAML front matter"
 msgstr "Masquer le front matter YAML"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:73
+#: src/components/preferences-modal/visual-editor-panel.tsx:74
 msgid "Highlight misspelled words while editing."
 msgstr "Surligner les mots mal orthographiés pendant la saisie."
 
@@ -298,7 +298,7 @@ msgid "Keep my version"
 msgstr "Conserver ma version"
 
 #: src/components/keyboard-shortcuts-modal/index.tsx:228
-#: src/components/header-actions/index.tsx:351
+#: src/components/header-actions/index.tsx:331
 msgid "Keyboard shortcuts"
 msgstr "Raccourcis clavier"
 
@@ -311,13 +311,9 @@ msgstr "Langue"
 msgid "Light"
 msgstr "Clair"
 
-#: src/components/keyboard-shortcuts-modal/index.tsx:265
+#: src/components/keyboard-shortcuts-modal/index.tsx:267
 msgid "List View shortcuts"
 msgstr "Raccourcis de la vue en liste"
-
-#: src/components/preferences-modal/ai-provider-card.tsx:371
-msgid "Loading the models…"
-msgstr "Chargement des modèles…"
 
 # %s: new version number
 #: src/hooks/use-auto-updater.ts:91
@@ -329,19 +325,19 @@ msgid "MarkBricks is now the default app for Markdown files."
 msgstr ""
 "MarkBricks est désormais l’application par défaut pour les fichiers Markdown."
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:118
+#: src/components/preferences-modal/visual-editor-panel.tsx:119
 msgid "Maximum width of the content area, in pixels."
 msgstr "Largeur maximale de la zone de contenu, en pixels."
 
-#: src/components/preferences-modal/ai-provider-card.tsx:379
+#: src/components/preferences-modal/ai-provider-card.tsx:318
 msgid "Model"
 msgstr "Modèle"
 
-#: src/preferences/constants.ts:79
+#: src/preferences/constants.ts:71
 msgid "Monospace"
 msgstr "Chasse fixe"
 
-#: src/components/header-actions/index.tsx:171
+#: src/components/header-actions/index.tsx:153
 msgid "New"
 msgstr "Nouveau"
 
@@ -362,11 +358,15 @@ msgstr "Aucune clé d’API n’est enregistrée. Ajoutez-en une dans les régla
 msgid "No file open"
 msgstr "Aucun fichier ouvert"
 
+#: src/components/preferences-modal/ai-provider-card.tsx:163
+msgid "No model selected"
+msgstr "Aucun modèle sélectionné"
+
 #: src/hooks/use-preview-sync.ts:120
 msgid "Not a Marp document"
 msgstr "Ce n’est pas un document Marp"
 
-#: src/components/preferences-modal/ai-provider-card.tsx:226
+#: src/components/preferences-modal/ai-provider-card.tsx:173
 msgid "Not connected"
 msgstr "Non connecté"
 
@@ -383,15 +383,15 @@ msgstr "Ouvrir le fichier"
 msgid "Open file…"
 msgstr "Ouvrir un fichier…"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:84
+#: src/components/preferences-modal/visual-editor-panel.tsx:85
 msgid "Opens the List View panel by default."
 msgstr "Ouvre la colonne latérale de la vue en liste par défaut."
 
-#: src/components/header-actions/index.tsx:179
+#: src/components/header-actions/index.tsx:161
 msgid "Open…"
 msgstr "Ouvrir…"
 
-#: src/components/header-actions/index.tsx:151
+#: src/components/header-actions/index.tsx:133
 msgid "Options"
 msgstr "Options"
 
@@ -399,16 +399,16 @@ msgstr "Options"
 msgid "PDF slide deck"
 msgstr "Présentation PDF"
 
-#: src/components/header-actions/index.tsx:226
+#: src/components/header-actions/index.tsx:208
 msgid "PDF…"
 msgstr "PDF…"
 
-#: src/components/preferences-modal/index.tsx:211
-#: src/components/header-actions/index.tsx:365
+#: src/components/preferences-modal/index.tsx:212
+#: src/components/header-actions/index.tsx:345
 msgid "Preferences"
 msgstr "Préférences"
 
-#: src/components/header-actions/index.tsx:124
+#: src/components/slide-preview-toggle/index.tsx:38
 msgid "Preview Slides"
 msgstr "Prévisualiser les diapositives"
 
@@ -420,19 +420,19 @@ msgstr "Fournisseur"
 msgid "Reload"
 msgstr "Recharger"
 
-#: src/components/header-actions/index.tsx:386
+#: src/components/header-actions/index.tsx:366
 msgid "Remove"
 msgstr "Retirer"
 
-#: src/components/header-actions/index.tsx:338
+#: src/components/header-actions/index.tsx:318
 msgid "Remove YAML front matter"
 msgstr "Supprimer le front matter YAML"
 
-#: src/components/header-actions/index.tsx:380
+#: src/components/header-actions/index.tsx:360
 msgid "Remove YAML front matter?"
 msgstr "Supprimer le front matter YAML ?"
 
-#: src/components/about-modal/index.tsx:132
+#: src/components/about-modal/index.tsx:134
 msgid "Report an issue"
 msgstr "Signaler un problème"
 
@@ -444,18 +444,18 @@ msgstr "Redémarrez l’application pour appliquer la nouvelle langue."
 msgid "Restore default settings"
 msgstr "Rétablir les paramètres par défaut"
 
-#: src/preferences/constants.ts:71
+#: src/preferences/constants.ts:69
 msgid "Sans-serif"
 msgstr "Sans empattement"
 
 #: src/components/tabbar/index.tsx:195
-#: src/components/preferences-modal/ai-provider-card.tsx:285
-#: src/components/header-actions/index.tsx:141
-#: src/components/header-actions/index.tsx:187
+#: src/components/preferences-modal/ai-provider-card.tsx:232
+#: src/components/header-actions/index.tsx:123
+#: src/components/header-actions/index.tsx:169
 msgid "Save"
 msgstr "Enregistrer"
 
-#: src/components/header-actions/index.tsx:195
+#: src/components/header-actions/index.tsx:177
 msgid "Save As…"
 msgstr "Enregistrer sous…"
 
@@ -471,7 +471,7 @@ msgstr "Enregistrer le fichier actif sous un nouveau nom."
 msgid "Save the active file."
 msgstr "Enregistrer le fichier actif."
 
-#: src/components/keyboard-shortcuts-modal/index.tsx:253
+#: src/components/keyboard-shortcuts-modal/index.tsx:255
 msgid "Selection shortcuts"
 msgstr "Raccourcis de sélection"
 
@@ -483,7 +483,7 @@ msgstr ""
 "Envoyées avec chaque message à l’assistant IA. Par exemple, le ton à adopter "
 "ou le sujet de vos documents."
 
-#: src/preferences/constants.ts:75
+#: src/preferences/constants.ts:70
 msgid "Serif"
 msgstr "Avec empattement"
 
@@ -491,12 +491,12 @@ msgstr "Avec empattement"
 msgid "Set as default for Markdown files"
 msgstr "Définir par défaut pour les fichiers Markdown"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:47
+#: src/components/preferences-modal/visual-editor-panel.tsx:48
 #: src/components/preferences-modal/code-editor-panel.tsx:42
 msgid "Settings"
 msgstr "Réglages"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:90
+#: src/components/preferences-modal/visual-editor-panel.tsx:91
 msgid "Show block breadcrumbs"
 msgstr "Afficher le fil d’Ariane des blocs"
 
@@ -509,11 +509,11 @@ msgstr "Afficher les numéros de ligne"
 msgid "Slide Preview"
 msgstr "Aperçu des diapositives"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:68
+#: src/components/preferences-modal/visual-editor-panel.tsx:69
 msgid "Spell check"
 msgstr "Vérification orthographique"
 
-#: src/components/header-actions/index.tsx:261
+#: src/components/header-actions/index.tsx:243
 msgid "Spotlight mode"
 msgstr "Mode « Mise en lumière »"
 
@@ -526,7 +526,7 @@ msgstr "Valeur par défaut du système"
 msgid "Tab size"
 msgstr "Taille de tabulation"
 
-#: src/components/keyboard-shortcuts-modal/index.tsx:261
+#: src/components/keyboard-shortcuts-modal/index.tsx:263
 msgid "Text formatting"
 msgstr "Mise en forme du texte"
 
@@ -553,15 +553,15 @@ msgstr "Cette clé d’API ne permet pas d’utiliser ce modèle."
 msgid "The API key is not valid. Check it in the settings."
 msgstr "La clé d’API n’est pas valide. Vérifiez-la dans les réglages."
 
-#: src/components/preferences-modal/ai-provider-card.tsx:354
+#: src/components/preferences-modal/ai-provider-card.tsx:301
 msgid "The API key was deleted."
 msgstr "La clé d’API a été supprimée."
 
-#: src/components/preferences-modal/ai-provider-card.tsx:344
+#: src/components/preferences-modal/ai-provider-card.tsx:291
 msgid "The API key was saved."
 msgstr "La clé d’API a été enregistrée."
 
-#: src/components/header-actions/index.tsx:381
+#: src/components/header-actions/index.tsx:361
 msgid ""
 "The YAML front matter and all of its content will be removed from the "
 "document."
@@ -576,9 +576,23 @@ msgstr ""
 msgid "The connection closed before the answer was complete."
 msgstr "La connexion a été fermée avant que la réponse soit complète."
 
-#: src/ai/chat.ts:95
-msgid "The edit from the model could not be read."
-msgstr "La modification proposée par le modèle n’a pas pu être lue."
+# %s: The id of the AI model that was chosen, such as claude-opus-4-8.
+#: src/ai/platform.ts:74
+msgid ""
+"The model %s is no longer available, so no model is selected. Choose a model "
+"in the settings."
+msgstr ""
+"Le modèle %s n’est plus disponible, aucun modèle n’est donc sélectionné. "
+"Choisissez un modèle dans les réglages."
+
+# %s: The id of the AI model that was chosen, such as claude-opus-4-8.
+#: src/components/preferences-modal/ai-provider-card.tsx:346
+msgid ""
+"The model %s is no longer available, so no model is selected. Choose a model "
+"to use the AI Assistant."
+msgstr ""
+"Le modèle %s n’est plus disponible, aucun modèle n’est donc sélectionné. "
+"Choisissez un modèle pour utiliser l’Assistant IA."
 
 #: src/ai/error.ts:107
 msgid "The model declined to answer this request."
@@ -587,11 +601,6 @@ msgstr "Le modèle a refusé de répondre à cette demande."
 #: src/ai/error.ts:57
 msgid "The model was not found."
 msgstr "Le modèle est introuvable."
-
-# %s: Why the models could not be loaded.
-#: src/components/preferences-modal/ai-provider-card.tsx:407
-msgid "The models could not be loaded: %s"
-msgstr "Les modèles n’ont pas pu être chargés : %s"
 
 #: src/ai/error.ts:89
 msgid "The request failed."
@@ -602,12 +611,12 @@ msgstr "La requête a échoué."
 msgid "The request failed: %s"
 msgstr "La requête a échoué : %s"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:51
+#: src/components/preferences-modal/visual-editor-panel.tsx:52
 #: src/components/preferences-modal/code-editor-panel.tsx:46
 msgid "Theme"
 msgstr "Thème"
 
-#: src/ai/settings.ts:50
+#: src/ai/settings.ts:80
 msgid "This API key is not valid."
 msgstr "Cette clé d’API n’est pas valide."
 
@@ -624,17 +633,13 @@ msgstr ""
 msgid "Too many requests. Wait a moment and try again."
 msgstr "Trop de requêtes. Patientez un moment, puis réessayez."
 
-#: src/components/header-actions/index.tsx:311
+#: src/components/header-actions/index.tsx:291
 msgid "Tools"
 msgstr "Outils"
 
-#: src/components/header-actions/index.tsx:245
+#: src/components/header-actions/index.tsx:227
 msgid "Top toolbar"
 msgstr "Barre d’outils supérieure"
-
-#: src/components/preferences-modal/ai-provider-card.tsx:416
-msgid "Try again"
-msgstr "Réessayer"
 
 #: src/components/preferences-modal/visual-editor-panel.tsx:157
 msgid "Typeface used for the content area."
@@ -661,12 +666,12 @@ msgstr "Mise à jour disponible"
 msgid "Update check failed: %s"
 msgstr "Échec de la recherche de mises à jour : %s"
 
-#: src/components/header-actions/index.tsx:236
+#: src/components/header-actions/index.tsx:218
 msgid "View"
 msgstr "Affichage"
 
-#: src/components/preferences-modal/index.tsx:233
-#: src/components/header-actions/index.tsx:291
+#: src/components/preferences-modal/index.tsx:236
+#: src/components/header-actions/index.tsx:272
 msgid "Visual editor"
 msgstr "Éditeur visuel"
 

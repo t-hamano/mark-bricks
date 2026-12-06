@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: mark-bricks-desktop 0.17.0\n"
+"Project-Id-Version: mark-bricks-desktop 0.18.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugins/mark-bricks\n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
-"POT-Creation-Date: 2026-11-14T08:40:52.692Z\n"
-"PO-Revision-Date: 2026-11-14T08:40:57.180Z\n"
+"POT-Creation-Date: 2026-12-06T06:36:03.284Z\n"
+"PO-Revision-Date: 2026-12-06T06:37:57.622Z\n"
 "Last-Translator: Aki Hamano <->\n"
 "Language-Team: Aki Hamano <->\n"
 "X-Generator: @wp-blocks/make-pot 1.6.6\n"
@@ -37,11 +37,11 @@ msgstr ""
 msgid "(Untitled)"
 msgstr "(Başlıksız)"
 
-#: src/components/preferences-modal/index.tsx:239
+#: src/components/preferences-modal/index.tsx:242
 msgid "AI Assistant"
 msgstr "Yapay Zekâ Asistanı"
 
-#: src/components/preferences-modal/ai-provider-card.tsx:253
+#: src/components/preferences-modal/ai-provider-card.tsx:200
 msgid "API key"
 msgstr "API anahtarı"
 
@@ -53,38 +53,38 @@ msgstr ""
 "API anahtarları sistemin kimlik bilgisi deposunda saklanır ve yalnızca "
 "ilgili sağlayıcının API'sine gönderilir."
 
-#: src/components/header-actions/index.tsx:358
+#: src/components/header-actions/index.tsx:338
 #: src/components/about-modal/index.tsx:80
 msgid "About"
 msgstr "MarkBricks Hakkında"
 
-#: src/components/header-actions/index.tsx:248
+#: src/components/header-actions/index.tsx:230
 msgid "Access all block and document tools in a single place"
 msgstr "Tüm blok ve belge araçlarına tek bir yerden erişin"
 
-#: src/components/header-actions/index.tsx:327
+#: src/components/header-actions/index.tsx:307
 msgid "Add YAML front matter"
 msgstr "YAML front matter ekle"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:79
+#: src/components/preferences-modal/visual-editor-panel.tsx:80
 msgid "Always open List View"
 msgstr "Her zaman liste görünümünü aç"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:136
+#: src/components/preferences-modal/visual-editor-panel.tsx:137
 msgid "Base font size of the content area, in pixels."
 msgstr "İçerik alanının piksel cinsinden temel yazı tipi boyutu."
 
-#: src/components/keyboard-shortcuts-modal/index.tsx:257
+#: src/components/keyboard-shortcuts-modal/index.tsx:259
 msgid "Block shortcuts"
 msgstr "Blok kısayolları"
 
-#: src/components/header-actions/index.tsx:385
+#: src/components/header-actions/index.tsx:365
 #: src/components/dirty-confirm-dialog/index.tsx:64
 msgid "Cancel"
 msgstr "Vazgeç"
 
 #: src/components/preferences-modal/general-panel.tsx:136
-#: src/components/about-modal/index.tsx:122
+#: src/components/about-modal/index.tsx:124
 msgid "Check for updates"
 msgstr "Güncellemeleri denetle"
 
@@ -93,23 +93,23 @@ msgid "Check updates automatically"
 msgstr "Güncellemeleri otomatik denetle"
 
 # %s: The address of the site that shows the API's usage and billing, such as platform.claude.com.
-#: src/components/preferences-modal/ai-provider-card.tsx:318
+#: src/components/preferences-modal/ai-provider-card.tsx:265
 msgid "Check your usage and billing at <a>%s</a>"
 msgstr "Kullanımınızı ve faturalandırmanızı <a>%s</a> adresinden kontrol edin"
 
-#: src/components/preferences-modal/ai-provider-card.tsx:277
+#: src/components/preferences-modal/ai-provider-card.tsx:224
 msgid "Checking the API key…"
 msgstr "API anahtarı kontrol ediliyor…"
 
 #: src/components/preferences-modal/general-panel.tsx:132
-#: src/components/about-modal/index.tsx:115
+#: src/components/about-modal/index.tsx:117
 msgid "Checking…"
 msgstr "Denetleniyor…"
 
 #: src/components/tabbar/index.tsx:178
-#: src/components/preferences-modal/index.tsx:213
-#: src/components/keyboard-shortcuts-modal/index.tsx:230
-#: src/components/about-modal/index.tsx:82
+#: src/components/preferences-modal/index.tsx:215
+#: src/components/keyboard-shortcuts-modal/index.tsx:231
+#: src/components/about-modal/index.tsx:83
 msgid "Close"
 msgstr "Kapat"
 
@@ -126,16 +126,16 @@ msgstr "Diğer sekmeleri kapat"
 msgid "Close the active tab."
 msgstr "Etkin sekmeyi kapat."
 
-#: src/components/preferences-modal/index.tsx:236
-#: src/components/header-actions/index.tsx:303
+#: src/components/preferences-modal/index.tsx:239
+#: src/components/header-actions/index.tsx:284
 msgid "Code editor"
 msgstr "Kod düzenleyici"
 
-#: src/components/preferences-modal/ai-provider-card.tsx:221
+#: src/components/preferences-modal/ai-provider-card.tsx:168
 msgid "Connected"
 msgstr "Bağlı"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:106
+#: src/components/preferences-modal/visual-editor-panel.tsx:107
 msgid "Content width"
 msgstr "İçerik genişliği"
 
@@ -174,15 +174,15 @@ msgid "Dark"
 msgstr "Koyu"
 
 # %s: The name of the default AI model.
-#: src/components/preferences-modal/ai-provider-card.tsx:108
+#: src/components/preferences-modal/ai-provider-card.tsx:80
 msgid "Default (%s)"
 msgstr "Varsayılan (%s)"
 
-#: src/components/preferences-modal/ai-provider-card.tsx:284
+#: src/components/preferences-modal/ai-provider-card.tsx:231
 msgid "Delete"
 msgstr "Sil"
 
-#: src/components/preferences-modal/ai-provider-card.tsx:273
+#: src/components/preferences-modal/ai-provider-card.tsx:220
 msgid "Deleting the API key…"
 msgstr "API anahtarı siliniyor…"
 
@@ -194,20 +194,20 @@ msgstr "At"
 msgid "Discard changes"
 msgstr "Değişiklikleri at"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:95
+#: src/components/preferences-modal/visual-editor-panel.tsx:96
 msgid "Displays the block hierarchy trail at the bottom of the editor."
 msgstr "Blok hiyerarşisini düzenleyicinin altında göster."
 
-#: src/components/header-actions/index.tsx:274
+#: src/components/header-actions/index.tsx:261
 msgid "Editor"
 msgstr "Düzenleyici"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:103
+#: src/components/preferences-modal/visual-editor-panel.tsx:104
 msgid "Editor styles"
 msgstr "Düzenleyici stilleri"
 
 #: src/actions/index.ts:468
-#: src/components/header-actions/index.tsx:204
+#: src/components/header-actions/index.tsx:186
 msgid "Export Slide Deck"
 msgstr "Slayt destesini dışa aktar"
 
@@ -216,7 +216,7 @@ msgstr "Slayt destesini dışa aktar"
 msgid "Exported the slide deck to %s."
 msgstr "Slayt destesi %s olarak dışa aktarıldı."
 
-#: src/components/header-actions/index.tsx:115
+#: src/components/header-actions/index.tsx:110
 msgid "Exporting the slide deck…"
 msgstr "Slayt destesi dışa aktarılıyor…"
 
@@ -228,37 +228,37 @@ msgstr "Dosya ilişkilendirmeleri"
 msgid "File changed"
 msgstr "Dosya değişti"
 
-#: src/components/keyboard-shortcuts-modal/index.tsx:245
+#: src/components/keyboard-shortcuts-modal/index.tsx:247
 msgid "File shortcuts"
 msgstr "Dosya kısayolları"
 
-#: src/components/header-actions/index.tsx:164
+#: src/components/header-actions/index.tsx:146
 msgid "Files"
 msgstr "Dosyalar"
 
-#: src/components/header-actions/index.tsx:264
+#: src/components/header-actions/index.tsx:246
 msgid "Focus on one block at a time"
 msgstr "Her seferinde bir bloğa odaklanın"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:143
+#: src/components/preferences-modal/visual-editor-panel.tsx:144
 msgid "Font family"
 msgstr "Yazı tipi ailesi"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:124
+#: src/components/preferences-modal/visual-editor-panel.tsx:125
 #: src/components/preferences-modal/code-editor-panel.tsx:63
 msgid "Font size"
 msgstr "Yazı boyutu"
 
-#: src/components/preferences-modal/index.tsx:230
+#: src/components/preferences-modal/index.tsx:233
 msgid "General"
 msgstr "Genel"
 
 # %s: The address of the site where API keys are created, such as platform.claude.com.
-#: src/components/preferences-modal/ai-provider-card.tsx:294
+#: src/components/preferences-modal/ai-provider-card.tsx:241
 msgid "Get your API key at <a>%s</a>"
 msgstr "API anahtarınızı <a>%s</a> adresinden alın"
 
-#: src/components/keyboard-shortcuts-modal/index.tsx:249
+#: src/components/keyboard-shortcuts-modal/index.tsx:251
 msgid "Global shortcuts"
 msgstr "Genel kısayollar"
 
@@ -266,19 +266,19 @@ msgstr "Genel kısayollar"
 msgid "HTML slide deck"
 msgstr "HTML slayt destesi"
 
-#: src/components/header-actions/index.tsx:217
+#: src/components/header-actions/index.tsx:199
 msgid "HTML…"
 msgstr "HTML…"
 
-#: src/preferences/constants.ts:83
+#: src/preferences/constants.ts:72
 msgid "Handwriting"
 msgstr "El yazısı"
 
-#: src/components/header-actions/index.tsx:332
+#: src/components/header-actions/index.tsx:312
 msgid "Hide YAML front matter"
 msgstr "YAML front matter’ı gizle"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:73
+#: src/components/preferences-modal/visual-editor-panel.tsx:74
 msgid "Highlight misspelled words while editing."
 msgstr "Düzenleme sırasında yanlış yazılan sözcükleri vurgula."
 
@@ -298,7 +298,7 @@ msgid "Keep my version"
 msgstr "Benim sürümümü koru"
 
 #: src/components/keyboard-shortcuts-modal/index.tsx:228
-#: src/components/header-actions/index.tsx:351
+#: src/components/header-actions/index.tsx:331
 msgid "Keyboard shortcuts"
 msgstr "Klavye kısayolları"
 
@@ -311,13 +311,9 @@ msgstr "Dil"
 msgid "Light"
 msgstr "Açık"
 
-#: src/components/keyboard-shortcuts-modal/index.tsx:265
+#: src/components/keyboard-shortcuts-modal/index.tsx:267
 msgid "List View shortcuts"
 msgstr "Liste görünümü kısayolları"
-
-#: src/components/preferences-modal/ai-provider-card.tsx:371
-msgid "Loading the models…"
-msgstr "Modeller yükleniyor…"
 
 # %s: new version number
 #: src/hooks/use-auto-updater.ts:91
@@ -328,19 +324,19 @@ msgstr "MarkBricks %s kullanılabilir. Şimdi yüklensin mi?"
 msgid "MarkBricks is now the default app for Markdown files."
 msgstr "MarkBricks artık Markdown dosyaları için varsayılan uygulama."
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:118
+#: src/components/preferences-modal/visual-editor-panel.tsx:119
 msgid "Maximum width of the content area, in pixels."
 msgstr "İçerik alanının piksel cinsinden en büyük genişliği."
 
-#: src/components/preferences-modal/ai-provider-card.tsx:379
+#: src/components/preferences-modal/ai-provider-card.tsx:318
 msgid "Model"
 msgstr "Model"
 
-#: src/preferences/constants.ts:79
+#: src/preferences/constants.ts:71
 msgid "Monospace"
 msgstr "Eş aralıklı"
 
-#: src/components/header-actions/index.tsx:171
+#: src/components/header-actions/index.tsx:153
 msgid "New"
 msgstr "Yeni"
 
@@ -361,11 +357,15 @@ msgstr "Kayıtlı bir API anahtarı yok. Ayarlardan bir tane ekleyin."
 msgid "No file open"
 msgstr "Açık dosya yok"
 
+#: src/components/preferences-modal/ai-provider-card.tsx:163
+msgid "No model selected"
+msgstr "Model seçilmedi"
+
 #: src/hooks/use-preview-sync.ts:120
 msgid "Not a Marp document"
 msgstr "Marp belgesi değil"
 
-#: src/components/preferences-modal/ai-provider-card.tsx:226
+#: src/components/preferences-modal/ai-provider-card.tsx:173
 msgid "Not connected"
 msgstr "Bağlı değil"
 
@@ -382,15 +382,15 @@ msgstr "Dosyayı aç"
 msgid "Open file…"
 msgstr "Dosya aç…"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:84
+#: src/components/preferences-modal/visual-editor-panel.tsx:85
 msgid "Opens the List View panel by default."
 msgstr "Varsayılan olarak liste görünümü panelini açar."
 
-#: src/components/header-actions/index.tsx:179
+#: src/components/header-actions/index.tsx:161
 msgid "Open…"
 msgstr "Aç…"
 
-#: src/components/header-actions/index.tsx:151
+#: src/components/header-actions/index.tsx:133
 msgid "Options"
 msgstr "Seçenekler"
 
@@ -398,16 +398,16 @@ msgstr "Seçenekler"
 msgid "PDF slide deck"
 msgstr "PDF slayt destesi"
 
-#: src/components/header-actions/index.tsx:226
+#: src/components/header-actions/index.tsx:208
 msgid "PDF…"
 msgstr "PDF…"
 
-#: src/components/preferences-modal/index.tsx:211
-#: src/components/header-actions/index.tsx:365
+#: src/components/preferences-modal/index.tsx:212
+#: src/components/header-actions/index.tsx:345
 msgid "Preferences"
 msgstr "Tercihler"
 
-#: src/components/header-actions/index.tsx:124
+#: src/components/slide-preview-toggle/index.tsx:38
 msgid "Preview Slides"
 msgstr "Slaytları önizle"
 
@@ -419,19 +419,19 @@ msgstr "Sağlayıcı"
 msgid "Reload"
 msgstr "Yeniden yükle"
 
-#: src/components/header-actions/index.tsx:386
+#: src/components/header-actions/index.tsx:366
 msgid "Remove"
 msgstr "Kaldır"
 
-#: src/components/header-actions/index.tsx:338
+#: src/components/header-actions/index.tsx:318
 msgid "Remove YAML front matter"
 msgstr "YAML front matter’ı kaldır"
 
-#: src/components/header-actions/index.tsx:380
+#: src/components/header-actions/index.tsx:360
 msgid "Remove YAML front matter?"
 msgstr "YAML front matter’ı kaldırmak istiyor musunuz?"
 
-#: src/components/about-modal/index.tsx:132
+#: src/components/about-modal/index.tsx:134
 msgid "Report an issue"
 msgstr "Sorun bildir"
 
@@ -443,18 +443,18 @@ msgstr "Yeni dili uygulamak için uygulamayı yeniden başlatın."
 msgid "Restore default settings"
 msgstr "Varsayılan ayarları geri yükle"
 
-#: src/preferences/constants.ts:71
+#: src/preferences/constants.ts:69
 msgid "Sans-serif"
 msgstr "Sans-serif"
 
 #: src/components/tabbar/index.tsx:195
-#: src/components/preferences-modal/ai-provider-card.tsx:285
-#: src/components/header-actions/index.tsx:141
-#: src/components/header-actions/index.tsx:187
+#: src/components/preferences-modal/ai-provider-card.tsx:232
+#: src/components/header-actions/index.tsx:123
+#: src/components/header-actions/index.tsx:169
 msgid "Save"
 msgstr "Kaydet"
 
-#: src/components/header-actions/index.tsx:195
+#: src/components/header-actions/index.tsx:177
 msgid "Save As…"
 msgstr "Farklı kaydet…"
 
@@ -470,7 +470,7 @@ msgstr "Etkin dosyayı yeni bir adla kaydet."
 msgid "Save the active file."
 msgstr "Etkin dosyayı kaydet."
 
-#: src/components/keyboard-shortcuts-modal/index.tsx:253
+#: src/components/keyboard-shortcuts-modal/index.tsx:255
 msgid "Selection shortcuts"
 msgstr "Seçim kısayolları"
 
@@ -482,7 +482,7 @@ msgstr ""
 "Yapay zekâ asistanına gönderilen her mesajla birlikte gönderilir. Örneğin, "
 "yazım tonu veya belgelerinizin konusu."
 
-#: src/preferences/constants.ts:75
+#: src/preferences/constants.ts:70
 msgid "Serif"
 msgstr "Serif"
 
@@ -490,12 +490,12 @@ msgstr "Serif"
 msgid "Set as default for Markdown files"
 msgstr "Markdown dosyaları için varsayılan yap"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:47
+#: src/components/preferences-modal/visual-editor-panel.tsx:48
 #: src/components/preferences-modal/code-editor-panel.tsx:42
 msgid "Settings"
 msgstr "Ayarlar"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:90
+#: src/components/preferences-modal/visual-editor-panel.tsx:91
 msgid "Show block breadcrumbs"
 msgstr "Blok sayfa yollarını görüntüle"
 
@@ -508,11 +508,11 @@ msgstr "Satır numaralarını göster"
 msgid "Slide Preview"
 msgstr "Slayt önizlemesi"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:68
+#: src/components/preferences-modal/visual-editor-panel.tsx:69
 msgid "Spell check"
 msgstr "Yazım denetimi"
 
-#: src/components/header-actions/index.tsx:261
+#: src/components/header-actions/index.tsx:243
 msgid "Spotlight mode"
 msgstr "Sahne ışığı kipi"
 
@@ -525,7 +525,7 @@ msgstr "Sistem Varsayılanı"
 msgid "Tab size"
 msgstr "Sekme boyutu"
 
-#: src/components/keyboard-shortcuts-modal/index.tsx:261
+#: src/components/keyboard-shortcuts-modal/index.tsx:263
 msgid "Text formatting"
 msgstr "Metin biçimlendirme"
 
@@ -551,15 +551,15 @@ msgstr "Bu API anahtarı bu modeli kullanamaz."
 msgid "The API key is not valid. Check it in the settings."
 msgstr "API anahtarı geçerli değil. Ayarlardan kontrol edin."
 
-#: src/components/preferences-modal/ai-provider-card.tsx:354
+#: src/components/preferences-modal/ai-provider-card.tsx:301
 msgid "The API key was deleted."
 msgstr "API anahtarı silindi."
 
-#: src/components/preferences-modal/ai-provider-card.tsx:344
+#: src/components/preferences-modal/ai-provider-card.tsx:291
 msgid "The API key was saved."
 msgstr "API anahtarı kaydedildi."
 
-#: src/components/header-actions/index.tsx:381
+#: src/components/header-actions/index.tsx:361
 msgid ""
 "The YAML front matter and all of its content will be removed from the "
 "document."
@@ -573,9 +573,23 @@ msgstr "Yanıt uzunluk sınırına ulaştığı için kesildi."
 msgid "The connection closed before the answer was complete."
 msgstr "Bağlantı, yanıt tamamlanmadan kapandı."
 
-#: src/ai/chat.ts:95
-msgid "The edit from the model could not be read."
-msgstr "Modelin yaptığı düzenleme okunamadı."
+# %s: The id of the AI model that was chosen, such as claude-opus-4-8.
+#: src/ai/platform.ts:74
+msgid ""
+"The model %s is no longer available, so no model is selected. Choose a model "
+"in the settings."
+msgstr ""
+"%s modeli artık kullanılamıyor, bu yüzden hiçbir model seçili değil. "
+"Ayarlardan bir model seçin."
+
+# %s: The id of the AI model that was chosen, such as claude-opus-4-8.
+#: src/components/preferences-modal/ai-provider-card.tsx:346
+msgid ""
+"The model %s is no longer available, so no model is selected. Choose a model "
+"to use the AI Assistant."
+msgstr ""
+"%s modeli artık kullanılamıyor, bu yüzden hiçbir model seçili değil. Yapay "
+"Zekâ Asistanı’nı kullanmak için bir model seçin."
 
 #: src/ai/error.ts:107
 msgid "The model declined to answer this request."
@@ -584,11 +598,6 @@ msgstr "Model bu isteği yanıtlamayı reddetti."
 #: src/ai/error.ts:57
 msgid "The model was not found."
 msgstr "Model bulunamadı."
-
-# %s: Why the models could not be loaded.
-#: src/components/preferences-modal/ai-provider-card.tsx:407
-msgid "The models could not be loaded: %s"
-msgstr "Modeller yüklenemedi: %s"
 
 #: src/ai/error.ts:89
 msgid "The request failed."
@@ -599,12 +608,12 @@ msgstr "İstek başarısız oldu."
 msgid "The request failed: %s"
 msgstr "İstek başarısız oldu: %s"
 
-#: src/components/preferences-modal/visual-editor-panel.tsx:51
+#: src/components/preferences-modal/visual-editor-panel.tsx:52
 #: src/components/preferences-modal/code-editor-panel.tsx:46
 msgid "Theme"
 msgstr "Tema"
 
-#: src/ai/settings.ts:50
+#: src/ai/settings.ts:80
 msgid "This API key is not valid."
 msgstr "Bu API anahtarı geçerli değil."
 
@@ -620,17 +629,13 @@ msgstr ""
 msgid "Too many requests. Wait a moment and try again."
 msgstr "Çok fazla istek var. Biraz bekleyip tekrar deneyin."
 
-#: src/components/header-actions/index.tsx:311
+#: src/components/header-actions/index.tsx:291
 msgid "Tools"
 msgstr "Araçlar"
 
-#: src/components/header-actions/index.tsx:245
+#: src/components/header-actions/index.tsx:227
 msgid "Top toolbar"
 msgstr "Üst araç çubuğu"
-
-#: src/components/preferences-modal/ai-provider-card.tsx:416
-msgid "Try again"
-msgstr "Tekrar dene"
 
 #: src/components/preferences-modal/visual-editor-panel.tsx:157
 msgid "Typeface used for the content area."
@@ -657,12 +662,12 @@ msgstr "Güncelleme mevcut"
 msgid "Update check failed: %s"
 msgstr "Güncelleme denetimi başarısız oldu: %s"
 
-#: src/components/header-actions/index.tsx:236
+#: src/components/header-actions/index.tsx:218
 msgid "View"
 msgstr "Görünüm"
 
-#: src/components/preferences-modal/index.tsx:233
-#: src/components/header-actions/index.tsx:291
+#: src/components/preferences-modal/index.tsx:236
+#: src/components/header-actions/index.tsx:272
 msgid "Visual editor"
 msgstr "Görsel düzenleyici"
 
