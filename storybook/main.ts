@@ -9,10 +9,10 @@ const config: StorybookConfig = {
 		'./*.stories.@(ts|tsx)',
 		// The page that the editor's stories show their slides in, in a frame.
 		'./slide-preview/*.stories.@(ts|tsx)',
-		// The visual regression tests' stories stay out of the published
-		// Storybook.
-		...( process.env.STORYBOOK_VISUAL_TESTS
-			? [ './visual/*.stories.@(ts|tsx)' ]
+		// The stories of the visual regression and end-to-end tests stay out
+		// of the published Storybook.
+		...( process.env.STORYBOOK_TESTS
+			? [ './visual/*.stories.@(ts|tsx)', './e2e/*.stories.@(ts|tsx)' ]
 			: [] ),
 	],
 	framework: {

@@ -8,10 +8,11 @@ import { test as base } from '@playwright/test';
 
 const STATIC_DIR = join(
 	dirname( fileURLToPath( import.meta.url ) ),
-	'..',
 	'storybook-static'
 );
-const ORIGIN = 'http://storybook.test';
+// An https origin makes the page a secure context, which the Clipboard API
+// needs.
+const ORIGIN = 'https://storybook.test';
 
 /**
  * Serves the static Storybook build to the page from disk, so the tests need
@@ -21,7 +22,7 @@ export const test = base.extend( {
 	context: async ( { context }, provide ) => {
 		if ( ! existsSync( STATIC_DIR ) ) {
 			throw new Error(
-				'storybook-static is missing. Build it with STORYBOOK_VISUAL_TESTS=1.'
+				'storybook-static is missing. Build it with STORYBOOK_TESTS=1.'
 			);
 		}
 		await context.route( `${ ORIGIN }/**`, ( route ) => {

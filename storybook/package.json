@@ -8,7 +8,8 @@
 	"scripts": {
 		"storybook": "storybook dev -p 6006 -c .",
 		"build-storybook": "storybook build -c .",
-		"test:visual": "playwright test",
+		"test:visual": "playwright test --project=visual",
+		"test:e2e": "playwright test --project=e2e",
 		"test:visual:docker": "node scripts/test-visual-docker.mjs"
 	},
 	"dependencies": {
