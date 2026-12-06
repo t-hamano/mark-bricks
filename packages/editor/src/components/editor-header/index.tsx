@@ -38,6 +38,7 @@ type Props = {
 	aiSidebarToggleRef: RefObject< HTMLButtonElement | null >;
 	editorMode: 'visual' | 'text';
 	fixedToolbar: boolean;
+	headerToggles?: ReactNode;
 	headerActions?: ReactNode;
 };
 
@@ -52,6 +53,7 @@ export function EditorHeader( {
 	aiSidebarToggleRef,
 	editorMode,
 	fixedToolbar,
+	headerToggles,
 	headerActions,
 }: Props ) {
 	const {
@@ -181,6 +183,7 @@ export function EditorHeader( {
 						{ __( 'Marp Mode', 'mark-bricks' ) }
 					</Badge>
 				) }
+				{ headerToggles }
 				{ hasAi && (
 					<IconButton
 						ref={ aiSidebarToggleRef }

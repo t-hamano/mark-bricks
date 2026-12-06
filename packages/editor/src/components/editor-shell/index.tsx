@@ -76,6 +76,9 @@ export type EditorShellProps = {
 		fixedToolbar?: boolean;
 		focusMode?: boolean;
 	};
+	// Toggles shown before the AI Assistant toggle, such as toggles for panels
+	// that open left of the AI Assistant sidebar. `headerActions` follow it.
+	headerToggles?: ReactNode;
 	headerActions?: ReactNode;
 	style?: CSSProperties;
 	platform?: Partial< Platform >;
@@ -102,6 +105,7 @@ function UnforwardedEditorShell(
 		editorMode,
 		onEditorModeChange,
 		settings,
+		headerToggles,
 		headerActions,
 		style,
 		platform,
@@ -247,6 +251,7 @@ function UnforwardedEditorShell(
 								aiSidebarToggleRef={ aiSidebarToggleRef }
 								editorMode={ editorMode }
 								fixedToolbar={ hasFixedToolbar }
+								headerToggles={ headerToggles }
 								headerActions={ headerActions }
 							/>
 							{ showMobileToolbar && <MobileBlockToolbar /> }
