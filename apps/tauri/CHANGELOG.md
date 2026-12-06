@@ -1,3 +1,44 @@
+# [0.19.0](https://github.com/t-hamano/mark-bricks/compare/tauri-v0.18.0...tauri-v0.19.0) (2026-12-06)
+
+### Bug Fixes
+
+- **ai:** keep enter that confirms japanese input from sending the message ([#397](https://github.com/t-hamano/mark-bricks/issues/397)) ([b0ee2e8](https://github.com/t-hamano/mark-bricks/commit/b0ee2e892bfa739145f08d079d3419503cf46a3c))
+- **ai:** keep the chat where the user scrolled to while an answer streams ([#394](https://github.com/t-hamano/mark-bricks/issues/394)) ([8331f89](https://github.com/t-hamano/mark-bricks/commit/8331f89b48a9481732a7df9badbb9a950cd715e1))
+- **ai:** show panel toggles before the ai assistant toggle ([#391](https://github.com/t-hamano/mark-bricks/issues/391)) ([84af259](https://github.com/t-hamano/mark-bricks/commit/84af259da246e927899b2107a0ec962b2811c7bc))
+- **ai:** translate the new ai assistant messages in the editor ([#412](https://github.com/t-hamano/mark-bricks/issues/412)) ([3f8c2a6](https://github.com/t-hamano/mark-bricks/commit/3f8c2a60a776ab9bb9882b3fe7222f8f1510f165))
+- **ai:** translate the new model notices in the desktop app ([#413](https://github.com/t-hamano/mark-bricks/issues/413)) ([79d794d](https://github.com/t-hamano/mark-bricks/commit/79d794dc8e769a3b8dc32ff73c54234f81f06922))
+- **editor:** copy the selected blocks when a code editor has the caret ([#430](https://github.com/t-hamano/mark-bricks/issues/430)) ([03988f7](https://github.com/t-hamano/mark-bricks/commit/03988f704ce657578c544fb9166482bfc4d8961e))
+- **editor:** handle list and paragraph keys while the canvas is the editing host ([#403](https://github.com/t-hamano/mark-bricks/issues/403)) ([8d44797](https://github.com/t-hamano/mark-bricks/commit/8d447974e34d293b4c8b7c14473b9ba7d1327f15))
+- **editor:** keep the content of custom html blocks when they are copied ([#401](https://github.com/t-hamano/mark-bricks/issues/401)) ([20ab97e](https://github.com/t-hamano/mark-bricks/commit/20ab97e8aff8b23f617b892cac718d34354c82dd))
+- **editor:** write a list's markdown after its type changes ([#404](https://github.com/t-hamano/mark-bricks/issues/404)) ([1b3c6b0](https://github.com/t-hamano/mark-bricks/commit/1b3c6b01e6502aaedca2f151b4e9714a9abc4ede))
+- **tauri:** pick the failed-to-open message by the number of files ([#423](https://github.com/t-hamano/mark-bricks/issues/423)) ([f4fc085](https://github.com/t-hamano/mark-bricks/commit/f4fc0855a2468658462620252ae6064adac08ca0))
+- **tauri:** place the slide preview toggle before the ai assistant toggle ([#392](https://github.com/t-hamano/mark-bricks/issues/392)) ([0ccb262](https://github.com/t-hamano/mark-bricks/commit/0ccb262102fffb8ce6b4bb8931db48ad339aeff8))
+
+### Features
+
+- **ai:** choose the ai model from a fixed list ([#390](https://github.com/t-hamano/mark-bricks/issues/390)) ([38ceffc](https://github.com/t-hamano/mark-bricks/commit/38ceffc19bd9ffcbbe1e392b18d0a196f762b1a2))
+- **ai:** highlight what the ai changed in the document ([#410](https://github.com/t-hamano/mark-bricks/issues/410)) ([b4a6ae1](https://github.com/t-hamano/mark-bricks/commit/b4a6ae17812849ce9d770e010bb9e018ed7d7fe2))
+- **ai:** let the model correct an edit it sent in a broken form ([#400](https://github.com/t-hamano/mark-bricks/issues/400)) ([8936c1b](https://github.com/t-hamano/mark-bricks/commit/8936c1bd42d7297cd7fff74e5ab4c277e3108788))
+- **ai:** let the model make several edits in one answer ([#405](https://github.com/t-hamano/mark-bricks/issues/405)) ([cb1cce6](https://github.com/t-hamano/mark-bricks/commit/cb1cce62867a6eeeba66e62f3720d27f847820b4))
+- **ai:** send long documents as an outline, with tools to read them ([#407](https://github.com/t-hamano/mark-bricks/issues/407)) ([c039029](https://github.com/t-hamano/mark-bricks/commit/c03902937c20d4e2621e27451165c7748954e76a))
+- **ai:** suggest a new conversation once one has grown long ([#396](https://github.com/t-hamano/mark-bricks/issues/396)) ([d7d413f](https://github.com/t-hamano/mark-bricks/commit/d7d413f56defd095fb542ac7e8743dcc851c221c))
+- **editor:** show a snackbar when blocks are copied or cut ([#393](https://github.com/t-hamano/mark-bricks/issues/393)) ([9e56dd4](https://github.com/t-hamano/mark-bricks/commit/9e56dd4518d020ad73a2d95b0d51ef1738396f94))
+- **editor:** update wordpress packages ([#422](https://github.com/t-hamano/mark-bricks/issues/422)) ([432a75d](https://github.com/t-hamano/mark-bricks/commit/432a75dcf6d1b3a246a8f35e0b10632e8e47c9ce))
+- move between slides with a click on either half in the slide mode ([#420](https://github.com/t-hamano/mark-bricks/issues/420)) ([22c53e6](https://github.com/t-hamano/mark-bricks/commit/22c53e6b3f67a3b68a8708d16e5a9454e1934ae3))
+
+### Performance Improvements
+
+- **ai:** end an editing answer without another request ([#402](https://github.com/t-hamano/mark-bricks/issues/402)) ([2a41587](https://github.com/t-hamano/mark-bricks/commit/2a415873ab41490b5d477502d5b2d727cd44706a))
+- **ai:** render a streaming answer once per frame ([#395](https://github.com/t-hamano/mark-bricks/issues/395)) ([65d6a09](https://github.com/t-hamano/mark-bricks/commit/65d6a09c5f12b3d4cfb23aaf3c4f8751de68c660))
+- **ai:** stream the edit tool input without buffering on anthropic ([#399](https://github.com/t-hamano/mark-bricks/issues/399)) ([7a2bb98](https://github.com/t-hamano/mark-bricks/commit/7a2bb98c3f658f8ef1b0d8261c29948d5b46ad4f))
+
+### BREAKING CHANGES
+
+- **ai:** The settings list only the models MarkBricks supports.
+  A model chosen before that is not in the list can no longer be used:
+  the assistant sends no message and asks to choose a model in the
+  settings.
+
 # [0.18.0](https://github.com/t-hamano/mark-bricks/compare/tauri-v0.17.0...tauri-v0.18.0) (2026-11-15)
 
 ### Bug Fixes
