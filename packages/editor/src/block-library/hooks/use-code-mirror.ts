@@ -20,7 +20,9 @@ import { useEffect, useRef, useState } from 'react';
 /**
  * WordPress dependencies
  */
+import { store as blockEditorStore } from '@wordpress/block-editor';
 import { createBlock, getDefaultBlockName } from '@wordpress/blocks';
+import { useRegistry } from '@wordpress/data';
 
 /**
  * Internal dependencies
@@ -84,6 +86,7 @@ export function useCodeMirror( {
 	const themeConf = useRef( new Compartment() );
 	const theme = useEditorTheme();
 	const initialTheme = useRef( theme );
+	const registry = useRegistry();
 
 	// The CodeMirror keymap and update listener are created once on mount,
 	// so values they need are read fresh through a ref.
@@ -150,6 +153,46 @@ export function useCodeMirror( {
 				return true;
 			};
 
+		// While blocks are multi-selected, the browser can still put the
+		// caret in the editor, such as when the selection starts with this
+		// block (#408). A copy or cut there should take the blocks, as
+		// anywhere else in the block editor, not the line with the caret,
+		// which the editor copies when nothing is selected in it. The block
+		// editor only handles clipboard events no one has handled yet, so
+		// hand it the event's own copy, one that does not pass through the
+		// editor, and put the data it sets on the clipboard.
+		const handleClipboard = (
+			event: ClipboardEvent,
+			view: EditorView
+		): boolean => {
+			if (
+				! event.clipboardData ||
+				! registry.select( blockEditorStore ).hasMultiSelection()
+			) {
+				return false;
+			}
+			const blockEvent = new ClipboardEvent( event.type, {
+				bubbles: true,
+				cancelable: true,
+				clipboardData: new DataTransfer(),
+			} );
+			const { clipboardData } = blockEvent;
+			if ( ! clipboardData ) {
+				return false;
+			}
+			view.dom.dispatchEvent( blockEvent );
+			if ( ! blockEvent.defaultPrevented ) {
+				return false;
+			}
+			for ( const type of clipboardData.types ) {
+				event.clipboardData.setData(
+					type,
+					clipboardData.getData( type )
+				);
+			}
+			return true;
+		};
+
 		const view = new EditorView( {
 			parent,
 			state: EditorState.create( {
@@ -171,6 +214,10 @@ export function useCodeMirror( {
 						...defaultKeymap,
 						...historyKeymap,
 					] ),
+					EditorView.domEventHandlers( {
+						copy: handleClipboard,
+						cut: handleClipboard,
+					} ),
 					EditorView.updateListener.of( ( update ) => {
 						if (
 							update.docChanged &&
@@ -195,7 +242,7 @@ export function useCodeMirror( {
 		// `text` seeds the document each time the editor is created; later
 		// changes are synced by the effect below.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [ container ] );
+	}, [ container, registry ] );
 
 	// Reconfigure appearance without recreating the document, selection, or history.
 	useEffect( () => {
