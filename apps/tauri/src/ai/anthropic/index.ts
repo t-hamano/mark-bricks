@@ -4,6 +4,7 @@
 import type { AiProviderAdapter } from '../provider';
 import { readAnswer } from './answer';
 import { createHttpError, PROVIDER_NAME } from './errors';
+import { MODELS } from './models';
 import {
 	buildRequestBody,
 	DEFAULT_MODEL,
@@ -16,6 +17,7 @@ import {
  */
 export const anthropic: AiProviderAdapter = {
 	name: PROVIDER_NAME,
+	models: MODELS,
 	defaultModel: DEFAULT_MODEL,
 	keyPlaceholder: 'sk-ant-…',
 	keyUrl: 'https://platform.claude.com/settings/keys',

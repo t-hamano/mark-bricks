@@ -79,15 +79,37 @@ describe( 'aiPlatform', () => {
 
 	it( 'uses the model chosen in the preferences', async () => {
 		dispatch( preferencesStore ).set( 'mark-bricks', 'aiModels', {
-			anthropic: 'claude-sonnet-5-5',
+			anthropic: 'claude-opus-5-5',
 		} );
-		expect( await modelOfRequest() ).toBe( 'claude-sonnet-5-5' );
+		expect( await modelOfRequest() ).toBe( 'claude-opus-5-5' );
+	} );
+
+	it( 'sends nothing while the chosen model is no longer listed', async () => {
+		dispatch( preferencesStore ).set( 'mark-bricks', 'aiModels', {
+			anthropic: 'claude-opus-4-8',
+		} );
+		const send = () =>
+			aiPlatform.chat( {
+				system: '',
+				messages: [ { role: 'user', text: 'Hello' } ],
+				onEvent: () => {},
+				signal: new AbortController().signal,
+			} );
+		for ( let attempt = 0; attempt < 2; attempt++ ) {
+			await expect( send() ).rejects.toThrow(
+				'The model claude-opus-4-8 is no longer available, so no model is selected. Choose a model in the settings.'
+			);
+		}
+		expect( invoke ).not.toHaveBeenCalledWith(
+			'ai_request',
+			expect.anything()
+		);
 	} );
 
 	it( 'uses the model chosen for the chosen provider', async () => {
 		dispatch( preferencesStore ).set( 'mark-bricks', 'aiModels', {
-			anthropic: 'claude-sonnet-5-5',
-			openai: 'gpt-6-mini',
+			anthropic: 'claude-opus-5-5',
+			openai: 'gpt-6.1-terra',
 		} );
 		dispatch( preferencesStore ).set(
 			'mark-bricks',
@@ -96,7 +118,7 @@ describe( 'aiPlatform', () => {
 		);
 		expect( await requestOf() ).toEqual( {
 			provider: 'openai',
-			model: 'gpt-6-mini',
+			model: 'gpt-6.1-terra',
 		} );
 	} );
 
