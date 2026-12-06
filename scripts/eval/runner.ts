@@ -34,8 +34,14 @@ import type {
 	AiEditResult,
 	AiUsage,
 } from '../../packages/editor/src/ai/types';
+import { EDIT_TOOL_NAME, toEdit } from '../../packages/editor/src/ai/edit-tool';
+import { isReadTool, toRead } from '../../packages/editor/src/ai/read-tools';
 import { createChat } from '../../apps/tauri/src/ai/chat';
 import { anthropic } from '../../apps/tauri/src/ai/anthropic';
+import type {
+	AiProviderAdapter,
+	ToolCall,
+} from '../../apps/tauri/src/ai/provider';
 import type { AiTransport } from '../../apps/tauri/src/ai/transport-type';
 
 /**
@@ -100,8 +106,8 @@ export type TurnResult = {
 	 * What each request of the answer did, in order: `text` when the model
 	 * wrote text, `reading` or `editing` for its tool calls, what became of
 	 * its edits (`applied`, `failed`, or `dropped`), what it read
-	 * (`read`, or `read failed`), and `discarded` when its text was taken
-	 * back.
+	 * (`read`, or `read failed`), `invalid` for a tool call that does not
+	 * match its tool, and `discarded` when its text was taken back.
 	 */
 	requests: string[][];
 	usage: AiUsage;
@@ -169,6 +175,56 @@ function createTransport( apiKey: string, errors: string[] ): AiTransport {
 }
 
 /**
+ * Reports the tool calls the chat loop cannot read, to the turn being sent.
+ */
+type InvalidCalls = { report?: ( call: ToolCall ) => void };
+
+/**
+ * Tells whether the chat loop can read a tool call, as `createChat` checks
+ * it. A call it cannot read goes back to the model as an error, without
+ * reaching the edit target or the read callback.
+ *
+ * @param call The model's tool call.
+ */
+function isValidCall( call: ToolCall ): boolean {
+	if ( isReadTool( call.name ) ) {
+		return (
+			call.input !== undefined && toRead( call.name, call.input ) !== null
+		);
+	}
+	return call.name === EDIT_TOOL_NAME && toEdit( call.input ) !== null;
+}
+
+/**
+ * Wraps the provider, so the tool calls the chat loop cannot read are
+ * reported.
+ *
+ * @param provider  The provider.
+ * @param onInvalid Called with each call that cannot be read.
+ */
+function reportInvalidCalls(
+	provider: AiProviderAdapter,
+	onInvalid: ( call: ToolCall ) => void
+): AiProviderAdapter {
+	return {
+		...provider,
+		readAnswer( onText, onActivity ) {
+			const answer = provider.readAnswer( onText, onActivity );
+			return {
+				handle: answer.handle,
+				finish() {
+					const result = answer.finish();
+					result.toolCalls
+						.filter( ( call ) => ! isValidCall( call ) )
+						.forEach( onInvalid );
+					return result;
+				},
+			};
+		},
+	};
+}
+
+/**
  * A text editor holding the document as a string, as the text edit target
  * sees Monaco.
  *
@@ -177,6 +233,7 @@ function createTransport( apiKey: string, errors: string[] ): AiTransport {
 function createEditor( document: string ) {
 	let value = document;
 	let selection: TextRange = { start: value.length, end: value.length };
+	const trackedRanges: TextRange[] = [];
 	return {
 		getValue: () => value,
 		select( range: TextRange ) {
@@ -185,14 +242,45 @@ function createEditor( document: string ) {
 		access: {
 			getValue: () => value,
 			getSelection: () => selection,
-			// Only the model changes the document while it answers, so a
-			// range keeps its place.
-			trackRange: ( range: TextRange ) => () => range,
+			// A range moves with the edits before it, as a Monaco decoration
+			// does, and does not grow with text inserted at its edges.
+			trackRange( range: TextRange ) {
+				const tracked = { ...range };
+				trackedRanges.push( tracked );
+				return () => ( { ...tracked } );
+			},
 			replaceRange( range: TextRange, text: string ) {
 				value =
 					value.slice( 0, range.start ) +
 					text +
 					value.slice( range.end );
+				const shift = text.length - ( range.end - range.start );
+				const newEnd = range.start + text.length;
+				// Text inserted at a range's edge stays outside it, and an
+				// offset in the replaced text stays in the new text.
+				const moveStart = ( offset: number ) => {
+					if ( offset < range.start ) {
+						return offset;
+					}
+					return offset >= range.end
+						? offset + shift
+						: Math.min( offset, newEnd );
+				};
+				const moveEnd = ( offset: number ) => {
+					if ( offset <= range.start ) {
+						return offset;
+					}
+					return offset >= range.end
+						? offset + shift
+						: Math.min( offset, newEnd );
+				};
+				for ( const tracked of trackedRanges ) {
+					tracked.start = moveStart( tracked.start );
+					tracked.end = Math.max(
+						tracked.start,
+						moveEnd( tracked.end )
+					);
+				}
 			},
 		},
 	};
@@ -206,6 +294,8 @@ function createEditor( document: string ) {
  * @param options.editor       The editor.
  * @param options.conversation The conversation so far.
  * @param options.chat         Sends the conversation to the model.
+ * @param options.invalidCalls Reports the tool calls the chat loop cannot
+ *                             read.
  * @return The conversation with the answer, and what became of it.
  */
 async function sendMessage( {
@@ -213,11 +303,13 @@ async function sendMessage( {
 	editor,
 	conversation,
 	chat,
+	invalidCalls,
 }: {
 	text: string;
 	editor: ReturnType< typeof createEditor >;
 	conversation: Conversation;
 	chat: ReturnType< typeof createChat >;
+	invalidCalls: InvalidCalls;
 } ) {
 	let current = conversation;
 	const dispatch = ( action: ConversationAction ) => {
@@ -269,6 +361,13 @@ async function sendMessage( {
 		if ( steps[ steps.length - 1 ] !== step ) {
 			steps.push( step );
 		}
+	};
+
+	invalidCalls.report = ( call ) => {
+		note( 'invalid' );
+		turn.failures.push(
+			`${ call.name }: the call does not match the tool`
+		);
 	};
 
 	try {
@@ -418,8 +517,11 @@ export async function runCase(
 	}: { apiKey?: string; model?: string; transport?: AiTransport }
 ): Promise< CaseResult > {
 	const requestErrors: string[] = [];
+	const invalidCalls: InvalidCalls = {};
 	const chat = createChat( {
-		provider: anthropic,
+		provider: reportInvalidCalls( anthropic, ( call ) =>
+			invalidCalls.report?.( call )
+		),
 		transport: transport ?? createTransport( apiKey, requestErrors ),
 		model,
 	} );
@@ -440,7 +542,13 @@ export async function runCase(
 		if ( ! text ) {
 			continue;
 		}
-		const sent = await sendMessage( { text, editor, conversation, chat } );
+		const sent = await sendMessage( {
+			text,
+			editor,
+			conversation,
+			chat,
+			invalidCalls,
+		} );
 		conversation = sent.conversation;
 		turns.push( sent.turn );
 		// Later messages are sent with the cursor at the end.

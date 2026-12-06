@@ -28,7 +28,7 @@ The prompt, the document context, the chat loop, and the Anthropic adapter are t
     pnpm eval:view
     ```
 
-Each result shows the model's answers and the document afterwards. Each turn also lists what each request did under `Requests`: `text` when the model wrote text, `reading` or `editing` for its tool calls, what became of its edits (`applied`, `failed`, or `dropped`) and reads (`read` or `read failed`), and `discarded` when its text was taken back.
+Each result shows the model's answers and the document afterwards. Each turn also lists what each request did under `Requests`: `text` when the model wrote text, `reading` or `editing` for its tool calls, what became of its edits (`applied`, `failed`, or `dropped`) and reads (`read` or `read failed`), `invalid` for a tool call that does not match its tool, and `discarded` when its text was taken back.
 
 promptfoo keeps every run on your computer, so the viewer can show this run next to the one before a change.
 
@@ -48,7 +48,7 @@ Compare runs by `totalInputTokens`, `outputTokens`, and `requests`. How the inpu
 
 Only code decides whether a case passed. No model grades the answers.
 
-- `firstTry`: no tool call failed and had to be tried again, and no answer ended in an error.
+- `firstTry`: no tool call failed or did not match its tool, so none had to be tried again, and no answer ended in an error.
 - `answered`: the model said something in every turn.
 - `edited`: the model edited the document in every turn.
 - `unchanged`: the document is as it was, for a question.
