@@ -80,6 +80,9 @@ const EDIT_TOOL = {
 	name: EDIT_TOOL_NAME,
 	description: EDIT_TOOL_DESCRIPTION,
 	strict: true,
+	// Long Markdown arrives as it is written, instead of all at once at the
+	// end.
+	eager_input_streaming: true,
 	input_schema: EDIT_TOOL_SCHEMA,
 };
 

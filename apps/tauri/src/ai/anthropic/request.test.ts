@@ -124,7 +124,11 @@ describe( 'buildRequestBody', () => {
 			fallbacks: 'default',
 		} );
 		expect( body.tools ).toEqual( [
-			expect.objectContaining( { name: 'edit_document', strict: true } ),
+			expect.objectContaining( {
+				name: 'edit_document',
+				strict: true,
+				eager_input_streaming: true,
+			} ),
 		] );
 	} );
 
