@@ -29,3 +29,9 @@ allowBuilds:
     tree-sitter-javascript: false
     tree-sitter-php: false
     tree-sitter-typescript: false
+
+# Keeps the pinned pnpm version out of pnpm-lock.yaml. Recording it makes the
+# lockfile two YAML documents, which GitHub's dependency graph cannot read
+# yet, so Dependabot alerts would stop. CI still installs the pinned version
+# through pnpm/action-setup.
+pmOnFail: ignore
