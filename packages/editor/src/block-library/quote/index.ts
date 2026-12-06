@@ -22,5 +22,5 @@ export const settings: Partial< BlockConfiguration > = {
 		},
 	},
 	template: [ [ 'core/paragraph' ] ],
-	edit: Edit,
+	edit: Edit as BlockConfiguration[ 'edit' ],
 };
