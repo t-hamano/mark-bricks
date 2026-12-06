@@ -18,16 +18,19 @@ import type { Block } from '@wordpress/blocks';
  * the registry (e.g. in unit tests where no block types are registered), so a
  * minimal registry-free factory is used here instead.
  *
- * @param name        Block name.
- * @param attributes  Block attributes.
- * @param innerBlocks Nested inner blocks.
+ * @param name         Block name.
+ * @param attributes   Block attributes.
+ * @param innerBlocks  Nested inner blocks.
+ * @param innerContent Static HTML fragments of a `core/html` block, which
+ *                     keeps its markup here rather than in an attribute.
  *
  * @return The created block object.
  */
 export function createBlock(
 	name: string,
 	attributes: Record< string, unknown > = {},
-	innerBlocks: Block[] = []
+	innerBlocks: Block[] = [],
+	innerContent?: Block[ 'innerContent' ]
 ): Block {
 	return {
 		clientId: uuid(),
@@ -35,5 +38,6 @@ export function createBlock(
 		isValid: true,
 		attributes,
 		innerBlocks,
+		...( innerContent && { innerContent } ),
 	};
 }
