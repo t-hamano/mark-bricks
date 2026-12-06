@@ -8,6 +8,7 @@ import {
 	useState,
 	type FormEvent,
 	type KeyboardEvent,
+	type UIEvent,
 } from 'react';
 
 /**
@@ -196,13 +197,24 @@ export function AiChat( { ai, chat, selectionSummary }: Props ) {
 		};
 	}, [ ai ] );
 
-	// Keep the latest message in view while the answer streams in.
-	useEffect( () => {
+	// Whether the messages are scrolled to the bottom, so that the chat
+	// follows the answer as it streams in. Scrolling up to read stops it.
+	const isAtBottomRef = useRef( true );
+
+	// Keep the latest message in view while the answer streams in, unless
+	// the user scrolled up. This runs before the browser paints, so a scroll
+	// event never sees new text that the chat has not followed yet.
+	useLayoutEffect( () => {
 		const element = messagesRef.current;
-		if ( element ) {
+		if ( element && isAtBottomRef.current ) {
 			element.scrollTop = element.scrollHeight;
 		}
 	}, [ conversation ] );
+
+	const onMessagesScroll = ( event: UIEvent< HTMLDivElement > ) => {
+		const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+		isAtBottomRef.current = scrollHeight - clientHeight - scrollTop <= 1;
+	};
 
 	// Grow the message box with its text, up to the height the stylesheet
 	// allows. `field-sizing: content` is not supported by every webview the
@@ -249,6 +261,8 @@ export function AiChat( { ai, chat, selectionSummary }: Props ) {
 				return;
 			}
 		}
+		// The user wants to see the answer to their message.
+		isAtBottomRef.current = true;
 		send( draft );
 		setDraft( '' );
 	};
@@ -282,7 +296,11 @@ export function AiChat( { ai, chat, selectionSummary }: Props ) {
 
 	return (
 		<Stack className="ai-chat" direction="column">
-			<div className="ai-chat__messages" ref={ messagesRef }>
+			<div
+				className="ai-chat__messages"
+				ref={ messagesRef }
+				onScroll={ onMessagesScroll }
+			>
 				{ hasApiKey === false && (
 					<Notice.Root intent="warning">
 						<Notice.Description>

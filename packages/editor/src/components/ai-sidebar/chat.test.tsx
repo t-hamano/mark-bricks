@@ -51,6 +51,26 @@ function conversationWith(
 	};
 }
 
+/**
+ * A conversation with one question and an answer that is still streaming.
+ *
+ * @param answer The answer's text so far.
+ */
+function streamingConversation( answer: string ): Conversation {
+	return {
+		id: 'conversation',
+		messages: [
+			{ id: 'question', role: 'user', text: 'Question' },
+			{
+				id: 'answer',
+				role: 'assistant',
+				text: answer,
+				status: 'streaming',
+			},
+		],
+	};
+}
+
 describe( 'AiChat', () => {
 	let container: HTMLDivElement;
 	let root: Root;
@@ -95,6 +115,48 @@ describe( 'AiChat', () => {
 			)
 		);
 	}
+
+	/**
+	 * The scrolling list of messages, with a fixed height and a content
+	 * height, since jsdom lays nothing out.
+	 */
+	function messages() {
+		const element = container.querySelector(
+			'.ai-chat__messages'
+		) as HTMLDivElement;
+		Object.defineProperty( element, 'clientHeight', {
+			configurable: true,
+			value: 200,
+		} );
+		Object.defineProperty( element, 'scrollHeight', {
+			configurable: true,
+			value: 1000,
+		} );
+		return element;
+	}
+
+	function scrollTo( element: HTMLDivElement, top: number ) {
+		act( () => {
+			element.scrollTop = top;
+			element.dispatchEvent( new Event( 'scroll' ) );
+		} );
+	}
+
+	it( 'follows the answer while the messages are scrolled to the bottom', () => {
+		render( streamingConversation( 'One' ) );
+		const element = messages();
+		scrollTo( element, 800 );
+		render( streamingConversation( 'One two' ) );
+		expect( element.scrollTop ).toBe( 1000 );
+	} );
+
+	it( 'stays where the user scrolled up to', () => {
+		render( streamingConversation( 'One' ) );
+		const element = messages();
+		scrollTo( element, 300 );
+		render( streamingConversation( 'One two' ) );
+		expect( element.scrollTop ).toBe( 300 );
+	} );
 
 	it( 'asks to start a new conversation once it has grown long', () => {
 		render( conversationWith( 300000 ) );
