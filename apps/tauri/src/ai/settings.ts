@@ -12,11 +12,8 @@ import { __ } from '@wordpress/i18n';
  * Internal dependencies
  */
 import { AiError } from './error';
-import type { AiModel } from './provider';
 import { PROVIDERS, type AiProvider } from './providers';
 import { toTransportError } from './transport';
-
-export type { AiModel };
 
 /**
  * Whether an API key is saved for the provider.
@@ -111,21 +108,4 @@ export async function saveApiKey(
 export async function deleteApiKey( provider: AiProvider ): Promise< void > {
 	await invoke( 'delete_ai_api_key', { provider } );
 	notifyApiKeyChange();
-}
-
-/**
- * Lists the models the provider's saved API key can use, newest first.
- * Rejects with an error whose message is written for the user.
- *
- * @param provider The provider.
- */
-export async function listModels( provider: AiProvider ): Promise< AiModel[] > {
-	let models: AiModel[];
-	try {
-		models = await invoke< AiModel[] >( 'list_ai_models', { provider } );
-	} catch ( error ) {
-		throw toTransportError( error, provider );
-	}
-	const { filterModels } = PROVIDERS[ provider ];
-	return filterModels ? filterModels( models ) : models;
 }

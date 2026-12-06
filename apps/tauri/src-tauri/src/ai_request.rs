@@ -11,7 +11,7 @@ use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
 use futures_util::StreamExt;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use tauri::ipc::Channel;
 use tauri::{State, WebviewWindow};
 use tokio::sync::oneshot;
@@ -23,12 +23,6 @@ const ANTHROPIC_MODELS_URL: &str = "https://api.anthropic.com/v1/models";
 const OPENAI_RESPONSES_URL: &str = "https://api.openai.com/v1/responses";
 const OPENAI_MODELS_URL: &str = "https://api.openai.com/v1/models";
 const GEMINI_MODELS_URL: &str = "https://generativelanguage.googleapis.com/v1beta/models";
-
-/// The most models the Models API lists in one page.
-const MODELS_PAGE_LIMIT: &str = "1000";
-
-/// The most models the Gemini Models API lists in one page.
-const GEMINI_MODELS_PAGE_SIZE: &str = "1000";
 
 /// The API version the adapter's requests are written for.
 const ANTHROPIC_VERSION: &str = "2026-10-21";
@@ -350,106 +344,6 @@ pub fn cancel_ai_request(requests: State<'_, AiRequests>, id: String) {
     }
 }
 
-/// A model the API key can use.
-#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
-#[serde(rename_all(serialize = "camelCase"))]
-pub struct AiModel {
-    pub id: String,
-    pub display_name: String,
-}
-
-/// A page of the Models API's list.
-#[derive(Debug, Deserialize)]
-struct ModelsPage {
-    data: Vec<AiModel>,
-    #[serde(default)]
-    has_more: bool,
-    last_id: Option<String>,
-}
-
-/// A model of the OpenAI Models API's list, which has no display name.
-#[derive(Debug, Deserialize)]
-struct OpenAiModel {
-    id: String,
-    #[serde(default)]
-    created: i64,
-}
-
-/// The OpenAI Models API's list, which comes in one page.
-#[derive(Debug, Deserialize)]
-struct OpenAiModelList {
-    data: Vec<OpenAiModel>,
-}
-
-impl OpenAiModelList {
-    /// The models, newest first, named by their ids.
-    fn into_models(self) -> Vec<AiModel> {
-        let mut models = self.data;
-        models.sort_by(|a, b| b.created.cmp(&a.created).then_with(|| a.id.cmp(&b.id)));
-        models
-            .into_iter()
-            .map(|model| AiModel {
-                display_name: model.id.clone(),
-                id: model.id,
-            })
-            .collect()
-    }
-}
-
-/// A model of the Gemini Models API's list.
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct GeminiModel {
-    /// The model's resource name, such as `models/gemini-3.6-flash`.
-    name: String,
-    #[serde(default)]
-    display_name: String,
-    #[serde(default)]
-    supported_generation_methods: Vec<String>,
-}
-
-/// A page of the Gemini Models API's list.
-#[derive(Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct GeminiModelsPage {
-    #[serde(default)]
-    models: Vec<GeminiModel>,
-    next_page_token: Option<String>,
-}
-
-impl GeminiModelsPage {
-    /// The models that can answer a message, named by their ids.
-    fn into_models(self) -> Vec<AiModel> {
-        self.models
-            .into_iter()
-            .filter(|model| {
-                model
-                    .supported_generation_methods
-                    .iter()
-                    .any(|method| method == "generateContent")
-            })
-            .map(|model| {
-                let id = model
-                    .name
-                    .strip_prefix("models/")
-                    .unwrap_or(&model.name)
-                    .to_string();
-                AiModel {
-                    display_name: if model.display_name.is_empty() {
-                        id.clone()
-                    } else {
-                        model.display_name
-                    },
-                    id,
-                }
-            })
-            .collect()
-    }
-}
-
-/// The most pages read, so that a broken `has_more` cannot loop forever.
-const MAX_MODELS_PAGES: usize = 10;
-
 /// Sends a GET request to the provider's Models API, and returns the
 /// response body.
 async fn get_models(
@@ -476,81 +370,6 @@ async fn get_models(
     Ok(body)
 }
 
-/// Reads one page of the Anthropic Models API's list.
-async fn fetch_models_page(
-    api_key: &str,
-    limit: &str,
-    after_id: Option<&str>,
-) -> Result<ModelsPage, AiRequestError> {
-    let mut params = vec![("limit", limit)];
-    if let Some(after_id) = after_id {
-        params.push(("after_id", after_id));
-    }
-    let body = get_models(Provider::Anthropic, api_key, &params).await?;
-    serde_json::from_str(&body).map_err(AiRequestError::other)
-}
-
-/// Reads one page of the Gemini Models API's list.
-async fn fetch_gemini_models_page(
-    api_key: &str,
-    page_size: &str,
-    page_token: Option<&str>,
-) -> Result<GeminiModelsPage, AiRequestError> {
-    let mut params = vec![("pageSize", page_size)];
-    if let Some(page_token) = page_token {
-        params.push(("pageToken", page_token));
-    }
-    let body = get_models(Provider::Google, api_key, &params).await?;
-    serde_json::from_str(&body).map_err(AiRequestError::other)
-}
-
-/// Reads the Gemini Models API's list.
-async fn fetch_gemini_models(api_key: &str) -> Result<Vec<AiModel>, AiRequestError> {
-    let mut models = Vec::new();
-    let mut page_token: Option<String> = None;
-    for _ in 0..MAX_MODELS_PAGES {
-        let mut page =
-            fetch_gemini_models_page(api_key, GEMINI_MODELS_PAGE_SIZE, page_token.as_deref())
-                .await?;
-        let next = page
-            .next_page_token
-            .take()
-            .filter(|token| !token.is_empty());
-        models.extend(page.into_models());
-        match next {
-            Some(token) => page_token = Some(token),
-            None => break,
-        }
-    }
-    Ok(models)
-}
-
-/// Reads the OpenAI Models API's list.
-async fn fetch_openai_models(api_key: &str) -> Result<Vec<AiModel>, AiRequestError> {
-    let body = get_models(Provider::OpenAi, api_key, &[]).await?;
-    let list: OpenAiModelList = serde_json::from_str(&body).map_err(AiRequestError::other)?;
-    Ok(list.into_models())
-}
-
-async fn fetch_models(provider: Provider, api_key: String) -> Result<Vec<AiModel>, AiRequestError> {
-    match provider {
-        Provider::OpenAi => return fetch_openai_models(&api_key).await,
-        Provider::Google => return fetch_gemini_models(&api_key).await,
-        Provider::Anthropic => {}
-    }
-    let mut models = Vec::new();
-    let mut after_id: Option<String> = None;
-    for _ in 0..MAX_MODELS_PAGES {
-        let page = fetch_models_page(&api_key, MODELS_PAGE_LIMIT, after_id.as_deref()).await?;
-        models.extend(page.data);
-        match page.last_id {
-            Some(last_id) if page.has_more => after_id = Some(last_id),
-            _ => break,
-        }
-    }
-    Ok(models)
-}
-
 /// Checks that the API accepts `key`, before it is saved, by listing one
 /// model with it.
 #[tauri::command]
@@ -561,30 +380,14 @@ pub async fn check_ai_api_key(
 ) -> Result<(), AiRequestError> {
     api_key::check_window(&window).map_err(AiRequestError::other)?;
     let key = key.trim();
-    match provider {
-        Provider::Anthropic => {
-            fetch_models_page(key, "1", None).await?;
-        }
+    let params: &[(&str, &str)] = match provider {
+        Provider::Anthropic => &[("limit", "1")],
         // The list comes in one page, so there is no shorter request.
-        Provider::OpenAi => {
-            get_models(provider, key, &[]).await?;
-        }
-        Provider::Google => {
-            fetch_gemini_models_page(key, "1", None).await?;
-        }
-    }
+        Provider::OpenAi => &[],
+        Provider::Google => &[("pageSize", "1")],
+    };
+    get_models(provider, key, params).await?;
     Ok(())
-}
-
-/// Lists the models the saved API key can use, newest first.
-#[tauri::command]
-pub async fn list_ai_models(
-    window: WebviewWindow,
-    provider: Provider,
-) -> Result<Vec<AiModel>, AiRequestError> {
-    api_key::check_window(&window).map_err(AiRequestError::other)?;
-    let api_key = read_api_key(provider).await?;
-    fetch_models(provider, api_key).await
 }
 
 #[cfg(test)]
@@ -697,47 +500,6 @@ mod tests {
                 "{body}"
             );
         }
-    }
-
-    #[test]
-    fn lists_the_gemini_models_that_answer_messages() {
-        let page: GeminiModelsPage = serde_json::from_str(
-            r#"{"models":[{"name":"models/gemini-3.6-flash","displayName":"Gemini 3.6 Flash","supportedGenerationMethods":["generateContent","countTokens"]},{"name":"models/gemini-embedding-2","displayName":"Gemini Embedding 2","supportedGenerationMethods":["embedContent"]}],"nextPageToken":"next"}"#,
-        )
-        .unwrap();
-        assert_eq!(page.next_page_token.as_deref(), Some("next"));
-        assert_eq!(
-            serde_json::to_value(page.into_models()).unwrap(),
-            serde_json::json!([{ "id": "gemini-3.6-flash", "displayName": "Gemini 3.6 Flash" }])
-        );
-    }
-
-    #[test]
-    fn lists_openai_models_newest_first() {
-        let list: OpenAiModelList = serde_json::from_str(
-            r#"{"object":"list","data":[{"id":"gpt-old","object":"model","created":100,"owned_by":"openai"},{"id":"gpt-new","object":"model","created":200,"owned_by":"openai"}]}"#,
-        )
-        .unwrap();
-        assert_eq!(
-            serde_json::to_value(list.into_models()).unwrap(),
-            serde_json::json!([
-                { "id": "gpt-new", "displayName": "gpt-new" },
-                { "id": "gpt-old", "displayName": "gpt-old" }
-            ])
-        );
-    }
-
-    #[test]
-    fn reads_a_page_of_models_and_sends_them_to_the_webview() {
-        let page: ModelsPage = serde_json::from_str(
-            r#"{"data":[{"type":"model","id":"claude-opus-5-5","display_name":"Claude Opus 5.5","created_at":"2026-10-01T00:00:00Z"}],"has_more":false,"first_id":"claude-opus-5-5","last_id":"claude-opus-5-5"}"#,
-        )
-        .unwrap();
-        assert!(!page.has_more);
-        assert_eq!(
-            serde_json::to_value(&page.data).unwrap(),
-            serde_json::json!([{ "id": "claude-opus-5-5", "displayName": "Claude Opus 5.5" }])
-        );
     }
 
     #[test]
