@@ -1,0 +1,127 @@
+// @vitest-environment jsdom
+
+/**
+ * External dependencies
+ */
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+/**
+ * Internal dependencies
+ */
+import type { Conversation } from '../../ai/conversation';
+import type { AiPlatform } from '../../ai/types';
+import type { AiChat as AiChatState } from '../../ai/use-ai-chat';
+import { AiChat } from './chat';
+
+(
+	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+ ).IS_REACT_ACT_ENVIRONMENT = true;
+
+const ai: AiPlatform = {
+	hasApiKey: () => Promise.resolve( true ),
+	chat: () => Promise.resolve(),
+};
+
+/**
+ * A conversation with one question and an answer that is still streaming.
+ *
+ * @param answer The answer's text so far.
+ */
+function conversationWith( answer: string ): Conversation {
+	return {
+		id: 'conversation',
+		messages: [
+			{ id: 'question', role: 'user', text: 'Question' },
+			{
+				id: 'answer',
+				role: 'assistant',
+				text: answer,
+				status: 'streaming',
+			},
+		],
+	};
+}
+
+describe( 'AiChat', () => {
+	let container: HTMLDivElement;
+	let root: Root;
+
+	beforeEach( () => {
+		// jsdom has no ResizeObserver, which the message box uses.
+		vi.stubGlobal(
+			'ResizeObserver',
+			class {
+				observe() {}
+				disconnect() {}
+			}
+		);
+		container = document.createElement( 'div' );
+		document.body.appendChild( container );
+		root = createRoot( container );
+	} );
+
+	afterEach( () => {
+		act( () => root.unmount() );
+		container.remove();
+		vi.unstubAllGlobals();
+	} );
+
+	function render( conversation: Conversation ) {
+		const chat: AiChatState = {
+			conversation,
+			isResponding: true,
+			send: vi.fn(),
+			stop: vi.fn(),
+			reset: vi.fn(),
+		};
+		act( () =>
+			root.render(
+				<AiChat ai={ ai } chat={ chat } selectionSummary={ null } />
+			)
+		);
+	}
+
+	/**
+	 * The scrolling list of messages, with a fixed height and a content
+	 * height, since jsdom lays nothing out.
+	 */
+	function messages() {
+		const element = container.querySelector(
+			'.ai-chat__messages'
+		) as HTMLDivElement;
+		Object.defineProperty( element, 'clientHeight', {
+			configurable: true,
+			value: 200,
+		} );
+		Object.defineProperty( element, 'scrollHeight', {
+			configurable: true,
+			value: 1000,
+		} );
+		return element;
+	}
+
+	function scrollTo( element: HTMLDivElement, top: number ) {
+		act( () => {
+			element.scrollTop = top;
+			element.dispatchEvent( new Event( 'scroll' ) );
+		} );
+	}
+
+	it( 'follows the answer while the messages are scrolled to the bottom', () => {
+		render( conversationWith( 'One' ) );
+		const element = messages();
+		scrollTo( element, 800 );
+		render( conversationWith( 'One two' ) );
+		expect( element.scrollTop ).toBe( 1000 );
+	} );
+
+	it( 'stays where the user scrolled up to', () => {
+		render( conversationWith( 'One' ) );
+		const element = messages();
+		scrollTo( element, 300 );
+		render( conversationWith( 'One two' ) );
+		expect( element.scrollTop ).toBe( 300 );
+	} );
+} );
