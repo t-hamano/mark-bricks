@@ -15,7 +15,7 @@ const meta: Meta< typeof BlockEditor > = {
 	title: 'CodePreview',
 	argTypes: {
 		content: { control: false },
-		headerActions: { control: false },
+		headerActionsRight: { control: false },
 	},
 	args: {
 		onChange: fn(),
