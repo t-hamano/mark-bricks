@@ -237,9 +237,11 @@ export function conversationReducer(
 		case 'FINISH':
 			return updateAnswer( conversation, ( message ) => ( {
 				...message,
-				// Stopped or failed while the model wrote its edit: take back
-				// what it said about it.
-				...( action.status !== 'done' && message.activity === 'editing'
+				// Stopped or failed while the model wrote its edit, or read the
+				// document: take back what it said before it.
+				...( action.status !== 'done' &&
+				( message.activity === 'editing' ||
+					message.activity === 'reading' )
 					? {
 							text: message.text.slice(
 								0,

@@ -116,6 +116,8 @@ describe( 'createChat with Google Gemini', () => {
 									type: 'object',
 								} ),
 							} ),
+							expect.objectContaining( { name: 'read_lines' } ),
+							expect.objectContaining( { name: 'find_text' } ),
 						],
 					},
 				],
@@ -460,6 +462,61 @@ describe( 'createHttpError', () => {
 			).message
 		).toBe(
 			'The request failed: User location is not supported for the API use.'
+		);
+	} );
+
+	it( 'sends what the model read back, with the tool it called', async () => {
+		const findText = `data: ${ JSON.stringify( {
+			candidates: [
+				{
+					content: {
+						parts: [
+							{
+								functionCall: {
+									id: 'call_find',
+									name: 'find_text',
+									args: { query: 'Old' },
+								},
+							},
+						],
+						role: 'model',
+					},
+					finishReason: 'STOP',
+				},
+			],
+		} ) }\n\n`;
+		const { transport, bodies } = createTransport( [ findText, answer ] );
+		const chat = createChat( { provider: google, transport } );
+		const events: AiStreamEvent[] = [];
+		await chat( {
+			system: 'System prompt',
+			messages: [ { role: 'user', text: 'Rename Old' } ],
+			read: () => ( { status: 'done', content: '12\tOld' } ),
+			onEvent: ( event ) => {
+				events.push( event );
+			},
+			signal: new AbortController().signal,
+		} );
+
+		expect( events ).toContainEqual( {
+			type: 'activity',
+			activity: 'reading',
+		} );
+		expect( bodies ).toHaveLength( 2 );
+		expect( bodies[ 1 ].contents[ 2 ] ).toEqual( {
+			role: 'user',
+			parts: [
+				{
+					functionResponse: {
+						id: 'call_find',
+						name: 'find_text',
+						response: { result: '12\tOld' },
+					},
+				},
+			],
+		} );
+		expect( bodies[ 1 ].toolConfig.functionCallingConfig.mode ).toBe(
+			'AUTO'
 		);
 	} );
 } );

@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
  */
 import {
 	buildRequestBody,
-	NO_MORE_EDITS,
+	NO_MORE_TOOLS,
 	toMessageParams,
 	type MessageParam,
 } from './request';
@@ -126,6 +126,8 @@ describe( 'buildRequestBody', () => {
 				strict: true,
 				eager_input_streaming: true,
 			} ),
+			expect.objectContaining( { name: 'read_lines', strict: true } ),
+			expect.objectContaining( { name: 'find_text', strict: true } ),
 		] );
 	} );
 
@@ -187,7 +189,7 @@ describe( 'buildRequestBody', () => {
 		const body = buildRequestBody( {
 			...base,
 			messages,
-			allowEditTool: false,
+			allowTools: false,
 		} );
 		expect( body.tool_choice ).toEqual(
 			buildRequestBody( base ).tool_choice
@@ -197,7 +199,7 @@ describe( 'buildRequestBody', () => {
 			messages[ 0 ].content[ 0 ],
 			{
 				type: 'text',
-				text: NO_MORE_EDITS,
+				text: NO_MORE_TOOLS,
 				cache_control: { type: 'ephemeral' },
 			},
 		] );

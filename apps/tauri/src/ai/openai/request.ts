@@ -13,6 +13,7 @@ import {
 	EDIT_TOOL_DESCRIPTION,
 	EDIT_TOOL_NAME,
 	EDIT_TOOL_SCHEMA,
+	READ_TOOLS,
 	toToolInput,
 } from '@mark-bricks/editor/ai';
 
@@ -65,6 +66,17 @@ const EDIT_TOOL = {
 	strict: true,
 	parameters: EDIT_TOOL_SCHEMA,
 };
+
+const TOOLS = [
+	EDIT_TOOL,
+	...READ_TOOLS.map( ( tool ) => ( {
+		type: 'function',
+		name: tool.name,
+		description: tool.description,
+		strict: true,
+		parameters: tool.schema,
+	} ) ),
+];
 
 /**
  * Builds the function call and its output that stand for an edit.
@@ -131,31 +143,31 @@ function reasoningOf( model: string ) {
 /**
  * Builds the body of a streamed Responses API request.
  *
- * @param options               The request.
- * @param options.model         The model to use.
- * @param options.system        The system prompt.
- * @param options.input         The input items.
- * @param options.allowEditTool Whether the model may call the edit tool.
+ * @param options            The request.
+ * @param options.model      The model to use.
+ * @param options.system     The system prompt.
+ * @param options.input      The input items.
+ * @param options.allowTools Whether the model may call the edit tool.
  */
 export function buildRequestBody( {
 	model,
 	system,
 	input,
-	allowEditTool = true,
+	allowTools = true,
 }: {
 	model: string;
 	system: string;
 	input: InputItem[];
-	allowEditTool?: boolean;
+	allowTools?: boolean;
 } ): RequestBody {
 	return {
 		model,
 		instructions: system,
 		input,
-		// The tool stays declared when it may no longer be called, so the
+		// The tools stay declared when they may no longer be called, so the
 		// request keeps the same tools as the one before it.
-		tools: [ EDIT_TOOL ],
-		tool_choice: allowEditTool ? 'auto' : 'none',
+		tools: TOOLS,
+		tool_choice: allowTools ? 'auto' : 'none',
 		// The model may make several edits in one answer, which are applied
 		// in order.
 		parallel_tool_calls: true,

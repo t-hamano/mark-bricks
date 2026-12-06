@@ -60,6 +60,8 @@ function getActivityLabel(
 			return __( 'Thinking…', 'mark-bricks' );
 		case 'editing':
 			return __( 'Editing the document…', 'mark-bricks' );
+		case 'reading':
+			return __( 'Reading the document…', 'mark-bricks' );
 		default:
 			return __( 'Waiting for the answer…', 'mark-bricks' );
 	}
@@ -98,9 +100,10 @@ function formatUsage( usage: AiUsage ): string {
 function AssistantMessage( { message }: { message: AssistantChatMessage } ) {
 	const activity =
 		message.status === 'streaming' ? message.activity : undefined;
-	// The model says what it changed before it writes the edit, so its words
-	// are shown faded until the edit is applied.
-	const isPending = activity === 'editing';
+	// The model says what it changes before it writes the edit, or before it
+	// reads the document, which takes those words back. So they are shown
+	// faded until the edit is applied.
+	const isPending = activity === 'editing' || activity === 'reading';
 
 	return (
 		<Stack

@@ -6,13 +6,14 @@ import type { AiEdit, AiMessage } from '@mark-bricks/editor/ai';
 /**
  * Internal dependencies
  */
-import { getEffort } from '../provider';
+import { getEffort, type ToolOutput } from '../provider';
 import { DEFAULT_MODEL, MODELS } from './models';
 import {
 	EDIT_RESULT,
 	EDIT_TOOL_DESCRIPTION,
 	EDIT_TOOL_NAME,
 	EDIT_TOOL_SCHEMA,
+	READ_TOOLS,
 	toToolInput,
 } from '@mark-bricks/editor/ai';
 
@@ -63,35 +64,44 @@ export type RequestBody = {
 	};
 };
 
-const EDIT_TOOL = {
+const TOOLS = {
 	functionDeclarations: [
 		{
 			name: EDIT_TOOL_NAME,
 			description: EDIT_TOOL_DESCRIPTION,
 			parametersJsonSchema: EDIT_TOOL_SCHEMA,
 		},
+		...READ_TOOLS.map( ( tool ) => ( {
+			name: tool.name,
+			description: tool.description,
+			parametersJsonSchema: tool.schema,
+		} ) ),
 	],
 };
 
 /**
- * Builds the message that tells the model whether its edits were applied.
+ * Builds the message with the results of the model's tool calls.
  *
- * @param calls  The model's calls of the edit tool.
- * @param errors For each call, in order, why it failed, if it did.
+ * @param calls   The model's calls of the tools.
+ * @param outputs For each call, in order, what goes back to the model.
+ *                Defaults to the edits being applied.
  */
-export function toEditResponses(
+export function toToolResponses(
 	calls: FunctionCall[],
-	errors: ( string | undefined )[] = []
+	outputs?: ToolOutput[]
 ): Content {
 	return {
 		role: 'user',
 		parts: calls.map( ( call, index ) => {
-			const error = errors[ index ];
+			const { text, isError } = outputs?.[ index ] ?? {
+				text: EDIT_RESULT,
+				isError: false,
+			};
 			return {
 				functionResponse: {
 					...( call.id ? { id: call.id } : {} ),
-					name: EDIT_TOOL_NAME,
-					response: error ? { error } : { result: EDIT_RESULT },
+					name: call.name,
+					response: isError ? { error: text } : { result: text },
 				},
 			};
 		} ),
@@ -114,7 +124,7 @@ function toEditContents( edits: AiEdit[] ): Content[] {
 			role: 'model',
 			parts: calls.map( ( call ) => ( { functionCall: call } ) ),
 		},
-		toEditResponses( calls ),
+		toToolResponses( calls ),
 	];
 }
 
@@ -187,32 +197,32 @@ function thinkingLevelOf( model: string ) {
 /**
  * Builds the body of a streamed Gemini API request.
  *
- * @param options               The request.
- * @param options.model         The model to use.
- * @param options.system        The system prompt.
- * @param options.contents      The conversation.
- * @param options.allowEditTool Whether the model may call the edit tool.
+ * @param options            The request.
+ * @param options.model      The model to use.
+ * @param options.system     The system prompt.
+ * @param options.contents   The conversation.
+ * @param options.allowTools Whether the model may call the edit tool.
  */
 export function buildRequestBody( {
 	model,
 	system,
 	contents,
-	allowEditTool = true,
+	allowTools = true,
 }: {
 	model: string;
 	system: string;
 	contents: Content[];
-	allowEditTool?: boolean;
+	allowTools?: boolean;
 } ): RequestBody {
 	return {
 		model,
 		systemInstruction: { parts: [ { text: system } ] },
 		contents,
-		// The tool stays declared when it may no longer be called, so the
+		// The tools stay declared when they may no longer be called, so the
 		// request keeps the same tools as the one before it.
-		tools: [ EDIT_TOOL ],
+		tools: [ TOOLS ],
 		toolConfig: {
-			functionCallingConfig: { mode: allowEditTool ? 'AUTO' : 'NONE' },
+			functionCallingConfig: { mode: allowTools ? 'AUTO' : 'NONE' },
 		},
 		generationConfig: {
 			// The thoughts are not shown, but they tell when the model

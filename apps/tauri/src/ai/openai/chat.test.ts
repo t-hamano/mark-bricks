@@ -109,6 +109,8 @@ describe( 'createChat with OpenAI', () => {
 						name: 'edit_document',
 						strict: true,
 					} ),
+					expect.objectContaining( { name: 'read_lines' } ),
+					expect.objectContaining( { name: 'find_text' } ),
 				],
 				tool_choice: 'auto',
 				parallel_tool_calls: true,

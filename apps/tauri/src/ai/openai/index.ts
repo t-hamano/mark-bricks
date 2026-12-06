@@ -27,7 +27,7 @@ export const openai: AiProviderAdapter = {
 		system,
 		messages,
 		continuation,
-		allowEditTool = true,
+		allowTools = true,
 	} ) =>
 		buildRequestBody( {
 			model,
@@ -36,7 +36,7 @@ export const openai: AiProviderAdapter = {
 				...toInputItems( messages ),
 				...( ( continuation ?? [] ) as InputItem[] ),
 			],
-			allowEditTool,
+			allowTools,
 		} ),
 	readAnswer,
 	createHttpError,

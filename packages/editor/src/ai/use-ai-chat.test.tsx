@@ -194,4 +194,10 @@ describe( 'useAiChat with several edits', () => {
 		expect( applied ).toEqual( [ first, elsewhere ] );
 		expect( results[ 1 ] ).toMatchObject( { status: 'failed' } );
 	} );
+
+	it( 'reads the document as it is now', () => {
+		expect(
+			request.read?.( { tool: 'read_lines', start: 1, end: 1 } )
+		).toEqual( { status: 'done', content: '1\tOne' } );
+	} );
 } );

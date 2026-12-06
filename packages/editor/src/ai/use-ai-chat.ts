@@ -16,9 +16,10 @@ import {
 	type DocumentSnapshot,
 } from './conversation';
 import { applyChange, buildMessageContext } from './document-context';
+import { readDocument as answerRead } from './document-outline';
 import type { EditTarget } from './edit-target';
 import { buildSystemPrompt } from './prompt';
-import type { AiEditResult, AiPlatform } from './types';
+import type { AiEditResult, AiPlatform, AiRead } from './types';
 
 type EditorMode = 'visual' | 'text';
 
@@ -185,6 +186,18 @@ export function useAiChat( {
 				system: buildSystemPrompt( context?.document ?? null ),
 				messages,
 				signal: controller.signal,
+				// The model reads the document as it is now, with its edits.
+				...( target
+					? {
+							read: ( read: AiRead ) =>
+								editorModeRef.current === mode
+									? answerRead( target.getDocument(), read )
+									: {
+											status: 'failed' as const,
+											reason: 'The document is no longer available.',
+										},
+						}
+					: {} ),
 				onEvent( event ) {
 					if ( ! isCurrent() ) {
 						return;
