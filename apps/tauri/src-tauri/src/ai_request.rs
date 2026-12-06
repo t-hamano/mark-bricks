@@ -184,6 +184,10 @@ fn client() -> Result<&'static reqwest::Client, AiRequestError> {
     }
     // reqwest is built without a TLS crypto provider, as for the updater.
     if rustls::crypto::CryptoProvider::get_default().is_none() {
+        // rustls 0.23.48 deprecates the ring provider in favor of aws-lc-rs,
+        // which adds post-quantum key exchange. Moving to aws-lc-rs changes
+        // the build, so it is left for a separate change.
+        #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
     }
     let client = reqwest::Client::builder()
