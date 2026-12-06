@@ -53,8 +53,8 @@ type Props = {
 		spellCheck?: boolean;
 		codeEditor?: Partial< CodeEditorSettings >;
 	};
-	headerToggles?: ReactNode;
-	headerActions?: ReactNode;
+	headerActionsLeft?: ReactNode;
+	headerActionsRight?: ReactNode;
 	sidePanel?: ReactNode;
 	sidePanelSize?: number;
 	onSidePanelSizeChange?: ( size: number ) => void;
@@ -76,8 +76,8 @@ function UnforwardedEditor(
 		editorMode = 'visual',
 		onEditorModeChange,
 		settings,
-		headerToggles,
-		headerActions,
+		headerActionsLeft,
+		headerActionsRight,
 		sidePanel,
 		sidePanelSize,
 		onSidePanelSizeChange,
@@ -106,7 +106,7 @@ function UnforwardedEditor(
 			sidePanel={ sidePanel }
 			sidePanelSize={ sidePanelSize }
 			onSidePanelSizeChange={ onSidePanelSizeChange }
-			headerToggles={
+			headerActionsLeft={
 				<Stack direction="row" align="center" gap="sm">
 					<IconButton
 						icon={ code }
@@ -122,10 +122,10 @@ function UnforwardedEditor(
 						}
 						aria-pressed={ editorMode === 'text' }
 					/>
-					{ headerToggles }
+					{ headerActionsLeft }
 				</Stack>
 			}
-			headerActions={ headerActions }
+			headerActionsRight={ headerActionsRight }
 		>
 			{ editorMode === 'text' ? (
 				<Suspense fallback={ null }>

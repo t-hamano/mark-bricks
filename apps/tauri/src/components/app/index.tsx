@@ -195,8 +195,8 @@ export function App() {
 								[ activeTab.id ]: size,
 							} ) )
 						}
-						headerToggles={ <SlidePreviewToggle /> }
-						headerActions={
+						headerActionsLeft={ <SlidePreviewToggle /> }
+						headerActionsRight={
 							<HeaderActions
 								editorMode={ editorMode }
 								onEditorModeChange={ setEditorMode }
