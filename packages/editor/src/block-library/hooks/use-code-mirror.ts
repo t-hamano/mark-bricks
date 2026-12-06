@@ -12,7 +12,7 @@ import {
 	LanguageDescription,
 	syntaxHighlighting,
 } from '@codemirror/language';
-import { Compartment, EditorState } from '@codemirror/state';
+import { Annotation, Compartment, EditorState } from '@codemirror/state';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { EditorView, keymap, placeholder } from '@codemirror/view';
 import { useEffect, useRef, useState } from 'react';
@@ -29,6 +29,12 @@ import type { BlockEditProps } from '../types';
 import { CODE_LANGUAGES } from './code-languages';
 import { useEditorTheme } from '../../components/editor-theme-provider';
 
+/**
+ * Marks a transaction that syncs content changed outside the editor, so it is
+ * not reported back through `onChange`.
+ */
+const externalSync = Annotation.define< boolean >();
+
 const lightTheme = syntaxHighlighting( defaultHighlightStyle, {
 	fallback: true,
 } );
@@ -37,6 +43,12 @@ type Props = {
 	text: string;
 	language: string;
 	placeholder?: string;
+	/**
+	 * Maps `text` to the document shown. Content that maps to the same
+	 * document counts as unchanged, so differences it removes are kept as
+	 * typed rather than overwritten.
+	 */
+	normalize?: ( text: string ) => string;
 	handlers: {
 		previousBlockClientId: string | null;
 		nextBlockClientId: string | null;
@@ -55,6 +67,7 @@ type Props = {
  * @param props.text        The plain-text document content.
  * @param props.language    The language name to highlight.
  * @param props.placeholder The text shown while the document is empty.
+ * @param props.normalize   Maps the content to the document shown.
  * @param props.handlers    Editor callbacks read fresh on each keypress.
  * @return The ref callback to attach to the editor container element.
  */
@@ -62,6 +75,7 @@ export function useCodeMirror( {
 	text,
 	language,
 	placeholder: placeholderText,
+	normalize = ( value ) => value,
 	handlers,
 }: Props ) {
 	const [ container, setContainer ] = useState< HTMLElement | null >( null );
@@ -139,7 +153,7 @@ export function useCodeMirror( {
 		const view = new EditorView( {
 			parent,
 			state: EditorState.create( {
-				doc: text,
+				doc: normalize( text ),
 				extensions: [
 					history(),
 					EditorView.lineWrapping,
@@ -158,7 +172,12 @@ export function useCodeMirror( {
 						...historyKeymap,
 					] ),
 					EditorView.updateListener.of( ( update ) => {
-						if ( update.docChanged ) {
+						if (
+							update.docChanged &&
+							! update.transactions.some( ( transaction ) =>
+								transaction.annotation( externalSync )
+							)
+						) {
 							handlersRef.current.onChange(
 								update.state.doc.toString()
 							);
@@ -194,11 +213,15 @@ export function useCodeMirror( {
 			return;
 		}
 		const current = view.state.doc.toString();
-		if ( current !== text ) {
+		const next = normalize( text );
+		if ( normalize( current ) !== next ) {
 			view.dispatch( {
-				changes: { from: 0, to: current.length, insert: text },
+				changes: { from: 0, to: current.length, insert: next },
+				annotations: externalSync.of( true ),
 			} );
 		}
+		// `normalize` is expected to be a stable function.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ text ] );
 
 	// Load and apply the syntax highlighting for the current language.

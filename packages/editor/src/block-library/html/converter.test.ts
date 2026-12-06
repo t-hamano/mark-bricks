@@ -13,12 +13,13 @@ import type { Block } from '@wordpress/blocks';
  */
 import { markdownToBlocks, blocksToMarkdown } from '../../converter';
 
-function htmlBlock( attributes: Block[ 'attributes' ] ): Block {
+function htmlBlock( innerContent: Block[ 'innerContent' ] ): Block {
 	return {
 		name: 'core/html',
 		clientId: 'test-id',
-		attributes,
+		attributes: {},
 		innerBlocks: [],
+		innerContent,
 		isValid: true,
 	};
 }
@@ -32,10 +33,9 @@ describe( 'core/html', () => {
 				{
 					name: 'core/html',
 					clientId: expect.any( String ),
-					attributes: {
-						content: '<div class="note">Hello</div>',
-					},
+					attributes: {},
 					innerBlocks: [],
+					innerContent: [ '<div class="note">Hello</div>' ],
 					isValid: true,
 				},
 			] );
@@ -47,17 +47,17 @@ describe( 'core/html', () => {
 			);
 			expect( blocks ).toHaveLength( 1 );
 			expect( blocks[ 0 ].name ).toBe( 'core/html' );
-			expect( blocks[ 0 ].attributes ).toEqual( {
-				content: '<ul>\n<li>one</li>\n<li>two</li>\n</ul>',
-			} );
+			expect( blocks[ 0 ].innerContent ).toEqual( [
+				'<ul>\n<li>one</li>\n<li>two</li>\n</ul>',
+			] );
 		} );
 
 		it( 'preserves an HTML comment', () => {
 			const blocks = markdownToBlocks( '<!-- a comment -->' );
 			expect( blocks[ 0 ].name ).toBe( 'core/html' );
-			expect( blocks[ 0 ].attributes ).toEqual( {
-				content: '<!-- a comment -->',
-			} );
+			expect( blocks[ 0 ].innerContent ).toEqual( [
+				'<!-- a comment -->',
+			] );
 		} );
 	} );
 
@@ -65,23 +65,36 @@ describe( 'core/html', () => {
 		it( 'emits the raw HTML content verbatim', () => {
 			expect(
 				blocksToMarkdown( [
-					htmlBlock( { content: '<div class="note">Hello</div>' } ),
+					htmlBlock( [ '<div class="note">Hello</div>' ] ),
 				] )
 			).toBe( '<div class="note">Hello</div>\n' );
 		} );
 
 		it( 'does not escape markdown characters inside the HTML', () => {
 			expect(
-				blocksToMarkdown( [
-					htmlBlock( { content: '<p>*not italic*</p>' } ),
-				] )
+				blocksToMarkdown( [ htmlBlock( [ '<p>*not italic*</p>' ] ) ] )
 			).toBe( '<p>*not italic*</p>\n' );
 		} );
 
 		it( 'drops a block with empty content', () => {
-			expect( blocksToMarkdown( [ htmlBlock( { content: '' } ) ] ) ).toBe(
-				''
-			);
+			expect( blocksToMarkdown( [ htmlBlock( [ '' ] ) ] ) ).toBe( '' );
+		} );
+
+		it( 'drops a block without inner content', () => {
+			expect( blocksToMarkdown( [ htmlBlock( undefined ) ] ) ).toBe( '' );
+		} );
+
+		it( 'strips the line breaks of markup parsed from block markup', () => {
+			// `<!-- wp:html -->\n<div>Hello</div>\n<!-- /wp:html -->`
+			expect(
+				blocksToMarkdown( [ htmlBlock( [ '\n<div>Hello</div>\n' ] ) ] )
+			).toBe( '<div>Hello</div>\n' );
+		} );
+
+		it( 'skips inner block positions', () => {
+			expect(
+				blocksToMarkdown( [ htmlBlock( [ '<div>', null, '</div>' ] ) ] )
+			).toBe( '<div></div>\n' );
 		} );
 	} );
 
