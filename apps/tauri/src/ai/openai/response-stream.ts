@@ -69,7 +69,7 @@ export function readAnswer(
 	// The answer's items, as the API sent them, including the reasoning
 	// that led to the edit.
 	const outputItems: OutputItem[] = [];
-	let editCall: { callId: string; arguments: string } | undefined;
+	const editCalls: { callId: string; arguments: string }[] = [];
 	let refused = false;
 	let incompleteReason: string | null = null;
 	let isComplete = false;
@@ -105,13 +105,12 @@ export function readAnswer(
 				if (
 					item.type === 'function_call' &&
 					item.name === EDIT_TOOL_NAME &&
-					item.call_id &&
-					! editCall
+					item.call_id
 				) {
-					editCall = {
+					editCalls.push( {
 						callId: item.call_id,
 						arguments: item.arguments ?? '',
-					};
+					} );
 				} else if (
 					item.content?.some( ( part ) => part.type === 'refusal' )
 				) {
@@ -156,24 +155,21 @@ export function readAnswer(
 		if ( incompleteReason === 'max_output_tokens' ) {
 			throw lengthLimitError();
 		}
-		if ( ! editCall ) {
-			return { continuation: () => [], usage };
-		}
-		const { callId } = editCall;
-		const input = parseArguments( editCall.arguments );
 		return {
-			editCall:
-				input === undefined
-					? { input, invalidJson: editCall.arguments }
-					: { input },
-			continuation: ( error ) => {
-				const output: FunctionCallOutputItem = {
+			editCalls: editCalls.map( ( call ) => {
+				const input = parseArguments( call.arguments );
+				return input === undefined
+					? { input, invalidJson: call.arguments }
+					: { input };
+			} ),
+			continuation: ( errors ) => [
+				...outputItems,
+				...editCalls.map( ( call, index ): FunctionCallOutputItem => ( {
 					type: 'function_call_output',
-					call_id: callId,
-					output: error ?? EDIT_RESULT,
-				};
-				return [ ...outputItems, output ];
-			},
+					call_id: call.callId,
+					output: errors[ index ] ?? EDIT_RESULT,
+				} ) ),
+			],
 			usage,
 		};
 	};

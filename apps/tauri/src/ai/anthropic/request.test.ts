@@ -33,7 +33,7 @@ describe( 'toMessageParams', () => {
 		expect(
 			toMessageParams( [
 				{ role: 'user', text: 'Add a title' },
-				{ role: 'assistant', text: 'Added a title.', edit },
+				{ role: 'assistant', text: 'Added a title.', edits: [ edit ] },
 				{ role: 'user', text: 'Thanks' },
 			] )
 		).toEqual( [
@@ -47,7 +47,7 @@ describe( 'toMessageParams', () => {
 					{ type: 'text', text: 'Added a title.' },
 					{
 						type: 'tool_use',
-						id: 'toolu_history_1',
+						id: 'toolu_history_1_0',
 						name: 'edit_document',
 						input: { ...edit, find: '' },
 					},
@@ -58,7 +58,7 @@ describe( 'toMessageParams', () => {
 				content: [
 					{
 						type: 'tool_result',
-						tool_use_id: 'toolu_history_1',
+						tool_use_id: 'toolu_history_1_0',
 						content: 'The edit was applied.',
 					},
 					{ type: 'text', text: 'Thanks' },
@@ -72,7 +72,7 @@ describe( 'toMessageParams', () => {
 		expect(
 			toMessageParams( [
 				{ role: 'user', text: 'Continue' },
-				{ role: 'assistant', text: '', edit },
+				{ role: 'assistant', text: '', edits: [ edit ] },
 				{ role: 'user', text: 'Again' },
 			] ).slice( 1 )
 		).toEqual( [
@@ -81,7 +81,7 @@ describe( 'toMessageParams', () => {
 				content: [
 					{
 						type: 'tool_use',
-						id: 'toolu_history_1',
+						id: 'toolu_history_1_0',
 						name: 'edit_document',
 						input: { ...edit, find: '' },
 					},
@@ -92,7 +92,7 @@ describe( 'toMessageParams', () => {
 				content: [
 					{
 						type: 'tool_result',
-						tool_use_id: 'toolu_history_1',
+						tool_use_id: 'toolu_history_1_0',
 						content: 'The edit was applied.',
 					},
 					{ type: 'text', text: 'Again' },
@@ -117,7 +117,7 @@ describe( 'buildRequestBody', () => {
 					cache_control: { type: 'ephemeral' },
 				},
 			],
-			tool_choice: { type: 'auto', disable_parallel_tool_use: true },
+			tool_choice: { type: 'auto' },
 			fallbacks: 'default',
 		} );
 		expect( body.tools ).toEqual( [

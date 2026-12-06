@@ -111,7 +111,7 @@ describe( 'createChat with OpenAI', () => {
 					} ),
 				],
 				tool_choice: 'auto',
-				parallel_tool_calls: false,
+				parallel_tool_calls: true,
 				stream: true,
 				store: false,
 				include: [ 'reasoning.encrypted_content' ],
@@ -248,7 +248,7 @@ describe( 'createChat with OpenAI', () => {
 				{
 					role: 'assistant',
 					text: 'Done.',
-					edit: { action: 'insert_after', markdown: 'More' },
+					edits: [ { action: 'insert_after', markdown: 'More' } ],
 				},
 				{ role: 'user', text: 'Thanks' },
 			]
@@ -259,14 +259,14 @@ describe( 'createChat with OpenAI', () => {
 			{ role: 'assistant', content: 'Done.' },
 			{
 				type: 'function_call',
-				call_id: 'call_history_1',
+				call_id: 'call_history_1_0',
 				name: 'edit_document',
 				arguments:
 					'{"action":"insert_after","find":"","markdown":"More"}',
 			},
 			{
 				type: 'function_call_output',
-				call_id: 'call_history_1',
+				call_id: 'call_history_1_0',
 				output: 'The edit was applied.',
 			},
 			{ role: 'user', content: 'Thanks' },

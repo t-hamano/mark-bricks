@@ -43,38 +43,42 @@ function toAnswer( message: StreamedMessage ): ProviderAnswer {
 	}
 	const content = toEchoContent( message.content );
 	// A tool use from before a switch to a fallback model does not count.
-	const toolUse =
+	const toolUses =
 		message.stopReason === 'tool_use'
-			? content.find(
+			? content.filter(
 					( block ): block is ToolUseBlock =>
 						block.type === 'tool_use' &&
 						( block as ToolUseBlock ).name === EDIT_TOOL_NAME
 				)
-			: undefined;
+			: [];
 	const { usage } = message;
-	if ( ! toolUse ) {
-		return { continuation: () => [], usage };
+	if ( ! toolUses.length ) {
+		return { editCalls: [], continuation: () => [], usage };
 	}
-	const continuation = ( error?: string ): MessageParam[] => [
+	const continuation = (
+		errors: ( string | undefined )[]
+	): MessageParam[] => [
 		{ role: 'assistant', content },
 		{
 			role: 'user',
-			content: [
-				{
+			content: toolUses.map( ( toolUse, index ) => {
+				const error = errors[ index ];
+				return {
 					type: 'tool_result',
 					tool_use_id: toolUse.id,
 					content: error ?? EDIT_RESULT,
 					...( error ? { is_error: true } : {} ),
-				},
-			],
+				};
+			} ),
 		},
 	];
-	const invalidJson = message.invalidInputs.get( toolUse.id );
 	return {
-		editCall:
-			invalidJson === undefined
+		editCalls: toolUses.map( ( toolUse ) => {
+			const invalidJson = message.invalidInputs.get( toolUse.id );
+			return invalidJson === undefined
 				? { input: toolUse.input }
-				: { input: undefined, invalidJson },
+				: { input: undefined, invalidJson };
+		} ),
 		continuation,
 		usage,
 	};

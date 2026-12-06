@@ -37,11 +37,29 @@ describe( 'conversationReducer', () => {
 			{
 				role: 'assistant',
 				text: 'Done.',
-				edit: EDIT,
+				edits: [ EDIT ],
 				editStatus: 'applied',
 				status: 'done',
 			},
 		] );
+	} );
+
+	it( 'keeps the edits that changed the document, in order', () => {
+		const other = {
+			action: 'replace_text' as const,
+			find: 'A',
+			markdown: 'B',
+		};
+		const { messages } = run(
+			{ type: 'START', text: 'Rewrite this' },
+			{ type: 'EDIT', edit: EDIT, applied: true },
+			{ type: 'EDIT', edit: other, applied: false },
+			{ type: 'EDIT', edit: other, applied: true }
+		);
+		expect( messages[ 1 ] ).toMatchObject( {
+			edits: [ EDIT, other ],
+			editStatus: 'applied',
+		} );
 	} );
 
 	it( 'shows what the model does until its text arrives', () => {
@@ -211,7 +229,7 @@ describe( 'toAiMessages', () => {
 		);
 		expect( toAiMessages( messages ) ).toEqual( [
 			{ role: 'user', text: 'One' },
-			{ role: 'assistant', text: 'Edited.', edit: EDIT },
+			{ role: 'assistant', text: 'Edited.', edits: [ EDIT ] },
 			{ role: 'user', text: 'Three' },
 			{ role: 'user', text: 'Four' },
 			{ role: 'assistant', text: 'Could not edit.' },
