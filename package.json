@@ -4,7 +4,7 @@
 	"version": "0.0.0",
 	"author": "Aki Hamano",
 	"license": "GPL-2.0-or-later",
-	"packageManager": "pnpm@10.33.0",
+	"packageManager": "pnpm@12.26.0",
 	"scripts": {
 		"dev:site": "pnpm --filter @mark-bricks/site dev",
 		"build:site": "pnpm --filter @mark-bricks/site build",
@@ -67,18 +67,5 @@
 		"typescript": "~6.0.3",
 		"vite": "^8.4.0",
 		"vitest": "^5.1.2"
-	},
-	"pnpm": {
-		"packageExtensions": {
-			"@wp-blocks/make-pot": {
-				"dependencies": {
-					"minimatch": "^10"
-				}
-			}
-		},
-		"overrides": {
-			"@types/react": "^19.3.3",
-			"@types/react-dom": "^19.3.0"
-		}
 	}
 }
