@@ -1,14 +1,15 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Visual regression tests against the static Storybook build.
+ * Tests against the static Storybook build, built with `STORYBOOK_TESTS=1`.
  *
- * Screenshots depend on the fonts and rendering of the OS, so the baselines
- * are taken in the Playwright Docker image, both in CI and locally through
- * `pnpm test:visual:docker`.
+ * - `visual`: visual regression tests. Screenshots depend on the fonts and
+ *   rendering of the OS, so the baselines are taken in the Playwright Docker
+ *   image, both in CI and locally through `pnpm test:visual:docker`.
+ * - `e2e`: end-to-end tests of editing in the editor. They take no
+ *   screenshots, so they run on any OS.
  */
 export default defineConfig( {
-	testDir: './visual',
 	snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
 	forbidOnly: !! process.env.CI,
 	reporter: 'list',
@@ -19,4 +20,12 @@ export default defineConfig( {
 	expect: {
 		toHaveScreenshot: { maxDiffPixelRatio: 0.01 },
 	},
+	projects: [
+		{ name: 'visual', testDir: './visual' },
+		{
+			name: 'e2e',
+			testDir: './e2e',
+			use: { permissions: [ 'clipboard-read', 'clipboard-write' ] },
+		},
+	],
 } );

@@ -1,7 +1,7 @@
 /**
  * Internal dependencies
  */
-import { expect, storyUrl, test } from './storybook';
+import { expect, storyUrl, test } from '../test-utils';
 
 const STORIES = [
 	{

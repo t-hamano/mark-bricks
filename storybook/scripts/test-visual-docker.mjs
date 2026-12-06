@@ -24,7 +24,7 @@ const args = process.argv.slice( 2 ).map( ( arg ) => `'${ arg }'` );
 
 const build = spawnSync( 'pnpm', [ 'build-storybook' ], {
 	cwd: root,
-	env: { ...process.env, STORYBOOK_VISUAL_TESTS: '1' },
+	env: { ...process.env, STORYBOOK_TESTS: '1' },
 	shell: true,
 	stdio: 'inherit',
 } );
@@ -34,11 +34,11 @@ if ( build.status !== 0 ) {
 
 const script = [
 	'set -e',
-	'cp -r /src/playwright.config.ts /src/visual /src/storybook-static .',
+	'cp -r /src/playwright.config.ts /src/test-utils.ts /src/visual /src/storybook-static .',
 	`echo '{"type":"module"}' > package.json`,
 	`npm install --no-save --no-audit --no-fund @playwright/test@${ version }`,
 	'status=0',
-	`npx playwright test ${ args.join( ' ' ) } || status=$?`,
+	`npx playwright test --project=visual ${ args.join( ' ' ) } || status=$?`,
 	'rm -rf /src/visual/__screenshots__ /src/test-results',
 	'cp -r visual/__screenshots__ /src/visual/ 2>/dev/null || true',
 	'cp -r test-results /src/ 2>/dev/null || true',

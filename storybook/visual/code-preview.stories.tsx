@@ -7,7 +7,7 @@ import { BlockEditor } from '@mark-bricks/editor';
 
 /**
  * Previews of math blocks and `mermaid` code blocks for the visual regression
- * tests. Only built with `STORYBOOK_VISUAL_TESTS`, so they stay out of the
+ * tests. Only built with `STORYBOOK_TESTS`, so they stay out of the
  * published Storybook.
  */
 const meta: Meta< typeof BlockEditor > = {

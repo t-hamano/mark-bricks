@@ -116,6 +116,11 @@ pnpm --filter @mark-bricks/storybook test:visual:docker
 
 # Update the baseline screenshots
 pnpm --filter @mark-bricks/storybook test:visual:docker --update-snapshots
+
+# Build Storybook with the test stories and run the editor's end-to-end tests
+STORYBOOK_TESTS=1 pnpm build-storybook
+pnpm --filter @mark-bricks/storybook exec playwright install chromium
+pnpm --filter @mark-bricks/storybook test:e2e
 ```
 
 ### i18n
