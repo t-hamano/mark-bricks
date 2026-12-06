@@ -13,7 +13,7 @@ import useOutdentListItem from './use-outdent-list-item';
 
 export default function useMerge(
 	clientId: string,
-	onMerge: ( forward?: boolean ) => void
+	onMerge: ( forward: boolean ) => void
 ) {
 	const registry = useRegistry();
 	const {
@@ -117,7 +117,7 @@ export default function useMerge(
 		} );
 	}
 
-	return ( forward?: boolean ) => {
+	return ( forward = false ) => {
 		function mergeWithNested( clientIdA: string, clientIdB: string ) {
 			registry.batch( () => {
 				const innerBlockIds = getBlockOrder( clientIdB );

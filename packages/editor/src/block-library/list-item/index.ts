@@ -37,5 +37,5 @@ export const settings: Partial< BlockConfiguration > = {
 		'core/html',
 		'core/details',
 	],
-	edit: Edit as BlockConfiguration[ 'edit' ],
+	edit: Edit,
 };

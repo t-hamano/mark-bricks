@@ -15,5 +15,5 @@ export const { name, metadata } = html;
 
 export const settings: Partial< BlockConfiguration > = {
 	...html.settings,
-	edit: Edit as BlockConfiguration[ 'edit' ],
+	edit: Edit,
 };

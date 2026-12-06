@@ -15,5 +15,5 @@ export const { name, metadata } = table;
 
 export const settings: Partial< BlockConfiguration > = {
 	...table.settings,
-	edit: Edit as BlockConfiguration[ 'edit' ],
+	edit: Edit,
 };
