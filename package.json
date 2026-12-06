@@ -28,8 +28,11 @@
 		"i18n:make-pot": "pnpm -r --if-present i18n:make-pot",
 		"i18n:make-po": "pnpm -r --if-present i18n:make-po",
 		"i18n:make-json": "pnpm -r --if-present i18n:make-json",
-		"type-check": "tsc -p packages/editor/tsconfig.json --noEmit && tsc -p packages/image-path/tsconfig.json --noEmit && tsc -p packages/katex-fonts/tsconfig.json --noEmit && tsc -p packages/marp-preview/tsconfig.json --noEmit && tsc -p apps/tauri/tsconfig.json --noEmit && tsc -p apps/vscode/tsconfig.json --noEmit && tsc -p apps/vscode/tsconfig.webview.json --noEmit && tsc -p apps/vscode/tsconfig.node.json --noEmit && tsc -p storybook/tsconfig.json --noEmit && pnpm --filter @mark-bricks/site type-check",
-		"test": "pnpm -r --if-present test",
+		"type-check": "tsc -p packages/editor/tsconfig.json --noEmit && tsc -p packages/image-path/tsconfig.json --noEmit && tsc -p packages/katex-fonts/tsconfig.json --noEmit && tsc -p packages/marp-preview/tsconfig.json --noEmit && tsc -p apps/tauri/tsconfig.json --noEmit && tsc -p apps/vscode/tsconfig.json --noEmit && tsc -p apps/vscode/tsconfig.webview.json --noEmit && tsc -p apps/vscode/tsconfig.node.json --noEmit && tsc -p storybook/tsconfig.json --noEmit && tsc -p scripts/eval/tsconfig.json --noEmit && pnpm --filter @mark-bricks/site type-check",
+		"test": "pnpm -r --if-present test && pnpm test:eval",
+		"test:eval": "vitest run --root scripts/eval",
+		"eval": "node scripts/eval/eval.mjs",
+		"eval:view": "pnpm dlx promptfoo@0.125.1 view",
 		"format": "prettier --write .",
 		"prepare": "husky",
 		"postinstall": "pnpm i18n:make-json && pnpm --filter @mark-bricks/marp-preview build"
@@ -61,7 +64,9 @@
 		"prettier": "npm:wp-prettier@3.9.6",
 		"stylelint": "^17.16.0",
 		"stylelint-scss": "^7.5.0",
-		"typescript": "~6.0.3"
+		"typescript": "~6.0.3",
+		"vite": "^8.4.0",
+		"vitest": "^5.1.2"
 	},
 	"pnpm": {
 		"packageExtensions": {

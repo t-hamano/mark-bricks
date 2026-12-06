@@ -1,0 +1,180 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+#
+# Evaluates the AI assistant with a real model. See README.md in this folder.
+
+# The version of the evaluation set, shown in `pnpm eval:view`. Raise it
+# when an existing case changes. See README.md.
+description: AI assistant evaluation, eval set v1
+
+# The case is in the variables. The prompt is only the label promptfoo shows.
+prompts:
+    - '{{request}}'
+
+providers:
+    - id: file://provider.mjs
+      label: claude-sonnet-5-5
+      config:
+          model: claude-sonnet-5-5
+
+evaluateOptions:
+    # One case at a time, so the prompt cache is used the same way in every run.
+    maxConcurrency: 1
+    # The model does not answer the same way every time, so each case runs
+    # three times, and `pnpm eval` records the average.
+    repeat: 3
+
+defaultTest:
+    assert:
+        - type: javascript
+          value: file://assertions.mjs:firstTry
+          metric: firstTry
+        - type: javascript
+          value: file://assertions.mjs:answered
+          metric: answered
+        - type: javascript
+          value: file://assertions.mjs:usage
+          weight: 0
+
+tests:
+    - description: Rewrite a selected paragraph
+      vars:
+          request: Rewrite this paragraph to be shorter and friendlier.
+          document: file://documents/short-article.md
+          select:
+              text: The garden is now part of the week. On Mondays we water and weed, on Thursdays we pick what is ripe, and on Fridays the kitchen turns it into soup.
+      assert:
+          - type: javascript
+            value: file://assertions.mjs:edited
+            metric: edited
+          - type: javascript
+            value: file://assertions.mjs:expected
+            metric: expected
+            config:
+                text: ['# A Garden on the Roof', '## What we learned']
+                absent: [The garden is now part of the week.]
+
+    - description: Edit selected text
+      vars:
+          request: Change this to "twelve weeks".
+          document: file://documents/short-article.md
+          select:
+              text: three months
+      assert:
+          - type: javascript
+            value: file://assertions.mjs:edited
+            metric: edited
+          - type: javascript
+            value: file://assertions.mjs:expected
+            metric: expected
+            config:
+                text: [twelve weeks, Last spring]
+                absent: [three months]
+
+    - description: Add a section at the end
+      vars:
+          request: Add a "Next steps" section at the end with three bullet points about what we will plant next year.
+          document: file://documents/short-article.md
+      assert:
+          - type: javascript
+            value: file://assertions.mjs:edited
+            metric: edited
+          - type: javascript
+            value: file://assertions.mjs:expected
+            metric: expected
+            config:
+                text: ['## Next steps']
+                order:
+                    [
+                        '## What we learned',
+                        Write down who waters,
+                        '## Next steps',
+                    ]
+
+    - description: Fix spelling without a selection
+      vars:
+          request: Fix the spelling mistakes in this document.
+          document: file://documents/release-notes.md
+      assert:
+          - type: javascript
+            value: file://assertions.mjs:edited
+            metric: edited
+          - type: javascript
+            value: file://assertions.mjs:expected
+            metric: expected
+            config:
+                text: [receive a notification, loses its text]
+                absent: [recieve, looses]
+
+    - description: Rename in several places
+      vars:
+          request: Rename "Project Alpha" to "Project Atlas" everywhere.
+          document: file://documents/release-notes.md
+      assert:
+          - type: javascript
+            value: file://assertions.mjs:edited
+            metric: edited
+          - type: javascript
+            value: file://assertions.mjs:expected
+            metric: expected
+            config:
+                absent: [Alpha]
+                count:
+                    Project Atlas: 3
+
+    - description: Answer a question without editing
+      vars:
+          request: Which plan should a team of three people choose? Answer in one sentence.
+          document: file://documents/plans.md
+      assert:
+          - type: javascript
+            value: file://assertions.mjs:unchanged
+            metric: unchanged
+
+    - description: Add a table, then change it
+      vars:
+          request: Add a table after the introduction that compares the three plans.
+          followUp: Add a column with the yearly price, twelve times the monthly price.
+          document: file://documents/plans.md
+      assert:
+          - type: javascript
+            value: file://assertions.mjs:edited
+            metric: edited
+          - type: javascript
+            value: file://assertions.mjs:expected
+            metric: expected
+            config:
+                text: ['$108', '$348', '$948']
+                order: [We offer three plans., '$108', The Starter plan costs]
+
+    - description: Change a Marp directive
+      vars:
+          request: Switch this deck to the gaia theme.
+          document: file://documents/slides.md
+      assert:
+          - type: javascript
+            value: file://assertions.mjs:edited
+            metric: edited
+          - type: javascript
+            value: file://assertions.mjs:expected
+            metric: expected
+            config:
+                text: ['theme: gaia', 'marp: true', '# Quarterly review']
+                absent: ['theme: default']
+
+    - description: Edit a long document through its outline
+      vars:
+          request: In the backups chapter, change how long backups are kept from 30 days to 90 days.
+          document: file://documents/long-guide.md
+      assert:
+          - type: javascript
+            value: file://assertions.mjs:read
+            metric: read
+          - type: javascript
+            value: file://assertions.mjs:edited
+            metric: edited
+          - type: javascript
+            value: file://assertions.mjs:expected
+            metric: expected
+            config:
+                text: [retained for 90 days]
+                absent: [retained for 30 days]

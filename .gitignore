@@ -10,6 +10,9 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# The API key of the evaluation (scripts/eval)
+.env
+
 # Dependencies / build outputs
 node_modules
 dist
