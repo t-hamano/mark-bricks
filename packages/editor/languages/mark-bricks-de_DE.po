@@ -8,8 +8,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
-"POT-Creation-Date: 2026-11-14T12:14:49.238Z\n"
-"PO-Revision-Date: 2026-11-14T12:14:51.184Z\n"
+"POT-Creation-Date: 2026-12-06T06:36:02.244Z\n"
+"PO-Revision-Date: 2026-12-06T06:37:51.492Z\n"
 "Last-Translator: Aki Hamano <->\n"
 "Language-Team: Aki Hamano <->\n"
 "X-Generator: @wp-blocks/make-pot 1.6.6\n"
@@ -17,12 +17,12 @@ msgstr ""
 "X-Domain: mark-bricks\n"
 
 # 1: The number of tokens the AI model read. 2: How many of them it read from the cache, at a lower price. 3: The number of tokens it wrote.
-#: src/components/ai-sidebar/chat.tsx:74
+#: src/components/ai-sidebar/chat.tsx:83
 msgid "%1$s input tokens (%2$s cached), %3$s output tokens"
 msgstr "%1$s Eingabe-Tokens (%2$s aus dem Cache), %3$s Ausgabe-Tokens"
 
 # 1: The number of tokens the AI model read. 2: The number of tokens it wrote.
-#: src/components/ai-sidebar/chat.tsx:85
+#: src/components/ai-sidebar/chat.tsx:94
 msgid "%1$s input tokens, %2$s output tokens"
 msgstr "%1$s Eingabe-Tokens, %2$s Ausgabe-Tokens"
 
@@ -148,11 +148,11 @@ msgstr "Anwenden"
 msgid "Apply to"
 msgstr "Anwenden auf"
 
-#: src/components/ai-sidebar/chat.tsx:318
+#: src/components/ai-sidebar/chat.tsx:379
 msgid "Ask the AI Assistant"
 msgstr "KI-Assistenten fragen"
 
-#: src/components/ai-sidebar/chat.tsx:296
+#: src/components/ai-sidebar/chat.tsx:342
 msgid ""
 "Ask the AI Assistant to write or edit. Your selection, or the line the "
 "cursor is on in the code editor, is sent with your message."
@@ -187,12 +187,12 @@ msgctxt "slide pattern"
 msgid "Binary file"
 msgstr "Binärdatei"
 
-#: src/components/editor-header/index.tsx:112
+#: src/components/editor-header/index.tsx:114
 msgid "Block Inserter"
 msgstr "Block-Inserter"
 
-#: src/components/inserter-sidebar/index.tsx:168
-#: src/components/inserter-sidebar/index.tsx:300
+#: src/components/inserter-sidebar/index.tsx:174
+#: src/components/inserter-sidebar/index.tsx:306
 msgid "Blocks"
 msgstr "Blöcke"
 
@@ -271,9 +271,9 @@ msgstr "Klassischer Look mit farbigem Hintergrund."
 msgid "Clear formatting"
 msgstr "Formatierung entfernen"
 
-#: src/components/slide-pattern-modal/index.tsx:224
+#: src/components/slide-pattern-modal/index.tsx:225
 #: src/components/list-view-sidebar/index.tsx:64
-#: src/components/inserter-sidebar/index.tsx:284
+#: src/components/inserter-sidebar/index.tsx:290
 #: src/components/ai-sidebar/sidebar.tsx:107
 msgid "Close"
 msgstr "Schließen"
@@ -282,11 +282,11 @@ msgstr "Schließen"
 msgid "Close AI Assistant"
 msgstr "KI-Assistent schließen"
 
-#: src/components/editor-header/index.tsx:111
+#: src/components/editor-header/index.tsx:113
 msgid "Close Block Inserter"
 msgstr "Block-Inserter schließen"
 
-#: src/components/editor/index.tsx:111
+#: src/components/editor/index.tsx:113
 msgid "Code editor"
 msgstr "Code-Editor"
 
@@ -337,7 +337,7 @@ msgid "Display these keyboard shortcuts."
 msgstr "Diese Tastaturbefehle anzeigen."
 
 #: src/components/list-view-sidebar/index.tsx:43
-#: src/components/editor-header/index.tsx:153
+#: src/components/editor-header/index.tsx:155
 msgid "Document Overview"
 msgstr "Dokumentenübersicht"
 
@@ -349,11 +349,11 @@ msgstr "Bild bearbeiten"
 msgid "Edit table"
 msgstr "Tabelle bearbeiten"
 
-#: src/components/ai-sidebar/chat.tsx:106
+#: src/components/ai-sidebar/chat.tsx:121
 msgid "Edited the document."
 msgstr "Das Dokument wurde bearbeitet."
 
-#: src/components/ai-sidebar/chat.tsx:55
+#: src/components/ai-sidebar/chat.tsx:62
 msgid "Editing the document…"
 msgstr "Bearbeite das Dokument …"
 
@@ -478,7 +478,7 @@ msgid "Heading"
 msgstr "Überschrift"
 
 # %d: heading level e.g: "1", "2", "3"
-#: src/block-library/heading/index.ts:51
+#: src/block-library/heading/index.ts:53
 msgid "Heading %d"
 msgstr "Überschrift %d"
 
@@ -545,7 +545,7 @@ msgstr "Höhe"
 msgid "Hide"
 msgstr "Ausblenden"
 
-#: src/components/editor-header/index.tsx:152
+#: src/components/editor-header/index.tsx:154
 msgid "Hide Document Overview"
 msgstr "Dokumentenübersicht ausblenden"
 
@@ -667,11 +667,11 @@ msgstr ""
 "Ordnet die Hintergrundbilder der Folie von oben nach unten statt "
 "nebeneinander an."
 
-#: src/format-library/link/index.tsx:36
+#: src/format-library/link/index.tsx:37
 msgid "Link"
 msgstr "Link"
 
-#: src/block-library/list-item/edit.tsx:149
+#: src/block-library/list-item/edit.tsx:146
 msgid "List"
 msgstr "Liste"
 
@@ -679,7 +679,7 @@ msgstr "Liste"
 msgid "List View"
 msgstr "Listenansicht"
 
-#: src/block-library/list-item/edit.tsx:147
+#: src/block-library/list-item/edit.tsx:144
 msgid "List text"
 msgstr "Listentext"
 
@@ -704,7 +704,7 @@ msgstr "Markdown"
 msgid "Marp"
 msgstr "Marp"
 
-#: src/components/editor-header/index.tsx:184
+#: src/components/editor-header/index.tsx:183
 msgid "Marp Mode"
 msgstr "Marp-Modus"
 
@@ -722,11 +722,11 @@ msgstr "Marp-Vorlagen"
 msgid "Marp reads these words as settings: %s"
 msgstr "Marp liest diese Wörter als Einstellungen: %s"
 
-#: src/block-library/html/edit.tsx:80
+#: src/block-library/html/edit.tsx:135
 msgid "Marp slide settings"
 msgstr "Marp-Folieneinstellungen"
 
-#: src/components/ai-sidebar/chat.tsx:316
+#: src/components/ai-sidebar/chat.tsx:377
 msgid "Message"
 msgstr "Nachricht"
 
@@ -747,6 +747,7 @@ msgstr ""
 "oder falsche Überschriftenebenen."
 
 #: src/components/ai-sidebar/sidebar.tsx:97
+#: src/components/ai-sidebar/chat.tsx:361
 msgid "New conversation"
 msgstr "Neue Unterhaltung"
 
@@ -780,11 +781,11 @@ msgstr "Eine App"
 msgid "Open by default"
 msgstr "Standardmäßig offen"
 
-#: src/components/ai-sidebar/chat.tsx:288
+#: src/components/ai-sidebar/chat.tsx:334
 msgid "Open settings"
 msgstr "Einstellungen öffnen"
 
-#: src/block-library/list/edit.tsx:51
+#: src/block-library/list/edit.tsx:50
 msgid "Ordered"
 msgstr "Nummeriert"
 
@@ -812,7 +813,7 @@ msgstr "Seitenzahl"
 msgid "Paginate"
 msgstr "Seitenzahlen"
 
-#: src/format-library/link/inline.tsx:138
+#: src/format-library/link/inline.tsx:141
 #: src/format-library/image/inline.tsx:119
 msgid "Paste or type URL"
 msgstr "URL einfügen oder eingeben"
@@ -871,11 +872,15 @@ msgctxt "slide pattern"
 msgid "Quote on an image"
 msgstr "Zitat auf einem Bild"
 
+#: src/components/ai-sidebar/chat.tsx:64
+msgid "Reading the document…"
+msgstr "Lese das Dokument …"
+
 #: src/components/front-matter-editor/index.tsx:498
 msgid "Recolor the theme. The colors are written to style."
 msgstr "Färbt das Theme neu. Die Farben werden in style geschrieben."
 
-#: src/components/editor-header/index.tsx:137
+#: src/components/editor-header/index.tsx:139
 msgid "Redo"
 msgstr "Wiederherstellen"
 
@@ -895,7 +900,7 @@ msgstr "Filter entfernen"
 msgid "Reset"
 msgstr "Zurücksetzen"
 
-#: src/components/inserter-sidebar/index.tsx:269
+#: src/components/inserter-sidebar/index.tsx:275
 msgid "Reset search"
 msgstr "Suche zurücksetzen"
 
@@ -920,15 +925,15 @@ msgstr "Serifenlos"
 msgid "Scale"
 msgstr "Skalieren"
 
-#: src/components/inserter-sidebar/index.tsx:256
+#: src/components/inserter-sidebar/index.tsx:262
 msgid "Search"
 msgstr "Suchen"
 
-#: src/components/inserter-sidebar/index.tsx:251
+#: src/components/inserter-sidebar/index.tsx:257
 msgid "Search for blocks"
 msgstr "Nach Blöcken suchen"
 
-#: src/components/inserter-sidebar/index.tsx:247
+#: src/components/inserter-sidebar/index.tsx:253
 msgid "Search for slide patterns"
 msgstr "Nach Folienvorlagen suchen"
 
@@ -943,7 +948,7 @@ msgstr "Jede Folie beim Tippen sehen"
 msgid "See the <a>Marp documentation</a> for other settings."
 msgstr "Weitere Einstellungen findest du in der <a>Marp-Dokumentation</a>."
 
-#: src/components/ai-sidebar/chat.tsx:339
+#: src/components/ai-sidebar/chat.tsx:400
 msgid "Send"
 msgstr "Senden"
 
@@ -951,7 +956,7 @@ msgstr "Senden"
 msgid "Serif"
 msgstr "Serif"
 
-#: src/components/ai-sidebar/chat.tsx:278
+#: src/components/ai-sidebar/chat.tsx:324
 msgid "Set an API key to use the AI Assistant."
 msgstr "Lege einen API-Schlüssel fest, um den KI-Assistenten zu verwenden."
 
@@ -986,7 +991,7 @@ msgctxt "slide pattern"
 msgid "Show your slides in full screen"
 msgstr "Folien im Vollbild zeigen"
 
-#: src/format-library/link/inline.tsx:115
+#: src/format-library/link/inline.tsx:119
 #: src/format-library/image/inline.tsx:161
 #: src/block-library/image/edit.tsx:312
 msgid "Shown as a tooltip on hover."
@@ -1023,7 +1028,7 @@ msgid "Slide app"
 msgstr "Folien-App"
 
 #: src/components/inserter-sidebar/slide-pattern-list.tsx:99
-#: src/components/inserter-sidebar/index.tsx:303
+#: src/components/inserter-sidebar/index.tsx:309
 msgid "Slide patterns"
 msgstr "Folienvorlagen"
 
@@ -1055,11 +1060,11 @@ msgstr "Breite der Teilung"
 msgid "Stack vertically"
 msgstr "Vertikal stapeln"
 
-#: src/components/ai-sidebar/chat.tsx:330
+#: src/components/ai-sidebar/chat.tsx:391
 msgid "Stop"
 msgstr "Anhalten"
 
-#: src/components/ai-sidebar/chat.tsx:133
+#: src/components/ai-sidebar/chat.tsx:148
 msgid "Stopped."
 msgstr "Angehalten."
 
@@ -1108,7 +1113,18 @@ msgstr "Text oben auf jeder Folie."
 msgid "Text shown at the top of the slide."
 msgstr "Text am oberen Rand der Folie."
 
-#: src/components/ai-sidebar/chat.tsx:140
+# %d: The number of blocks.
+#: src/ai/highlight-changes.ts:103
+msgid "The AI changed %d block."
+msgid_plural "The AI changed %d blocks."
+msgstr[0] "Die KI hat %d Block geändert."
+msgstr[1] "Die KI hat %d Blöcke geändert."
+
+#: src/ai/highlight-changes.ts:119
+msgid "The AI changed the document."
+msgstr "Die KI hat das Dokument geändert."
+
+#: src/components/ai-sidebar/chat.tsx:155
 msgid "The answer could not be loaded."
 msgstr "Die Antwort konnte nicht geladen werden."
 
@@ -1120,7 +1136,7 @@ msgstr "Das Seitenverhältnis der Folien."
 msgid "The diagram could not be rendered."
 msgstr "Das Diagramm konnte nicht dargestellt werden."
 
-#: src/components/ai-sidebar/chat.tsx:111
+#: src/components/ai-sidebar/chat.tsx:126
 msgid ""
 "The edit was not applied because the selection changed, for example by "
 "switching editors."
@@ -1182,9 +1198,17 @@ msgstr "Theme-Farben"
 msgid "Theme font"
 msgstr "Theme-Schrift"
 
-#: src/components/ai-sidebar/chat.tsx:53
+#: src/components/ai-sidebar/chat.tsx:60
 msgid "Thinking…"
 msgstr "Denke nach …"
+
+#: src/components/ai-sidebar/chat.tsx:354
+msgid ""
+"This conversation has grown long, so each message costs more. Start a new "
+"conversation to keep the cost down."
+msgstr ""
+"Diese Unterhaltung ist lang geworden, daher kostet jede Nachricht mehr. "
+"Starte eine neue Unterhaltung, um die Kosten niedrig zu halten."
 
 #: src/block-library/html/marp-directive-settings.tsx:198
 msgid "This slide"
@@ -1204,7 +1228,7 @@ msgstr "Drei gestapelte Bilder und Text"
 msgid "Tip"
 msgstr "Tipp"
 
-#: src/format-library/link/inline.tsx:100
+#: src/format-library/link/inline.tsx:104
 #: src/format-library/image/inline.tsx:157
 #: src/components/slide-pattern-modal/index.tsx:70
 #: src/block-library/image/edit.tsx:305
@@ -1256,15 +1280,15 @@ msgctxt "slide pattern"
 msgid "Title on an image"
 msgstr "Titel auf einem Bild"
 
-#: src/block-library/list-item/edit.tsx:133
+#: src/block-library/list-item/edit.tsx:132
 msgid "Toggle task"
 msgstr "Aufgabe umschalten"
 
-#: src/block-library/list-item/edit.tsx:162
+#: src/block-library/list-item/edit.tsx:159
 msgid "Turn into a regular item"
 msgstr "In normales Element umwandeln"
 
-#: src/block-library/list-item/edit.tsx:163
+#: src/block-library/list-item/edit.tsx:160
 msgid "Turn into a task item"
 msgstr "In Aufgabenelement umwandeln"
 
@@ -1301,13 +1325,15 @@ msgstr "URL oder Dateipfad"
 msgid ""
 "Unavailable because style uses YAML features the editor can’t change, such "
 "as an anchor or a tag."
-msgstr "Nicht verfügbar, weil style YAML-Funktionen verwendet, die der Editor nicht ändern kann, etwa einen Anker oder ein Tag."
+msgstr ""
+"Nicht verfügbar, weil style YAML-Funktionen verwendet, die der Editor nicht "
+"ändern kann, etwa einen Anker oder ein Tag."
 
 #: src/components/keyboard-shortcuts/hooks.ts:134
 msgid "Underline the selected text."
 msgstr "Den ausgewählten Text unterstreichen."
 
-#: src/components/editor-header/index.tsx:128
+#: src/components/editor-header/index.tsx:130
 msgid "Undo"
 msgstr "Rückgängig machen"
 
@@ -1315,7 +1341,7 @@ msgstr "Rückgängig machen"
 msgid "Undo your last changes."
 msgstr "Deine letzten Änderungen rückgängig machen."
 
-#: src/block-library/list/edit.tsx:45
+#: src/block-library/list/edit.tsx:44
 msgid "Unordered"
 msgstr "Unnummeriert"
 
@@ -1330,7 +1356,7 @@ msgctxt "slide pattern"
 msgid "Use any text editor"
 msgstr "Beliebiger Texteditor"
 
-#: src/components/ai-sidebar/chat.tsx:57
+#: src/components/ai-sidebar/chat.tsx:66
 msgid "Waiting for the answer…"
 msgstr "Warte auf die Antwort …"
 
@@ -1349,7 +1375,7 @@ msgctxt "slide pattern"
 msgid "Write"
 msgstr "Schreiben"
 
-#: src/block-library/html/edit.tsx:52
+#: src/block-library/html/edit.tsx:107
 msgid "Write HTML…"
 msgstr "Schreibe etwas in HTML …"
 
