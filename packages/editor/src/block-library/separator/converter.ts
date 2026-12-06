@@ -95,6 +95,12 @@ function detectFormat( node: ThematicBreak, source: string ): SeparatorFormat {
  */
 export function toBlock( node: ThematicBreak, source: string ): Block {
 	return createBlock( 'core/separator', {
+		// The core attributes that the block's `save` reads. Unlike the
+		// block API's `createBlock`, this one fills in no defaults, and
+		// without `tagName` the block saves as empty markup, so a copied
+		// separator pastes as an invalid block.
+		tagName: 'hr',
+		opacity: 'alpha-channel',
 		markdownData: { format: detectFormat( node, source ) },
 	} );
 }

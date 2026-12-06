@@ -69,6 +69,23 @@ test.describe( 'Clipboard', () => {
 		await editor.expectMarkdown( 'a\n\nb\n' );
 	} );
 
+	test( 'copies and pastes a separator', async ( { editor, page } ) => {
+		await editor.open( 'a\n\n---\n\nb' );
+		await editor.canvas.locator( '.wp-block-separator' ).click();
+		await page.keyboard.press( 'ControlOrMeta+c' );
+		await expect( page.locator( '.components-snackbar' ) ).toHaveText(
+			'Copied "Separator" to clipboard.'
+		);
+
+		await editor.placeCaret( 'p', 'b' );
+		await page.keyboard.press( 'Enter' );
+		await page.keyboard.press( 'ControlOrMeta+v' );
+		await expect(
+			editor.canvas.locator( '.block-editor-warning' )
+		).toHaveCount( 0 );
+		await editor.expectMarkdown( 'a\n\n---\n\nb\n\n---\n' );
+	} );
+
 	test( 'pastes Markdown text as blocks', async ( { editor, page } ) => {
 		await editor.open( 'a' );
 		await editor.placeCaret( 'p', 'a' );

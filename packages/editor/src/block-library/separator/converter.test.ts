@@ -32,6 +32,8 @@ describe( 'core/separator', () => {
 					name: 'core/separator',
 					clientId: expect.any( String ),
 					attributes: {
+						tagName: 'hr',
+						opacity: 'alpha-channel',
 						markdownData: {
 							format: {
 								marker: '-',
@@ -50,6 +52,8 @@ describe( 'core/separator', () => {
 			const blocks = markdownToBlocks( '***' );
 			expect( blocks[ 0 ].name ).toBe( 'core/separator' );
 			expect( blocks[ 0 ].attributes ).toEqual( {
+				tagName: 'hr',
+				opacity: 'alpha-channel',
 				markdownData: {
 					format: { marker: '*', repetition: 3, spaces: false },
 				},
@@ -60,6 +64,8 @@ describe( 'core/separator', () => {
 			const blocks = markdownToBlocks( '___' );
 			expect( blocks[ 0 ].name ).toBe( 'core/separator' );
 			expect( blocks[ 0 ].attributes ).toEqual( {
+				tagName: 'hr',
+				opacity: 'alpha-channel',
 				markdownData: {
 					format: { marker: '_', repetition: 3, spaces: false },
 				},
@@ -70,6 +76,8 @@ describe( 'core/separator', () => {
 			const blocks = markdownToBlocks( '-----' );
 			expect( blocks[ 0 ].name ).toBe( 'core/separator' );
 			expect( blocks[ 0 ].attributes ).toEqual( {
+				tagName: 'hr',
+				opacity: 'alpha-channel',
 				markdownData: {
 					format: { marker: '-', repetition: 5, spaces: false },
 				},
@@ -80,6 +88,8 @@ describe( 'core/separator', () => {
 			const blocks = markdownToBlocks( '- - -' );
 			expect( blocks[ 0 ].name ).toBe( 'core/separator' );
 			expect( blocks[ 0 ].attributes ).toEqual( {
+				tagName: 'hr',
+				opacity: 'alpha-channel',
 				markdownData: {
 					format: { marker: '-', repetition: 3, spaces: true },
 				},
