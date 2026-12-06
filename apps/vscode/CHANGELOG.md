@@ -1,3 +1,19 @@
+# [0.7.0](https://github.com/t-hamano/mark-bricks/compare/vscode-v0.6.0...vscode-v0.7.0) (2026-12-06)
+
+### Bug Fixes
+
+- **editor:** copy the selected blocks when a code editor has the caret ([#430](https://github.com/t-hamano/mark-bricks/issues/430)) ([03988f7](https://github.com/t-hamano/mark-bricks/commit/03988f704ce657578c544fb9166482bfc4d8961e))
+- **editor:** handle list and paragraph keys while the canvas is the editing host ([#403](https://github.com/t-hamano/mark-bricks/issues/403)) ([8d44797](https://github.com/t-hamano/mark-bricks/commit/8d447974e34d293b4c8b7c14473b9ba7d1327f15))
+- **editor:** keep the content of custom html blocks when they are copied ([#401](https://github.com/t-hamano/mark-bricks/issues/401)) ([20ab97e](https://github.com/t-hamano/mark-bricks/commit/20ab97e8aff8b23f617b892cac718d34354c82dd))
+- **editor:** write a list's markdown after its type changes ([#404](https://github.com/t-hamano/mark-bricks/issues/404)) ([1b3c6b0](https://github.com/t-hamano/mark-bricks/commit/1b3c6b01e6502aaedca2f151b4e9714a9abc4ede))
+- **vscode:** stop the bold shortcut from toggling the sidebar ([#387](https://github.com/t-hamano/mark-bricks/issues/387)) ([7a96ccb](https://github.com/t-hamano/mark-bricks/commit/7a96ccbc26636043d3eb782612edee556f221b78))
+
+### Features
+
+- **editor:** show a snackbar when blocks are copied or cut ([#393](https://github.com/t-hamano/mark-bricks/issues/393)) ([9e56dd4](https://github.com/t-hamano/mark-bricks/commit/9e56dd4518d020ad73a2d95b0d51ef1738396f94))
+- **editor:** update wordpress packages ([#422](https://github.com/t-hamano/mark-bricks/issues/422)) ([432a75d](https://github.com/t-hamano/mark-bricks/commit/432a75dcf6d1b3a246a8f35e0b10632e8e47c9ce))
+- move between slides with a click on either half in the slide mode ([#420](https://github.com/t-hamano/mark-bricks/issues/420)) ([22c53e6](https://github.com/t-hamano/mark-bricks/commit/22c53e6b3f67a3b68a8708d16e5a9454e1934ae3))
+
 # [0.6.0](https://github.com/t-hamano/mark-bricks/compare/vscode-v0.5.0...vscode-v0.6.0) (2026-11-15)
 
 ### Bug Fixes
