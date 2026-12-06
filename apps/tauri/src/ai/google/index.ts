@@ -3,7 +3,7 @@
  */
 import type { AiProviderAdapter } from '../provider';
 import { createHttpError, PROVIDER_NAME } from './errors';
-import { filterChatModels } from './models';
+import { MODELS } from './models';
 import {
 	buildRequestBody,
 	DEFAULT_MODEL,
@@ -17,6 +17,7 @@ import { readAnswer } from './response-stream';
  */
 export const google: AiProviderAdapter = {
 	name: PROVIDER_NAME,
+	models: MODELS,
 	defaultModel: DEFAULT_MODEL,
 	keyPlaceholder: 'AIza…',
 	keyUrl: 'https://aistudio.google.com/api-keys',
@@ -39,7 +40,6 @@ export const google: AiProviderAdapter = {
 		} ),
 	readAnswer,
 	createHttpError,
-	filterModels: filterChatModels,
 };
 
 export { DEFAULT_MODEL };

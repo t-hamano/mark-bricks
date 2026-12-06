@@ -2,6 +2,12 @@
  * External dependencies
  */
 import type { AiEdit, AiMessage } from '@mark-bricks/editor/ai';
+
+/**
+ * Internal dependencies
+ */
+import { getEffort } from '../provider';
+import { DEFAULT_MODEL, MODELS } from './models';
 import {
 	EDIT_RESULT,
 	EDIT_TOOL_DESCRIPTION,
@@ -10,9 +16,7 @@ import {
 	toToolInput,
 } from '@mark-bricks/editor/ai';
 
-export { EDIT_TOOL_NAME };
-
-export const DEFAULT_MODEL = 'gemini-3.6-flash';
+export { DEFAULT_MODEL, EDIT_TOOL_NAME };
 
 export type FunctionCall = {
 	id?: string;
@@ -55,7 +59,7 @@ export type RequestBody = {
 		functionCallingConfig: { mode: 'AUTO' | 'NONE' };
 	};
 	generationConfig: {
-		thinkingConfig: { includeThoughts: true };
+		thinkingConfig: { includeThoughts: true; thinkingLevel?: string };
 	};
 };
 
@@ -163,6 +167,17 @@ export function toContents(
 }
 
 /**
+ * The thinking level of a request with the model: its effort, when the
+ * list of models sets one.
+ *
+ * @param model The model's id.
+ */
+function thinkingLevelOf( model: string ) {
+	const effort = getEffort( MODELS, model );
+	return effort ? { thinkingLevel: effort } : {};
+}
+
+/**
  * Builds the body of a streamed Gemini API request.
  *
  * @param options               The request.
@@ -192,7 +207,14 @@ export function buildRequestBody( {
 		toolConfig: {
 			functionCallingConfig: { mode: allowEditTool ? 'AUTO' : 'NONE' },
 		},
-		// The thoughts are not shown, but they tell when the model thinks.
-		generationConfig: { thinkingConfig: { includeThoughts: true } },
+		generationConfig: {
+			// The thoughts are not shown, but they tell when the model
+			// thinks. The thinking level is the model's effort, from the
+			// list of models.
+			thinkingConfig: {
+				includeThoughts: true,
+				...thinkingLevelOf( model ),
+			},
+		},
 	};
 }

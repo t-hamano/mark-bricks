@@ -48,3 +48,16 @@ export function getModelOf( models: unknown, provider: AiProvider ): string {
 			: undefined;
 	return typeof model === 'string' ? model : '';
 }
+
+/**
+ * Tells whether the model is in the provider's list of models. A model
+ * chosen before the list changed may no longer be.
+ *
+ * @param provider The provider.
+ * @param model    The model's id.
+ */
+export function isListedModel( provider: AiProvider, model: string ): boolean {
+	return PROVIDERS[ provider ].models.some(
+		( option ) => option.id === model
+	);
+}
