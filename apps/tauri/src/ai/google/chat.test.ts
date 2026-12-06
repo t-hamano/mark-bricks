@@ -352,9 +352,15 @@ describe( 'createChat with Google Gemini', () => {
 		);
 	} );
 
-	it( 'rejects when the edit could not be read', async () => {
-		await expect( run( [ malformedCall ] ).result ).rejects.toThrow(
-			'The edit from the model could not be read.'
+	it( 'asks again when the edit could not be read', async () => {
+		const { result, events, bodies } = run( [ malformedCall, answer ] );
+		await result;
+		expect( bodies ).toHaveLength( 2 );
+		// The malformed call is not part of the answer, so the same
+		// conversation is sent again.
+		expect( bodies[ 1 ].contents ).toEqual( bodies[ 0 ].contents );
+		expect( events.some( ( event ) => event.type === 'edit' ) ).toBe(
+			false
 		);
 	} );
 

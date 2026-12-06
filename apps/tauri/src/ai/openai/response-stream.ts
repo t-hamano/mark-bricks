@@ -160,8 +160,12 @@ export function readAnswer(
 			return { continuation: () => [], usage };
 		}
 		const { callId } = editCall;
+		const input = parseArguments( editCall.arguments );
 		return {
-			editCall: { input: parseArguments( editCall.arguments ) },
+			editCall:
+				input === undefined
+					? { input, invalidJson: editCall.arguments }
+					: { input },
 			continuation: ( error ) => {
 				const output: FunctionCallOutputItem = {
 					type: 'function_call_output',

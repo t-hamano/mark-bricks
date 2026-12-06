@@ -14,6 +14,7 @@ import type { RequestBody } from './request';
 import answer from './fixtures/answer.sse?raw';
 import edit from './fixtures/edit.sse?raw';
 import afterEdit from './fixtures/after-edit.sse?raw';
+import invalidEdit from './fixtures/invalid-edit.sse?raw';
 import refusal from './fixtures/refusal.sse?raw';
 import incomplete from './fixtures/incomplete.sse?raw';
 import failed from './fixtures/failed.sse?raw';
@@ -209,6 +210,24 @@ describe( 'createChat with OpenAI', () => {
 				output: 'The edit was applied.',
 			},
 		] );
+	} );
+
+	it( 'sends an edit whose arguments are not valid JSON back to the model', async () => {
+		const { result, events, bodies } = run( [ invalidEdit, afterEdit ] );
+		await result;
+
+		expect( bodies ).toHaveLength( 2 );
+		expect( events.some( ( event ) => event.type === 'edit' ) ).toBe(
+			false
+		);
+		expect( bodies[ 1 ].tool_choice ).not.toBe( 'none' );
+		expect( bodies[ 1 ].input[ bodies[ 1 ].input.length - 1 ] ).toEqual( {
+			type: 'function_call_output',
+			call_id: 'call_01',
+			output: JSON.stringify( {
+				INVALID_JSON: '{"action":"replace","markdown":"A short',
+			} ),
+		} );
 	} );
 
 	it( 'sends earlier edits back as function calls', async () => {
