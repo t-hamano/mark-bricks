@@ -41,6 +41,45 @@ export type AiChat = {
 };
 
 /**
+ * Joins text that arrives in many small pieces, and passes it on once per
+ * frame, so the chat does not render for each piece.
+ *
+ * Other changes to the conversation are made after committing the buffered
+ * text, so they come after the text that arrived before them.
+ *
+ * @param onCommit Receives the joined text.
+ * @return Functions that add text, commit the buffered text now, and drop it.
+ */
+function useFrameBufferedText( onCommit: ( text: string ) => void ) {
+	const pendingTextRef = useRef( '' );
+	const frameRef = useRef< number | null >( null );
+	const discard = useCallback( () => {
+		if ( frameRef.current !== null ) {
+			cancelAnimationFrame( frameRef.current );
+			frameRef.current = null;
+		}
+		pendingTextRef.current = '';
+	}, [] );
+	const commit = useCallback( () => {
+		const text = pendingTextRef.current;
+		discard();
+		if ( text ) {
+			onCommit( text );
+		}
+	}, [ discard, onCommit ] );
+	const add = useCallback(
+		( text: string ) => {
+			pendingTextRef.current += text;
+			if ( frameRef.current === null ) {
+				frameRef.current = requestAnimationFrame( commit );
+			}
+		},
+		[ commit ]
+	);
+	return { add, commit, discard };
+}
+
+/**
  * Runs a conversation with the AI assistant. The selection is captured when
  * a message is sent, and the model's edits are applied to it as they arrive.
  * An edit is dropped when the editor mode changed after the message was
@@ -76,6 +115,16 @@ export function useAiChat( {
 		( () => DocumentSnapshot | undefined ) | null
 	>( null );
 
+	const appendText = useCallback(
+		( text: string ) => dispatch( { type: 'APPEND_TEXT', text } ),
+		[]
+	);
+	const {
+		add: addTextToBuffer,
+		commit: commitBufferedText,
+		discard: discardBufferedText,
+	} = useFrameBufferedText( appendText );
+
 	const send = useCallback(
 		( text: string ) => {
 			const message = text.trim();
@@ -109,6 +158,7 @@ export function useAiChat( {
 					? undefined
 					: { editorMode: mode, document: seenDocument };
 			readDocumentRef.current = readDocument;
+			commitBufferedText();
 			dispatch( {
 				type: 'START',
 				text: message,
@@ -130,14 +180,16 @@ export function useAiChat( {
 						return;
 					}
 					if ( event.type === 'text' ) {
-						dispatch( { type: 'APPEND_TEXT', text: event.text } );
+						addTextToBuffer( event.text );
 						return;
 					}
 					if ( event.type === 'usage' ) {
+						commitBufferedText();
 						dispatch( { type: 'USAGE', usage: event.usage } );
 						return;
 					}
 					if ( event.type === 'activity' ) {
+						commitBufferedText();
 						dispatch( {
 							type: 'ACTIVITY',
 							activity: event.activity,
@@ -167,6 +219,7 @@ export function useAiChat( {
 					// answer shows only the edit that changed the document,
 					// or that was dropped.
 					if ( result.status !== 'failed' ) {
+						commitBufferedText();
 						dispatch( {
 							type: 'EDIT',
 							edit: event.edit,
@@ -179,6 +232,7 @@ export function useAiChat( {
 				.then(
 					() => {
 						if ( isCurrent() ) {
+							commitBufferedText();
 							dispatch( {
 								type: 'FINISH',
 								status: 'done',
@@ -188,6 +242,7 @@ export function useAiChat( {
 					},
 					( error: unknown ) => {
 						if ( isCurrent() ) {
+							commitBufferedText();
 							dispatch( {
 								type: 'FINISH',
 								status: 'error',
@@ -205,7 +260,7 @@ export function useAiChat( {
 					}
 				} );
 		},
-		[ ai, createTarget ]
+		[ ai, createTarget, addTextToBuffer, commitBufferedText ]
 	);
 
 	const stop = useCallback( () => {
@@ -215,19 +270,21 @@ export function useAiChat( {
 		}
 		controllerRef.current = null;
 		controller.abort();
+		commitBufferedText();
 		dispatch( {
 			type: 'FINISH',
 			status: 'stopped',
 			documentAfter: readDocumentRef.current?.(),
 		} );
-	}, [] );
+	}, [ commitBufferedText ] );
 
 	const reset = useCallback( () => {
 		const controller = controllerRef.current;
 		controllerRef.current = null;
 		controller?.abort();
+		discardBufferedText();
 		dispatch( { type: 'RESET' } );
-	}, [] );
+	}, [ discardBufferedText ] );
 
 	// Abandon the answer when the editor closes, so its late edits do not
 	// reach a document that is gone.
@@ -236,8 +293,9 @@ export function useAiChat( {
 			const controller = controllerRef.current;
 			controllerRef.current = null;
 			controller?.abort();
+			discardBufferedText();
 		},
-		[]
+		[ discardBufferedText ]
 	);
 
 	const last = conversation.messages[ conversation.messages.length - 1 ];
