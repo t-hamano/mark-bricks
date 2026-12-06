@@ -2,6 +2,12 @@
  * External dependencies
  */
 import type { AiEdit, AiMessage } from '@mark-bricks/editor/ai';
+
+/**
+ * Internal dependencies
+ */
+import { getEffort } from '../provider';
+import { DEFAULT_MODEL, MODELS } from './models';
 import {
 	EDIT_RESULT,
 	EDIT_TOOL_DESCRIPTION,
@@ -10,9 +16,7 @@ import {
 	toToolInput,
 } from '@mark-bricks/editor/ai';
 
-export { EDIT_TOOL_NAME };
-
-export const DEFAULT_MODEL = 'claude-opus-5-5';
+export { DEFAULT_MODEL, EDIT_TOOL_NAME };
 
 const MAX_TOKENS = 64000;
 
@@ -68,7 +72,7 @@ export type RequestBody = {
 	messages: MessageParam[];
 	tools: unknown[];
 	tool_choice: { type: 'auto'; disable_parallel_tool_use: true };
-	output_config: { effort: 'medium' };
+	output_config?: { effort: string };
 	fallbacks: 'default';
 };
 
@@ -192,6 +196,17 @@ export function withCacheBreakpoint(
 }
 
 /**
+ * The output settings of a request with the model: its effort, when the
+ * list of models sets one.
+ *
+ * @param model The model's id.
+ */
+function effortOf( model: string ) {
+	const effort = getEffort( MODELS, model );
+	return effort ? { output_config: { effort } } : {};
+}
+
+/**
  * Builds the body of a streamed Messages API request.
  *
  * @param options               The request.
@@ -238,7 +253,8 @@ export function buildRequestBody( {
 		// change keeps the messages from being read from the cache. The
 		// chat ignores an edit the model makes anyway.
 		tool_choice: { type: 'auto', disable_parallel_tool_use: true },
-		output_config: { effort: 'medium' },
+		// The model's effort, from the list of models.
+		...effortOf( model ),
 		// When the model declines, the API answers with the model Anthropic
 		// recommends instead. It needs a beta, which the proxy sends.
 		fallbacks: 'default',
