@@ -1,0 +1,6 @@
+// Floats at the bottom of the editor's body, above the footer.
+.editor-snackbars.components-snackbar-list {
+	inset-block-end: var(--wpds-dimension-padding-lg);
+	inset-inline-start: 0;
+	padding-inline: var(--wpds-dimension-padding-lg);
+}

@@ -42,6 +42,7 @@ import { SourceLineSync, type SourceLineSyncHandle } from './source-line-sync';
 import { AiAssistant } from '../ai-sidebar';
 import { EditorFooter } from '../editor-footer';
 import { EditorHeader } from '../editor-header';
+import { EditorSnackbars } from '../editor-snackbars';
 import { FrontMatterContext } from '../front-matter-editor/context';
 import { InserterSidebar } from '../inserter-sidebar';
 import { KeyboardShortcuts } from '../keyboard-shortcuts';
@@ -302,6 +303,7 @@ function UnforwardedEditorShell(
 										mergeFrontMatter={ mergeFrontMatter }
 									/>
 								) }
+								<EditorSnackbars />
 							</Stack>
 							{ showBreadcrumbs && <EditorFooter /> }
 						</BlockEditorProvider>
