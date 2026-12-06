@@ -23,6 +23,7 @@ import { removeFormat } from '@wordpress/rich-text';
  * Internal dependencies
  */
 import { InlineLinkUI, type FocusOnMount } from './inline';
+import { subscribeOwnedListener } from '../../subscribe-owned-listener';
 import {
 	LINK_FORMAT,
 	LINK_SYNTAX_ATTRIBUTE,
@@ -109,14 +110,14 @@ function Edit( {
 			hidePopover();
 		}
 
-		editableContentElement.addEventListener( 'keydown', handleKeyDown );
-
-		return () => {
-			editableContentElement.removeEventListener(
-				'keydown',
-				handleKeyDown
-			);
-		};
+		// Capture, so `stopPropagation` keeps Escape from reaching the
+		// writing flow, which would move focus out of the canvas.
+		return subscribeOwnedListener(
+			editableContentElement,
+			'keydown',
+			handleKeyDown,
+			true
+		);
 	}, [ contentRef, isPopoverVisible, focusOnMount, hidePopover ] );
 
 	const applyLink = ( edited: LinkValue ) => {

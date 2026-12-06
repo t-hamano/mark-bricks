@@ -13,6 +13,11 @@ import { ENTER } from '@wordpress/keycodes';
 import { useSelect, useDispatch, useRegistry } from '@wordpress/data';
 import { store as blockEditorStore } from '@wordpress/block-editor';
 
+/**
+ * Internal dependencies
+ */
+import { subscribeOwnedListener } from '../../subscribe-owned-listener';
+
 type Props = {
 	content: string;
 	clientId: string;
@@ -138,9 +143,6 @@ export default function useEnter( props: Props ) {
 			} );
 		}
 
-		element.addEventListener( 'keydown', onKeyDown );
-		return () => {
-			element.removeEventListener( 'keydown', onKeyDown );
-		};
+		return subscribeOwnedListener( element, 'keydown', onKeyDown, true );
 	}, [] );
 }
