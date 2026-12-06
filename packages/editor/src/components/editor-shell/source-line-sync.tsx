@@ -23,29 +23,7 @@ import {
 	findBlockIndexAtLine,
 	getDocumentBlockLineRanges,
 } from '../../converter';
-
-/**
- * Finds the element of a block, in the page or in the canvas iframe.
- *
- * @param clientId Client ID of the block.
- * @return The element, or `null` when it is not rendered.
- */
-function findBlockElement( clientId: string ): HTMLElement | null {
-	const documents = [
-		document,
-		...Array.from(
-			document.querySelectorAll( 'iframe' ),
-			( frame ) => frame.contentDocument
-		),
-	];
-	for ( const doc of documents ) {
-		const element = doc?.getElementById( `block-${ clientId }` );
-		if ( element ) {
-			return element;
-		}
-	}
-	return null;
-}
+import { findBlockElement } from '../../find-block-element';
 
 export type SourceLineSyncHandle = {
 	selectLine: ( line: number ) => void;

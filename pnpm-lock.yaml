@@ -317,6 +317,9 @@ importers:
       '@marp-team/marp-core':
         specifier: ^4.4.0
         version: 4.4.0
+      '@wordpress/a11y':
+        specifier: ^5.1.0
+        version: 5.1.0
       '@wordpress/base-styles':
         specifier: ^15.0.0
         version: 15.0.0

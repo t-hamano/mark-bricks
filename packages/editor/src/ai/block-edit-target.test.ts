@@ -36,7 +36,9 @@ function setup(
 			? blocks[ index ].innerBlocks[ 0 ].clientId
 			: blocks[ index ].clientId
 	);
+	const highlighted: string[][] = [];
 	const access: BlockEditorAccess = {
+		highlightBlocks: ( clientIds ) => highlighted.push( clientIds ),
 		getBlocks: () => blocks,
 		getSelectedBlockClientIds: () => selection,
 		getBlockHierarchyRootClientId: ( clientId ) =>
@@ -61,6 +63,8 @@ function setup(
 	};
 	return {
 		access,
+		highlighted,
+		getBlocks: () => blocks,
 		getMarkdown: () => blocksToMarkdown( blocks ),
 		remove: ( index: number ) => {
 			blocks = blocks.filter( ( _block: Block, i ) => i !== index );
@@ -388,6 +392,51 @@ describe( 'createBlockEditTarget', () => {
 					markdown: 'marp: true',
 				} )
 			).toMatchObject( { status: 'failed' } );
+		} );
+	} );
+
+	describe( 'highlight', () => {
+		it( 'highlights the blocks an edit added', () => {
+			const { access, highlighted, getBlocks } = setup( DOCUMENT, [ 1 ] );
+			createBlockEditTarget( access ).apply( {
+				action: 'replace',
+				markdown: 'One.\n\nTwo.',
+			} );
+			expect( highlighted ).toEqual( [
+				[ getBlocks()[ 1 ].clientId, getBlocks()[ 2 ].clientId ],
+			] );
+		} );
+
+		it( 'highlights the blocks that "replace_text" rebuilt', () => {
+			const { access, highlighted, getBlocks } = setup( DOCUMENT );
+			createBlockEditTarget( access ).apply( {
+				action: 'replace_text',
+				find: 'Second.',
+				markdown: 'Changed.',
+			} );
+			expect( highlighted ).toEqual( [ [ getBlocks()[ 2 ].clientId ] ] );
+		} );
+
+		it( 'highlights no block when only the front matter changed', () => {
+			const { access, highlighted } = setup( DOCUMENT, [ 1 ] );
+			createBlockEditTarget( access, 'marp: true', {
+				set: () => {},
+				merge: () => {},
+			} ).apply( {
+				action: 'replace',
+				markdown: '---\nmarp: false\n---\n',
+			} );
+			expect( highlighted ).toEqual( [ [] ] );
+		} );
+
+		it( 'highlights nothing when the edit failed', () => {
+			const { access, highlighted } = setup( DOCUMENT );
+			createBlockEditTarget( access ).apply( {
+				action: 'replace_text',
+				find: 'Missing.',
+				markdown: 'Changed.',
+			} );
+			expect( highlighted ).toEqual( [] );
 		} );
 	} );
 } );

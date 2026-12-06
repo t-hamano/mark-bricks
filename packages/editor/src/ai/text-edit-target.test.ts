@@ -18,7 +18,9 @@ function setup( value: string, start: number, end = start ) {
 	let text = value;
 	const tracked: Array< TextRange | null > = [];
 	let undoSteps = 0;
+	const highlighted: TextRange[] = [];
 	const access: TextEditorAccess = {
+		highlightRange: ( range ) => highlighted.push( range ),
 		getValue: () => text,
 		getSelection: () => ( { start, end } ),
 		trackRange: ( range ) => {
@@ -35,6 +37,7 @@ function setup( value: string, start: number, end = start ) {
 	};
 	return {
 		access,
+		highlighted,
 		getText: () => text,
 		getUndoSteps: () => undoSteps,
 		// Simulates typing `inserted` at `offset`, before the tracked ranges.
@@ -290,6 +293,36 @@ describe( 'createTextEditTarget', () => {
 				} )
 			).toMatchObject( { status: 'failed' } );
 			expect( getText() ).toBe( DOCUMENT );
+		} );
+	} );
+
+	describe( 'highlight', () => {
+		it( 'highlights the text an edit wrote', () => {
+			const { access, highlighted, getText } = setup( DOCUMENT, FIRST );
+			createTextEditTarget( access ).apply( {
+				action: 'replace_text',
+				find: 'Second line.',
+				markdown: 'Changed.',
+			} );
+			const [ range ] = highlighted;
+			expect( getText().slice( range.start, range.end ) ).toBe(
+				'Changed.'
+			);
+		} );
+
+		it( 'highlights an empty range when the edit removed text', () => {
+			const { access, highlighted } = setup( DOCUMENT, FIRST );
+			createTextEditTarget( access ).apply( {
+				action: 'replace_text',
+				find: 'Second line.\n',
+				markdown: '',
+			} );
+			expect( highlighted ).toEqual( [
+				{
+					start: DOCUMENT.indexOf( 'Second' ),
+					end: DOCUMENT.indexOf( 'Second' ),
+				},
+			] );
 		} );
 	} );
 } );
