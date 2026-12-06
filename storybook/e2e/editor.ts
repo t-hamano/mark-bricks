@@ -80,17 +80,44 @@ export class Editor {
 	/**
 	 * Extends the selection from the caret to the start of the document and
 	 * waits until the editor has selected the blocks up to there. The key is
-	 * pressed again when the editor has not picked up the caret yet.
+	 * pressed again when the editor has not picked up the caret yet. As a
+	 * person does, the modifier keys are released only after that.
 	 *
 	 * @param count The number of blocks to select.
 	 */
 	async selectToStart( count: number ) {
-		await expect( async () => {
-			await this.page.keyboard.press( 'Shift+ControlOrMeta+Home' );
-			await expect(
-				this.canvas.locator( '.is-multi-selected' )
-			).toHaveCount( count, { timeout: 1000 } );
-		} ).toPass();
+		const { keyboard } = this.page;
+		await keyboard.down( 'Shift' );
+		await keyboard.down( 'ControlOrMeta' );
+		try {
+			await expect( async () => {
+				await keyboard.press( 'Home' );
+				await expect(
+					this.canvas.locator( '.is-multi-selected' )
+				).toHaveCount( count, { timeout: 1000 } );
+			} ).toPass();
+		} finally {
+			await keyboard.up( 'ControlOrMeta' );
+			await keyboard.up( 'Shift' );
+		}
+	}
+
+	/**
+	 * Waits until the editor canvas has handled the events that the keys
+	 * pressed so far caused, such as selection changes, the way a person's
+	 * next key comes well after them.
+	 */
+	async settle() {
+		await this.canvas
+			.locator( 'body' )
+			.evaluate(
+				() =>
+					new Promise( ( resolve ) =>
+						requestAnimationFrame( () =>
+							requestAnimationFrame( resolve )
+						)
+					)
+			);
 	}
 
 	/**
