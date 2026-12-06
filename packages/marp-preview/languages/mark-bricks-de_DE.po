@@ -8,8 +8,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
-"POT-Creation-Date: 2026-11-14T08:35:16.058Z\n"
-"PO-Revision-Date: 2026-11-14T08:35:31.484Z\n"
+"POT-Creation-Date: 2026-12-06T06:36:01.952Z\n"
+"PO-Revision-Date: 2026-12-06T06:36:08.270Z\n"
 "Last-Translator: Aki Hamano <->\n"
 "Language-Team: Aki Hamano <->\n"
 "X-Generator: @wp-blocks/make-pot 1.6.6\n"
@@ -50,8 +50,8 @@ msgid "Show next to editor"
 msgstr "Neben dem Editor anzeigen"
 
 # 1: Slide number. 2: Number of slides.
-#: src/export/runtime/deck.ts:43
 #: src/browser/slide-view.ts:83
+#: src/export/runtime/deck.ts:43
 msgid "Slide %1$d of %2$d"
 msgstr "Folie %1$d von %2$d"
 
