@@ -265,6 +265,42 @@ describe( 'core/list', () => {
 			).toBe( markdown( '1. one', '2. two' ) );
 		} );
 
+		it( 'emits the default delimiter for an ordered list with a bullet marker', () => {
+			expect(
+				blocksToMarkdown( [
+					list(
+						{
+							ordered: true,
+							markdownData: {
+								marker: '-',
+								spread: false,
+								spacing: 1,
+							},
+						},
+						[ listItem( 'one' ), listItem( 'two' ) ]
+					),
+				] )
+			).toBe( markdown( '1. one', '2. two' ) );
+		} );
+
+		it( 'emits the default bullet for an unordered list with a delimiter marker', () => {
+			expect(
+				blocksToMarkdown( [
+					list(
+						{
+							ordered: false,
+							markdownData: {
+								marker: ')',
+								spread: false,
+								spacing: 1,
+							},
+						},
+						[ listItem( 'one' ), listItem( 'two' ) ]
+					),
+				] )
+			).toBe( markdown( '- one', '- two' ) );
+		} );
+
 		it( 'starts an ordered list at the stored number', () => {
 			expect(
 				blocksToMarkdown( [
