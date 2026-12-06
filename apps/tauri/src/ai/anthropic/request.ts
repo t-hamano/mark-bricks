@@ -112,9 +112,10 @@ export function toEditToolRound( edit: AiEdit, id: string ) {
  * Converts the editor's conversation to the Messages API format.
  *
  * Only the text and the edits of earlier answers are kept, so their
- * thinking blocks are not sent back. An answer that
- * edited the document becomes the tool use, its result, and then the
- * answer's text.
+ * thinking blocks are not sent back. An answer that edited the document
+ * becomes its text and the tool use, and the tool's result goes at the
+ * start of the next user message, as the model says what it changes
+ * before it edits.
  *
  * @param messages The conversation, ending with the user's new message.
  */
@@ -133,24 +134,18 @@ export function toMessageParams( messages: AiMessage[] ): MessageParam[] {
 			return;
 		}
 
+		const content: ContentBlock[] = message.text
+			? [ { type: 'text', text: message.text } ]
+			: [];
 		if ( message.edit ) {
 			const { use, result } = toEditToolRound(
 				message.edit,
 				`toolu_history_${ index }`
 			);
-			params.push( { role: 'assistant', content: [ use ] } );
-			if ( ! message.text ) {
-				pending = [ result ];
-				return;
-			}
-			params.push( { role: 'user', content: [ result ] } );
+			content.push( use );
+			pending = [ result ];
 		}
-		if ( message.text ) {
-			params.push( {
-				role: 'assistant',
-				content: [ { type: 'text', text: message.text } ],
-			} );
-		}
+		params.push( { role: 'assistant', content } );
 	} );
 
 	return params;

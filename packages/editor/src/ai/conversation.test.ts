@@ -70,6 +70,58 @@ describe( 'conversationReducer', () => {
 		] );
 	} );
 
+	it( 'takes back the text before an edit whose result goes back to the model', () => {
+		const { messages } = run(
+			{ type: 'START', text: 'Rewrite this' },
+			{ type: 'APPEND_TEXT', text: 'Rewrote it.' },
+			{ type: 'ACTIVITY', activity: 'editing' },
+			{ type: 'EDIT', edit: EDIT, applied: false },
+			{ type: 'DISCARD_TEXT', text: 'Rewrote it.' },
+			{ type: 'APPEND_TEXT', text: 'The selection changed.' },
+			{ type: 'FINISH', status: 'done' }
+		);
+		expect( messages[ 1 ] ).toMatchObject( {
+			text: 'The selection changed.',
+			status: 'done',
+		} );
+	} );
+
+	it( 'keeps text that does not end the answer', () => {
+		const { messages } = run(
+			{ type: 'START', text: 'Rewrite this' },
+			{ type: 'APPEND_TEXT', text: 'Rewrote it.' },
+			{ type: 'DISCARD_TEXT', text: 'Other.' }
+		);
+		expect( messages[ 1 ] ).toMatchObject( { text: 'Rewrote it.' } );
+	} );
+
+	it( 'takes back what the model said about an edit it did not finish', () => {
+		const { messages } = run(
+			{ type: 'START', text: 'Rewrite this' },
+			{ type: 'APPEND_TEXT', text: 'Rewrote it.' },
+			{ type: 'ACTIVITY', activity: 'editing' },
+			{ type: 'FINISH', status: 'stopped' }
+		);
+		expect( messages[ 1 ] ).toMatchObject( {
+			text: '',
+			status: 'stopped',
+		} );
+	} );
+
+	it( 'keeps the text of an applied edit when the answer stops after it', () => {
+		const { messages } = run(
+			{ type: 'START', text: 'Rewrite this' },
+			{ type: 'APPEND_TEXT', text: 'Rewrote it.' },
+			{ type: 'ACTIVITY', activity: 'editing' },
+			{ type: 'EDIT', edit: EDIT, applied: true },
+			{ type: 'FINISH', status: 'stopped' }
+		);
+		expect( messages[ 1 ] ).toMatchObject( {
+			text: 'Rewrote it.',
+			editStatus: 'applied',
+		} );
+	} );
+
 	it( 'adds up the tokens of the answer’s requests', () => {
 		const { messages } = run(
 			{ type: 'START', text: 'Rewrite this' },

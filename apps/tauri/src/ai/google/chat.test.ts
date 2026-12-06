@@ -65,10 +65,21 @@ function run(
 	return { result, events, bodies };
 }
 
+/**
+ * The text the events show, with the text they took back left out.
+ *
+ * @param events The events.
+ */
 function joinText( events: AiStreamEvent[] ) {
-	return events
-		.map( ( event ) => ( event.type === 'text' ? event.text : '' ) )
-		.join( '' );
+	return events.reduce( ( text, event ) => {
+		if ( event.type === 'text' ) {
+			return text + event.text;
+		}
+		if ( event.type === 'discard_text' ) {
+			return text.slice( 0, text.length - event.text.length );
+		}
+		return text;
+	}, '' );
 }
 
 /**
@@ -135,6 +146,7 @@ describe( 'createChat with Google Gemini', () => {
 			'editing',
 			'usage',
 			'edit',
+			'discard_text',
 			'text',
 			'usage',
 		] );
@@ -180,7 +192,7 @@ describe( 'createChat with Google Gemini', () => {
 		] );
 	} );
 
-	it( 'reports an edit, then continues the answer after it', async () => {
+	it( 'takes back the text before an edit that was not applied, and continues the answer', async () => {
 		const { result, events, bodies } = run( [ edit, afterEdit ] );
 		await result;
 
@@ -190,9 +202,7 @@ describe( 'createChat with Google Gemini', () => {
 				edit: { action: 'replace', markdown: 'A short\nparagraph.' },
 			},
 		] );
-		expect( joinText( events ) ).toBe(
-			'Shortening the paragraph.\n\nI cut it to one sentence.'
-		);
+		expect( joinText( events ) ).toBe( 'I cut it to one sentence.' );
 
 		expect( bodies ).toHaveLength( 2 );
 		const [ first, second ] = bodies;
@@ -301,6 +311,7 @@ describe( 'createChat with Google Gemini', () => {
 			{
 				role: 'model',
 				parts: [
+					{ text: 'Done.' },
 					{
 						functionCall: {
 							name: 'edit_document',
@@ -313,9 +324,7 @@ describe( 'createChat with Google Gemini', () => {
 					},
 				],
 			},
-			{ role: 'user', parts: [ response ] },
-			{ role: 'model', parts: [ { text: 'Done.' } ] },
-			{ role: 'user', parts: [ { text: 'Thanks' } ] },
+			{ role: 'user', parts: [ response, { text: 'Thanks' } ] },
 			{
 				role: 'model',
 				parts: [

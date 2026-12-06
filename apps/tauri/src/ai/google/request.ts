@@ -131,8 +131,8 @@ function append( contents: Content[], content: Content ) {
  * Converts the editor's conversation to the Gemini API's contents.
  *
  * Only the text and the edits of earlier answers are kept. An answer that
- * edited the document becomes the function call, its response, and then
- * the answer's text.
+ * edited the document becomes its text, the function call, and its
+ * response, as the model says what it changes before it edits.
  *
  * @param messages     The conversation, ending with the user's new message.
  * @param continuation The messages that continue the answer after its edit.
@@ -150,16 +150,16 @@ export function toContents(
 			} );
 			return;
 		}
-		if ( message.edit ) {
-			toEditContents( message.edit ).forEach( ( content ) =>
-				append( contents, content )
-			);
-		}
 		if ( message.text ) {
 			append( contents, {
 				role: 'model',
 				parts: [ { text: message.text } ],
 			} );
+		}
+		if ( message.edit ) {
+			toEditContents( message.edit ).forEach( ( content ) =>
+				append( contents, content )
+			);
 		}
 	} );
 	continuation.forEach( ( content ) => append( contents, content ) );

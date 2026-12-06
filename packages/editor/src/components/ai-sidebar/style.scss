@@ -161,6 +161,10 @@
 
 .ai-chat__message-status,
 .ai-chat__message-usage,
+.ai-chat__message .is-pending {
+	opacity: 0.5;
+}
+
 .ai-chat__activity,
 .ai-chat__intro,
 .ai-chat__selection {

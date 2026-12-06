@@ -99,6 +99,15 @@ describe( 'useAiChat', () => {
 		expect( answer()?.activity ).toBe( 'thinking' );
 	} );
 
+	it( 'takes back text that is still pending', () => {
+		act( () => {
+			request.onEvent( { type: 'text', text: 'Rewrote it.' } );
+			request.onEvent( { type: 'discard_text', text: 'Rewrote it.' } );
+		} );
+		runFrames();
+		expect( answer()?.text ).toBe( '' );
+	} );
+
 	it( 'keeps the pending text when the answer is stopped', () => {
 		act( () => request.onEvent( { type: 'text', text: 'Partial' } ) );
 		act( () => chat.stop() );

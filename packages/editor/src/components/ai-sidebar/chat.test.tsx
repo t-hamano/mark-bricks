@@ -158,6 +158,26 @@ describe( 'AiChat', () => {
 		expect( element.scrollTop ).toBe( 300 );
 	} );
 
+	it( 'fades the text about an edit until the edit is applied', () => {
+		const editing: Conversation = {
+			id: 'conversation',
+			messages: [
+				{ id: 'question', role: 'user', text: 'Question' },
+				{
+					id: 'answer',
+					role: 'assistant',
+					text: 'Rewrote it.',
+					status: 'streaming',
+					activity: 'editing',
+				},
+			],
+		};
+		render( editing );
+		expect( container.querySelector( '.is-pending' ) ).not.toBeNull();
+		render( streamingConversation( 'Rewrote it.' ) );
+		expect( container.querySelector( '.is-pending' ) ).toBeNull();
+	} );
+
 	it( 'asks to start a new conversation once it has grown long', () => {
 		render( conversationWith( 300000 ) );
 		expect( container.textContent ).toContain( NOTICE );

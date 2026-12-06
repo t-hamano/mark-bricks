@@ -91,8 +91,8 @@ export function toEditCallItems( edit: AiEdit, callId: string ) {
  * Converts the editor's conversation to the Responses API's input items.
  *
  * Only the text and the edits of earlier answers are kept. An answer that
- * edited the document becomes the function call, its output, and then the
- * answer's text.
+ * edited the document becomes its text, the function call, and its
+ * output, as the model says what it changes before it edits.
  *
  * @param messages The conversation, ending with the user's new message.
  */
@@ -103,15 +103,15 @@ export function toInputItems( messages: AiMessage[] ): InputItem[] {
 			items.push( { role: 'user', content: message.text } );
 			return;
 		}
+		if ( message.text ) {
+			items.push( { role: 'assistant', content: message.text } );
+		}
 		if ( message.edit ) {
 			const { call, output } = toEditCallItems(
 				message.edit,
 				`call_history_${ index }`
 			);
 			items.push( call, output );
-		}
-		if ( message.text ) {
-			items.push( { role: 'assistant', content: message.text } );
 		}
 	} );
 	return items;
