@@ -8,8 +8,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
-"POT-Creation-Date: 2026-12-06T07:27:17.602Z\n"
-"PO-Revision-Date: 2026-12-06T07:27:18.404Z\n"
+"POT-Creation-Date: 2026-12-06T06:36:03.284Z\n"
+"PO-Revision-Date: 2026-12-06T06:37:56.243Z\n"
 "Last-Translator: Aki Hamano <->\n"
 "Language-Team: Aki Hamano <->\n"
 "X-Generator: @wp-blocks/make-pot 1.6.6\n"
@@ -147,13 +147,11 @@ msgstr "%s API に接続できませんでした。"
 msgid "Could not export the slide deck: %s"
 msgstr "スライドデッキをエクスポートできませんでした: %s"
 
-#: src/hooks/use-file-open-events.ts:45
+#: src/hooks/use-file-open-events.ts:43
 msgid "Could not open the following file:"
-msgstr "次のファイルを開けませんでした:"
-
-#: src/hooks/use-file-open-events.ts:46
-msgid "Could not open the following files:"
-msgstr "次のファイルを開けませんでした:"
+msgid_plural "Could not open the following files:"
+msgstr[0] "次のファイルを開けませんでした:"
+msgstr[1] "次のファイルを開けませんでした:"
 
 #: src/components/editor-placeholder/index.tsx:26
 msgid "Create a new Markdown file or open an existing one to start editing."
@@ -370,7 +368,7 @@ msgstr "未接続"
 msgid "Open a file."
 msgstr "ファイルを開く。"
 
-#: src/hooks/use-file-open-events.ts:48
+#: src/hooks/use-file-open-events.ts:50
 msgid "Open file"
 msgstr "ファイルを開く"
 

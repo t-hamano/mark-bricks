@@ -151,11 +151,9 @@ msgstr "Slayt destesi dışa aktarılamadı: %s"
 
 #: src/hooks/use-file-open-events.ts:43
 msgid "Could not open the following file:"
-msgstr "Aşağıdaki dosya açılamadı:"
-
-#: src/hooks/use-file-open-events.ts:43
-msgid "Could not open the following files:"
-msgstr "Aşağıdaki dosyalar açılamadı:"
+msgid_plural "Could not open the following files:"
+msgstr[0] "Aşağıdaki dosya açılamadı:"
+msgstr[1] "Aşağıdaki dosyalar açılamadı:"
 
 #: src/components/editor-placeholder/index.tsx:26
 msgid "Create a new Markdown file or open an existing one to start editing."

@@ -149,11 +149,9 @@ msgstr "Не удалось экспортировать презентацию:
 
 #: src/hooks/use-file-open-events.ts:43
 msgid "Could not open the following file:"
-msgstr "Не удалось открыть следующий файл:"
-
-#: src/hooks/use-file-open-events.ts:43
-msgid "Could not open the following files:"
-msgstr "Не удалось открыть следующие файлы:"
+msgid_plural "Could not open the following files:"
+msgstr[0] "Не удалось открыть следующий файл:"
+msgstr[1] "Не удалось открыть следующие файлы:"
 
 #: src/components/editor-placeholder/index.tsx:26
 msgid "Create a new Markdown file or open an existing one to start editing."
