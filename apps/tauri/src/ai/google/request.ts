@@ -74,40 +74,47 @@ const EDIT_TOOL = {
 };
 
 /**
- * Builds the message that tells the model whether its edit was applied.
+ * Builds the message that tells the model whether its edits were applied.
  *
- * @param call  The model's call of the edit tool.
- * @param error Why the edit failed, when it did.
+ * @param calls  The model's calls of the edit tool.
+ * @param errors For each call, in order, why it failed, if it did.
  */
-export function toEditResponse( call: FunctionCall, error?: string ): Content {
+export function toEditResponses(
+	calls: FunctionCall[],
+	errors: ( string | undefined )[] = []
+): Content {
 	return {
 		role: 'user',
-		parts: [
-			{
+		parts: calls.map( ( call, index ) => {
+			const error = errors[ index ];
+			return {
 				functionResponse: {
 					...( call.id ? { id: call.id } : {} ),
 					name: EDIT_TOOL_NAME,
 					response: error ? { error } : { result: EDIT_RESULT },
 				},
-			},
-		],
+			};
+		} ),
 	};
 }
 
 /**
- * Builds the function call and its response that stand for an edit of an
- * earlier answer.
+ * Builds the function calls and their responses that stand for the edits
+ * of an earlier answer.
  *
- * @param edit The edit the model made.
+ * @param edits The edits the model made.
  */
-function toEditContents( edit: AiEdit ): Content[] {
-	const call: FunctionCall = {
+function toEditContents( edits: AiEdit[] ): Content[] {
+	const calls: FunctionCall[] = edits.map( ( edit ) => ( {
 		name: EDIT_TOOL_NAME,
 		args: toToolInput( edit ),
-	};
+	} ) );
 	return [
-		{ role: 'model', parts: [ { functionCall: call } ] },
-		toEditResponse( call ),
+		{
+			role: 'model',
+			parts: calls.map( ( call ) => ( { functionCall: call } ) ),
+		},
+		toEditResponses( calls ),
 	];
 }
 
@@ -131,8 +138,8 @@ function append( contents: Content[], content: Content ) {
  * Converts the editor's conversation to the Gemini API's contents.
  *
  * Only the text and the edits of earlier answers are kept. An answer that
- * edited the document becomes its text, the function call, and its
- * response, as the model says what it changes before it edits.
+ * edited the document becomes its text, the function calls, and their
+ * responses, as the model says what it changes before it edits.
  *
  * @param messages     The conversation, ending with the user's new message.
  * @param continuation The messages that continue the answer after its edit.
@@ -156,8 +163,8 @@ export function toContents(
 				parts: [ { text: message.text } ],
 			} );
 		}
-		if ( message.edit ) {
-			toEditContents( message.edit ).forEach( ( content ) =>
+		if ( message.edits?.length ) {
+			toEditContents( message.edits ).forEach( ( content ) =>
 				append( contents, content )
 			);
 		}

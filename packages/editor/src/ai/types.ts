@@ -10,11 +10,11 @@ export type AiMessage =
 			role: 'assistant';
 			text: string;
 			/**
-			 * The edit the assistant made to the document while answering,
-			 * if any. The host sends it back to the model as part of the
-			 * conversation.
+			 * The edits the assistant made to the document while answering,
+			 * in order. The host sends them back to the model as part of
+			 * the conversation.
 			 */
-			edit?: AiEdit;
+			edits?: AiEdit[];
 	  };
 
 /**

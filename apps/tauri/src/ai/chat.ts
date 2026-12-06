@@ -16,7 +16,7 @@ import {
 /**
  * Internal dependencies
  */
-import type { AiProviderAdapter, ProviderAnswer } from './provider';
+import type { AiProviderAdapter, EditCall, ProviderAnswer } from './provider';
 import { createSseParser } from './sse';
 import type { AiTransport } from './transport-type';
 
@@ -34,9 +34,7 @@ const INVALID_EDIT = `Call ${ EDIT_TOOL_NAME } with "action" set to one of ${ ED
  *
  * @param editCall The model's call of the edit tool.
  */
-function describeInvalidEdit(
-	editCall: NonNullable< ProviderAnswer[ 'editCall' ] >
-): string {
+function describeInvalidEdit( editCall: EditCall ): string {
 	return editCall.invalidJson === undefined
 		? INVALID_EDIT
 		: JSON.stringify( { INVALID_JSON: editCall.invalidJson } );
@@ -54,14 +52,16 @@ export type ChatOptions = {
 /**
  * Creates the `chat` function of `Platform.ai` for a provider.
  *
- * The model says what it changes before it calls the edit tool, so when
- * the edit is applied, the answer ends without another request. When the
- * model wrote nothing before the edit, or the edit was not applied, the
- * text is taken back, and the conversation continues in another request
- * so that the model can say what it did. That request does not allow
- * another edit, unless the edit failed, for example because its text to
- * replace was not in the document, or its input did not match the tool:
- * then the model may try again, up to `MAX_EDIT_ATTEMPTS` edits in all.
+ * The model may call the edit tool several times in one answer, and the
+ * edits are applied in order. It says what it changes before it calls the
+ * tool, so when the edits are applied, the answer ends without another
+ * request. When the model wrote nothing before the edits, or one was not
+ * applied, the text is taken back, and the conversation continues in
+ * another request so that the model can say what it did. That request
+ * does not allow more edits, unless an edit failed, for example because
+ * its text to replace was not in the document, or its input did not match
+ * the tool: then the model may try again, up to `MAX_EDIT_ATTEMPTS`
+ * requests with edits in all.
  *
  * @param options           The provider, the transport, and the model.
  * @param options.provider
@@ -138,19 +138,24 @@ export function createChat( {
 				signal
 			);
 			reportUsage( answer, onEvent );
-			if ( ! answer.editCall || ! allowEditTool ) {
+			if ( ! answer.editCalls.length || ! allowEditTool ) {
 				return;
 			}
-			const edit = toEdit( answer.editCall.input );
 			attempts++;
-			// An edit that cannot be read goes back to the model as a
-			// failed edit, so that it can correct it.
-			const result: AiEditResult | void = edit
-				? onEvent( { type: 'edit', edit } )
-				: {
-						status: 'failed',
-						reason: describeInvalidEdit( answer.editCall ),
-					};
+			// The edits are applied in order. An edit that cannot be read
+			// goes back to the model as a failed edit, so that it can
+			// correct it.
+			const results = answer.editCalls.map(
+				( editCall ): AiEditResult | void => {
+					const edit = toEdit( editCall.input );
+					return edit
+						? onEvent( { type: 'edit', edit } )
+						: {
+								status: 'failed',
+								reason: describeInvalidEdit( editCall ),
+							};
+				}
+			);
 
 			if ( signal.aborted ) {
 				throw new DOMException(
@@ -159,10 +164,13 @@ export function createChat( {
 				);
 			}
 
-			// The model said what it changed before the edit, so once the
-			// edit is applied, the answer is done, and the result does not
-			// need to go back to the model.
-			if ( result?.status === 'applied' && requestText.trim() ) {
+			// The model said what it changed before the edits, so once
+			// they are all applied, the answer is done, and the results do
+			// not need to go back to the model.
+			if (
+				results.every( ( result ) => result?.status === 'applied' ) &&
+				requestText.trim()
+			) {
 				return;
 			}
 			// Otherwise the result goes back, and the text written before
@@ -177,13 +185,16 @@ export function createChat( {
 			}
 
 			// After a failed edit, the model may correct it and try again.
-			const error =
-				result?.status === 'failed' ? result.reason : undefined;
+			const errors = results.map( ( result ) =>
+				result?.status === 'failed' ? result.reason : undefined
+			);
 			continuation = [
 				...( continuation ?? [] ),
-				...answer.continuation( error ),
+				...answer.continuation( errors ),
 			];
-			allowEditTool = !! error && attempts < MAX_EDIT_ATTEMPTS;
+			allowEditTool =
+				errors.some( ( error ) => error !== undefined ) &&
+				attempts < MAX_EDIT_ATTEMPTS;
 		}
 	};
 }

@@ -14,6 +14,7 @@ import { createHttpError } from './errors';
 import { NO_MORE_EDITS, type RequestBody } from './request';
 import answer from './fixtures/answer.sse?raw';
 import edit from './fixtures/edit.sse?raw';
+import twoEdits from './fixtures/two-edits.sse?raw';
 import editWithoutText from './fixtures/edit-without-text.sse?raw';
 import afterEdit from './fixtures/after-edit.sse?raw';
 import invalidEdit from './fixtures/invalid-edit.sse?raw';
@@ -189,6 +190,70 @@ describe( 'createChat with Anthropic', () => {
 		expect( joinText( events ) ).toBe( 'Shortening the paragraph.' );
 	} );
 
+	it( 'applies several edits in order, and ends when they are all applied', async () => {
+		const { transport, bodies } = createTransport( [ twoEdits ] );
+		const chat = createChat( { provider: anthropic, transport } );
+		const edits: unknown[] = [];
+		await chat( {
+			system: 'System prompt',
+			messages: [ { role: 'user', text: 'Make it shorter' } ],
+			onEvent: ( event ) => {
+				if ( event.type !== 'edit' ) {
+					return;
+				}
+				edits.push( event.edit );
+				return { status: 'applied' };
+			},
+			signal: new AbortController().signal,
+		} );
+
+		expect( bodies ).toHaveLength( 1 );
+		expect( edits ).toEqual( [
+			{ action: 'replace', markdown: 'A short\nparagraph.' },
+			{ action: 'replace_text', find: 'Old', markdown: 'New' },
+		] );
+	} );
+
+	it( 'sends the result of each edit back when one of them failed', async () => {
+		const { transport, bodies } = createTransport( [
+			twoEdits,
+			afterEdit,
+		] );
+		const chat = createChat( { provider: anthropic, transport } );
+		await chat( {
+			system: 'System prompt',
+			messages: [ { role: 'user', text: 'Make it shorter' } ],
+			onEvent: ( event ) => {
+				if ( event.type !== 'edit' ) {
+					return;
+				}
+				return event.edit.action === 'replace_text'
+					? { status: 'failed', reason: 'Not found.' }
+					: { status: 'applied' };
+			},
+			signal: new AbortController().signal,
+		} );
+
+		expect( bodies ).toHaveLength( 2 );
+		expect( bodies[ 1 ].messages[ 2 ] ).toEqual( {
+			role: 'user',
+			content: [
+				{
+					type: 'tool_result',
+					tool_use_id: 'toolu_01',
+					content: 'The edit was applied.',
+				},
+				{
+					type: 'tool_result',
+					tool_use_id: 'toolu_02',
+					content: 'Not found.',
+					is_error: true,
+					cache_control: { type: 'ephemeral' },
+				},
+			],
+		} );
+	} );
+
 	it( 'continues the answer after an applied edit when the model said nothing before it', async () => {
 		const { transport, bodies } = createTransport( [
 			editWithoutText,
@@ -295,10 +360,7 @@ describe( 'createChat with Anthropic', () => {
 
 		// The second edit is applied, so the answer ends with it.
 		expect( bodies ).toHaveLength( 2 );
-		expect( bodies[ 1 ].tool_choice ).toEqual( {
-			type: 'auto',
-			disable_parallel_tool_use: true,
-		} );
+		expect( bodies[ 1 ].tool_choice ).toEqual( { type: 'auto' } );
 		expect( bodies[ 1 ].messages[ 2 ] ).toEqual( {
 			role: 'user',
 			content: [

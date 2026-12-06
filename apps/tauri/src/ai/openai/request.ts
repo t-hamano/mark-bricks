@@ -51,7 +51,7 @@ export type RequestBody = {
 	input: InputItem[];
 	tools: unknown[];
 	tool_choice: 'auto' | 'none';
-	parallel_tool_calls: false;
+	parallel_tool_calls: true;
 	stream: true;
 	store: false;
 	include: [ 'reasoning.encrypted_content' ];
@@ -91,8 +91,8 @@ export function toEditCallItems( edit: AiEdit, callId: string ) {
  * Converts the editor's conversation to the Responses API's input items.
  *
  * Only the text and the edits of earlier answers are kept. An answer that
- * edited the document becomes its text, the function call, and its
- * output, as the model says what it changes before it edits.
+ * edited the document becomes its text, the function calls, and their
+ * outputs, as the model says what it changes before it edits.
  *
  * @param messages The conversation, ending with the user's new message.
  */
@@ -106,13 +106,13 @@ export function toInputItems( messages: AiMessage[] ): InputItem[] {
 		if ( message.text ) {
 			items.push( { role: 'assistant', content: message.text } );
 		}
-		if ( message.edit ) {
-			const { call, output } = toEditCallItems(
-				message.edit,
-				`call_history_${ index }`
-			);
-			items.push( call, output );
-		}
+		const rounds = ( message.edits ?? [] ).map( ( edit, number ) =>
+			toEditCallItems( edit, `call_history_${ index }_${ number }` )
+		);
+		items.push(
+			...rounds.map( ( { call } ) => call ),
+			...rounds.map( ( { output } ) => output )
+		);
 	} );
 	return items;
 }
@@ -156,8 +156,9 @@ export function buildRequestBody( {
 		// request keeps the same tools as the one before it.
 		tools: [ EDIT_TOOL ],
 		tool_choice: allowEditTool ? 'auto' : 'none',
-		// One edit per answer, since the selection changes after an edit.
-		parallel_tool_calls: false,
+		// The model may make several edits in one answer, which are applied
+		// in order.
+		parallel_tool_calls: true,
 		stream: true,
 		// The conversation is sent in full with each request, so OpenAI
 		// does not need to keep it.

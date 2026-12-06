@@ -22,6 +22,13 @@ import type { AiEditResult, AiPlatform } from './types';
 
 type EditorMode = 'visual' | 'text';
 
+/**
+ * What the model is told when it edits the selection again in an answer
+ * that already changed it.
+ */
+const SELECTION_CHANGED =
+	'An earlier edit in this answer already changed the selection. Use "replace_text" for further changes.';
+
 type UseAiChatArgs = {
 	ai: AiPlatform | undefined;
 	editorMode: EditorMode;
@@ -153,6 +160,9 @@ export function useAiChat( {
 			// edits. Changes the user makes while the answer streams are left
 			// out, so the next message tells the model about them.
 			let seenDocument = context?.document;
+			// Whether an edit of this answer replaced the selection or
+			// inserted after it. Later edits then change the text they name.
+			let hasChangedSelection = false;
 			const readDocument = () =>
 				seenDocument === undefined
 					? undefined
@@ -203,9 +213,28 @@ export function useAiChat( {
 					}
 					const canApply = target && editorModeRef.current === mode;
 					const before = canApply ? target.getDocument() : '';
-					const result: AiEditResult = canApply
-						? target.apply( event.edit )
-						: { status: 'dropped' };
+					let result: AiEditResult;
+					if ( ! canApply ) {
+						result = { status: 'dropped' };
+					} else if (
+						hasChangedSelection &&
+						event.edit.action !== 'replace_text'
+					) {
+						// The selection the message was sent with is no
+						// longer as it was.
+						result = {
+							status: 'failed',
+							reason: SELECTION_CHANGED,
+						};
+					} else {
+						result = target.apply( event.edit );
+					}
+					if (
+						result.status === 'applied' &&
+						event.edit.action !== 'replace_text'
+					) {
+						hasChangedSelection = true;
+					}
 					if (
 						canApply &&
 						result.status === 'applied' &&

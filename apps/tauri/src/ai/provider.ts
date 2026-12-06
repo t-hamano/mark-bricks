@@ -49,22 +49,29 @@ export function getEffort( models: AiModel[], id: string ) {
 }
 
 /**
+ * A call of the edit tool, as the provider read it.
+ */
+export type EditCall = { input: unknown; invalidJson?: string };
+
+/**
  * A finished answer, as the provider read it.
  */
 export type ProviderAnswer = {
 	/**
-	 * The model's call of the edit tool, if it made one. `input` is
-	 * `undefined` when it could not be parsed, and `invalidJson` then holds
-	 * its text when the provider has it.
+	 * The model's calls of the edit tool, in order. Empty when it made
+	 * none. `input` is `undefined` when it could not be parsed, and
+	 * `invalidJson` then holds its text when the provider has it.
 	 */
-	editCall?: { input: unknown; invalidJson?: string };
+	editCalls: EditCall[];
 	/**
 	 * Builds what follows the conversation to continue the answer after
-	 * the edit: the answer, and the edit tool's result, in the provider's
-	 * own format. The result is `error` when the edit failed, and
-	 * `EDIT_RESULT` otherwise.
+	 * its edits: the answer, and the edit tool's results, in the
+	 * provider's own format. Each result is its error in `errors` when the
+	 * edit failed, and `EDIT_RESULT` otherwise.
+	 *
+	 * @param errors For each call, in order, why it failed, if it did.
 	 */
-	continuation: ( error?: string ) => unknown[];
+	continuation: ( errors: ( string | undefined )[] ) => unknown[];
 	/**
 	 * The tokens the request used, when the provider reported them.
 	 */

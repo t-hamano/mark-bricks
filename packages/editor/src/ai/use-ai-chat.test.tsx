@@ -10,7 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 /**
  * Internal dependencies
  */
-import type { AiChatRequest, AiPlatform } from './types';
+import type { EditTarget } from './edit-target';
+import type { AiChatRequest, AiEdit, AiPlatform } from './types';
 import { useAiChat, type AiChat } from './use-ai-chat';
 
 (
@@ -120,5 +121,77 @@ describe( 'useAiChat', () => {
 		act( () => chat.reset() );
 		runFrames();
 		expect( chat.conversation.messages ).toEqual( [] );
+	} );
+} );
+
+describe( 'useAiChat with several edits', () => {
+	let container: HTMLDivElement;
+	let root: Root;
+	let chat: AiChat;
+	let request: AiChatRequest;
+	const applied: AiEdit[] = [];
+
+	const ai: AiPlatform = {
+		hasApiKey: () => Promise.resolve( true ),
+		chat: ( next ) => {
+			request = next;
+			return new Promise( () => {} );
+		},
+	};
+
+	const target: EditTarget = {
+		getContext: () => ( {
+			document: 'One\n',
+			selection: 'One',
+			selectionStart: 0,
+			selectionEnd: 3,
+		} ),
+		getDocument: () => 'One\n',
+		apply: ( edit ) => {
+			applied.push( edit );
+			return { status: 'applied' };
+		},
+	};
+
+	function Probe() {
+		chat = useAiChat( {
+			ai,
+			editorMode: 'visual',
+			createTarget: () => target,
+		} );
+		return null;
+	}
+
+	beforeEach( () => {
+		applied.length = 0;
+		vi.stubGlobal( 'requestAnimationFrame', () => 0 );
+		vi.stubGlobal( 'cancelAnimationFrame', () => {} );
+		container = document.createElement( 'div' );
+		root = createRoot( container );
+		act( () => root.render( <Probe /> ) );
+		act( () => chat.send( 'Question' ) );
+	} );
+
+	afterEach( () => {
+		act( () => root.unmount() );
+		vi.unstubAllGlobals();
+	} );
+
+	it( 'edits the selection only once in an answer', () => {
+		const first: AiEdit = { action: 'replace', markdown: 'Two' };
+		const again: AiEdit = { action: 'insert_after', markdown: 'Three' };
+		const elsewhere: AiEdit = {
+			action: 'replace_text',
+			find: 'Two',
+			markdown: 'Four',
+		};
+		const results: unknown[] = [];
+		act( () => {
+			[ first, again, elsewhere ].forEach( ( edit ) =>
+				results.push( request.onEvent( { type: 'edit', edit } ) )
+			);
+		} );
+		expect( applied ).toEqual( [ first, elsewhere ] );
+		expect( results[ 1 ] ).toMatchObject( { status: 'failed' } );
 	} );
 } );

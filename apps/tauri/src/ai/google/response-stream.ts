@@ -15,7 +15,7 @@ import type { ProviderAnswer } from '../provider';
 import { createStreamError, type ApiError } from './errors';
 import {
 	EDIT_TOOL_NAME,
-	toEditResponse,
+	toEditResponses,
 	type FunctionCall,
 	type Part,
 } from './request';
@@ -95,7 +95,7 @@ export function readAnswer(
 	// The answer's parts, as the API sent them, to be sent back with the
 	// edit's response. The thoughts are left out, but not their signatures.
 	const parts: Part[] = [];
-	let editCall: FunctionCall | undefined;
+	const editCalls: FunctionCall[] = [];
 	let finishReason: string | undefined;
 	let blocked = false;
 	let usage: AiUsage | undefined;
@@ -109,12 +109,10 @@ export function readAnswer(
 			return;
 		}
 		if ( part.functionCall ) {
-			// One edit per answer, since the selection changes after an
-			// edit. The API cannot be told to call one function at a time,
-			// so other calls are left out: each call sent back needs its
-			// response.
-			if ( part.functionCall.name === EDIT_TOOL_NAME && ! editCall ) {
-				editCall = part.functionCall;
+			// Calls of other functions are left out: each call sent back
+			// needs its response.
+			if ( part.functionCall.name === EDIT_TOOL_NAME ) {
+				editCalls.push( part.functionCall );
 				onActivity( 'editing' );
 				parts.push( part );
 			}
@@ -170,22 +168,21 @@ export function readAnswer(
 		if ( finishReason === 'MAX_TOKENS' ) {
 			throw lengthLimitError();
 		}
-		if ( ! editCall ) {
+		if ( ! editCalls.length ) {
 			if ( MALFORMED_CALL_REASONS.includes( finishReason ) ) {
 				return {
-					editCall: { input: undefined },
+					editCalls: [ { input: undefined } ],
 					continuation: () => [],
 					usage,
 				};
 			}
-			return { continuation: () => [], usage };
+			return { editCalls: [], continuation: () => [], usage };
 		}
-		const call = editCall;
 		return {
-			editCall: { input: call.args },
-			continuation: ( error ) => [
+			editCalls: editCalls.map( ( call ) => ( { input: call.args } ) ),
+			continuation: ( errors ) => [
 				{ role: 'model', parts },
-				toEditResponse( call, error ),
+				toEditResponses( editCalls, errors ),
 			],
 			usage,
 		};

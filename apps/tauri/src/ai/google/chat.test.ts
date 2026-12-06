@@ -245,11 +245,15 @@ describe( 'createChat with Google Gemini', () => {
 		] );
 	} );
 
-	it( 'applies only the first of several edits', async () => {
+	it( 'reports several edits in order, and answers each of them', async () => {
 		const { result, events, bodies } = run( [ twoEdits, afterEdit ] );
 		await result;
 		expect( events.filter( ( event ) => event.type === 'edit' ) ).toEqual( [
 			{ type: 'edit', edit: { action: 'replace', markdown: 'First' } },
+			{
+				type: 'edit',
+				edit: { action: 'insert_after', markdown: 'Second' },
+			},
 		] );
 		expect( bodies[ 1 ].contents.slice( 1 ) ).toEqual( [
 			{
@@ -263,6 +267,16 @@ describe( 'createChat with Google Gemini', () => {
 						},
 						thoughtSignature: 'sig_edit',
 					},
+					{
+						functionCall: {
+							id: 'call_02',
+							name: 'edit_document',
+							args: {
+								action: 'insert_after',
+								markdown: 'Second',
+							},
+						},
+					},
 				],
 			},
 			{
@@ -271,6 +285,13 @@ describe( 'createChat with Google Gemini', () => {
 					{
 						functionResponse: {
 							id: 'call_01',
+							name: 'edit_document',
+							response: { result: 'The edit was applied.' },
+						},
+					},
+					{
+						functionResponse: {
+							id: 'call_02',
 							name: 'edit_document',
 							response: { result: 'The edit was applied.' },
 						},
@@ -288,13 +309,13 @@ describe( 'createChat with Google Gemini', () => {
 				{
 					role: 'assistant',
 					text: 'Done.',
-					edit: { action: 'insert_after', markdown: 'More' },
+					edits: [ { action: 'insert_after', markdown: 'More' } ],
 				},
 				{ role: 'user', text: 'Thanks' },
 				{
 					role: 'assistant',
 					text: '',
-					edit: { action: 'replace', markdown: 'Less' },
+					edits: [ { action: 'replace', markdown: 'Less' } ],
 				},
 				{ role: 'user', text: 'Again' },
 			]

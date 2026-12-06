@@ -58,9 +58,9 @@ export const EDIT_TOOL_SCHEMA = {
 export const EDIT_RESULT = 'The edit was applied.';
 
 /**
- * How many times the model may call the edit tool in one answer: once,
- * and again after each edit that failed, for example because its `find`
- * text was not in the document.
+ * How many times the model may edit in one answer: once, with one or more
+ * calls of the edit tool, and again after an edit failed, for example
+ * because its `find` text was not in the document.
  */
 export const MAX_EDIT_ATTEMPTS = 3;
 

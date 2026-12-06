@@ -71,7 +71,7 @@ export type RequestBody = {
 	system: SystemBlock[];
 	messages: MessageParam[];
 	tools: unknown[];
-	tool_choice: { type: 'auto'; disable_parallel_tool_use: true };
+	tool_choice: { type: 'auto' };
 	output_config?: { effort: string };
 	fallbacks: 'default';
 };
@@ -113,7 +113,7 @@ export function toEditToolRound( edit: AiEdit, id: string ) {
  *
  * Only the text and the edits of earlier answers are kept, so their
  * thinking blocks are not sent back. An answer that edited the document
- * becomes its text and the tool use, and the tool's result goes at the
+ * becomes its text and the tool uses, and the tools' results go at the
  * start of the next user message, as the model says what it changes
  * before it edits.
  *
@@ -137,14 +137,14 @@ export function toMessageParams( messages: AiMessage[] ): MessageParam[] {
 		const content: ContentBlock[] = message.text
 			? [ { type: 'text', text: message.text } ]
 			: [];
-		if ( message.edit ) {
+		( message.edits ?? [] ).forEach( ( edit, number ) => {
 			const { use, result } = toEditToolRound(
-				message.edit,
-				`toolu_history_${ index }`
+				edit,
+				`toolu_history_${ index }_${ number }`
 			);
 			content.push( use );
-			pending = [ result ];
-		}
+			pending.push( result );
+		} );
 		params.push( { role: 'assistant', content } );
 	} );
 
@@ -246,11 +246,11 @@ export function buildRequestBody( {
 		// The tool stays declared when it may no longer be called, so the
 		// request keeps the same tools as the one before it.
 		tools: [ EDIT_TOOL ],
-		// One edit at a time, since the selection changes after an edit.
-		// It stays the same when the model may no longer edit, since a
-		// change keeps the messages from being read from the cache. The
-		// chat ignores an edit the model makes anyway.
-		tool_choice: { type: 'auto', disable_parallel_tool_use: true },
+		// The model may make several edits in one answer, which are applied
+		// in order. The choice stays the same when the model may no longer
+		// edit, since a change keeps the messages from being read from the
+		// cache. The chat ignores an edit the model makes anyway.
+		tool_choice: { type: 'auto' },
 		// The model's effort, from the list of models.
 		...effortOf( model ),
 		// When the model declines, the API answers with the model Anthropic
