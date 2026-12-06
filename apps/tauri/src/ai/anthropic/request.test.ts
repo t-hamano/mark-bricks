@@ -28,7 +28,7 @@ describe( 'toMessageParams', () => {
 		] );
 	} );
 
-	it( 'turns an edit into a tool use and its result before the text', () => {
+	it( 'turns an edit into the text and a tool use, with its result in the next user message', () => {
 		const edit = { action: 'replace' as const, markdown: '# Title' };
 		expect(
 			toMessageParams( [
@@ -44,6 +44,7 @@ describe( 'toMessageParams', () => {
 			{
 				role: 'assistant',
 				content: [
+					{ type: 'text', text: 'Added a title.' },
 					{
 						type: 'tool_use',
 						id: 'toolu_history_1',
@@ -60,13 +61,9 @@ describe( 'toMessageParams', () => {
 						tool_use_id: 'toolu_history_1',
 						content: 'The edit was applied.',
 					},
+					{ type: 'text', text: 'Thanks' },
 				],
 			},
-			{
-				role: 'assistant',
-				content: [ { type: 'text', text: 'Added a title.' } ],
-			},
-			{ role: 'user', content: [ { type: 'text', text: 'Thanks' } ] },
 		] );
 	} );
 

@@ -89,6 +89,15 @@ export type AiStreamEvent =
 	  }
 	| {
 			/**
+			 * Takes back text at the end of the answer, which the model wrote
+			 * before an edit whose result goes back to it. It says what it
+			 * did again once it has seen the result.
+			 */
+			type: 'discard_text';
+			text: string;
+	  }
+	| {
+			/**
 			 * The model edited the document.
 			 */
 			type: 'edit';

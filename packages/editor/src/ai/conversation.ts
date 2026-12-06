@@ -32,6 +32,13 @@ export type AssistantChatMessage = {
 	 * while the model goes on to say what it changed.
 	 */
 	activity?: 'waiting' | AiActivity;
+	/**
+	 * The length of the text when the edit was applied, or the text was
+	 * taken back. The model writes what it changes before its edit, so
+	 * when the answer ends while it is writing the edit, the text after
+	 * this is about an edit that was never applied.
+	 */
+	settledText?: number;
 	edit?: AiEdit;
 	/**
 	 * `applied` when the edit changed the document, and `dropped` when the
@@ -75,6 +82,7 @@ export type Conversation = {
 export type ConversationAction =
 	| { type: 'START'; text: string; context?: string }
 	| { type: 'APPEND_TEXT'; text: string }
+	| { type: 'DISCARD_TEXT'; text: string }
 	| { type: 'ACTIVITY'; activity: AiActivity }
 	| { type: 'EDIT'; edit: AiEdit; applied: boolean }
 	| { type: 'USAGE'; usage: AiUsage }
@@ -167,6 +175,22 @@ export function conversationReducer(
 				text: message.text + action.text,
 				activity: undefined,
 			} ) );
+		case 'DISCARD_TEXT':
+			// The text taken back is at the end of the answer.
+			return updateAnswer( conversation, ( message ) =>
+				message.text.endsWith( action.text )
+					? {
+							...message,
+							text: message.text.slice(
+								0,
+								message.text.length - action.text.length
+							),
+							settledText:
+								message.text.length - action.text.length,
+							activity: message.activity ?? 'waiting',
+						}
+					: message
+			);
 		case 'ACTIVITY':
 			return updateAnswer( conversation, ( message ) => ( {
 				...message,
@@ -177,6 +201,7 @@ export function conversationReducer(
 				...message,
 				edit: action.edit,
 				editStatus: action.applied ? 'applied' : 'dropped',
+				settledText: message.text.length,
 				activity: 'waiting',
 			} ) );
 		case 'USAGE':
@@ -205,6 +230,16 @@ export function conversationReducer(
 		case 'FINISH':
 			return updateAnswer( conversation, ( message ) => ( {
 				...message,
+				// Stopped or failed while the model wrote its edit: take back
+				// what it said about it.
+				...( action.status !== 'done' && message.activity === 'editing'
+					? {
+							text: message.text.slice(
+								0,
+								message.settledText ?? 0
+							),
+						}
+					: {} ),
 				status: action.status,
 				activity: undefined,
 				error: action.error,

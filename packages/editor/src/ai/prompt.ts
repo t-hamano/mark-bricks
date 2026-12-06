@@ -37,7 +37,8 @@ export function buildSystemPrompt( document: string | null ): string {
 		'For "replace_text", set "find" to the exact text to change, copied from the document without the line numbers, and long enough to match only one place. The Markdown replaces only that text, so to change the front matter this way, replace only lines inside it. If the tool says the text was not found, or matches more than one place, correct "find" and try again.',
 		'Front matter, such as Marp directives, must be the first lines of the document: a line of exactly "---", the YAML keys with no blank lines, and a closing line of exactly "---". To change it, start your Markdown with the whole front matter in that form.',
 		'When the user only asks a question, answer it without editing.',
-		'After editing, briefly say what you changed. Do not repeat the content you wrote.'
+		'Every time you edit, first briefly say what you changed, then call the tool in the same answer. The edit is applied when your answer ends, and the user reads your words with it, so write as if it is done. Do not repeat the content you write.',
+		'When the result of your edit comes back to you, the user did not see the words you wrote before it. If you edit again, again say what you change before the edit. Otherwise, say what you changed.'
 	);
 	if ( isMarpDocument( document.trimStart() ) ) {
 		lines.push( '', MARP_GUIDE );

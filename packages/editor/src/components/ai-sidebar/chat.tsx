@@ -98,6 +98,9 @@ function formatUsage( usage: AiUsage ): string {
 function AssistantMessage( { message }: { message: AssistantChatMessage } ) {
 	const activity =
 		message.status === 'streaming' ? message.activity : undefined;
+	// The model says what it changed before it writes the edit, so its words
+	// are shown faded until the edit is applied.
+	const isPending = activity === 'editing';
 
 	return (
 		<Stack
@@ -106,7 +109,9 @@ function AssistantMessage( { message }: { message: AssistantChatMessage } ) {
 			gap="sm"
 		>
 			{ message.text && (
-				<AnswerMarkdown>{ message.text }</AnswerMarkdown>
+				<div className={ isPending ? 'is-pending' : undefined }>
+					<AnswerMarkdown>{ message.text }</AnswerMarkdown>
+				</div>
 			) }
 			{ message.editStatus === 'applied' && (
 				<Text variant="body-sm" className="ai-chat__message-status">

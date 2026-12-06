@@ -14,6 +14,7 @@ import { createHttpError } from './errors';
 import { NO_MORE_EDITS, type RequestBody } from './request';
 import answer from './fixtures/answer.sse?raw';
 import edit from './fixtures/edit.sse?raw';
+import editWithoutText from './fixtures/edit-without-text.sse?raw';
 import afterEdit from './fixtures/after-edit.sse?raw';
 import invalidEdit from './fixtures/invalid-edit.sse?raw';
 import refusal from './fixtures/refusal.sse?raw';
@@ -58,10 +59,21 @@ async function run( streams: string[], signal = new AbortController().signal ) {
 	return { result, events, bodies, transport };
 }
 
+/**
+ * The text the events show, with the text they took back left out.
+ *
+ * @param events The events.
+ */
 function joinText( events: AiStreamEvent[] ) {
-	return events
-		.map( ( event ) => ( event.type === 'text' ? event.text : '' ) )
-		.join( '' );
+	return events.reduce( ( text, event ) => {
+		if ( event.type === 'text' ) {
+			return text + event.text;
+		}
+		if ( event.type === 'discard_text' ) {
+			return text.slice( 0, text.length - event.text.length );
+		}
+		return text;
+	}, '' );
 }
 
 /**
@@ -120,6 +132,7 @@ describe( 'createChat with Anthropic', () => {
 			'editing',
 			'usage',
 			'edit',
+			'discard_text',
 			'text',
 			'usage',
 		] );
@@ -150,7 +163,59 @@ describe( 'createChat with Anthropic', () => {
 		);
 	} );
 
-	it( 'reports an edit, then continues the answer after it', async () => {
+	it( 'ends the answer when the edit is applied after the model said what it changed', async () => {
+		const { transport, bodies } = createTransport( [ edit ] );
+		const chat = createChat( { provider: anthropic, transport } );
+		const events: AiStreamEvent[] = [];
+		await chat( {
+			system: 'System prompt',
+			messages: [ { role: 'user', text: 'Make it shorter' } ],
+			onEvent: ( event ) => {
+				events.push( event );
+				return event.type === 'edit'
+					? { status: 'applied' }
+					: undefined;
+			},
+			signal: new AbortController().signal,
+		} );
+
+		expect( bodies ).toHaveLength( 1 );
+		expect( events.filter( ( event ) => event.type === 'edit' ) ).toEqual( [
+			{
+				type: 'edit',
+				edit: { action: 'replace', markdown: 'A short\nparagraph.' },
+			},
+		] );
+		expect( joinText( events ) ).toBe( 'Shortening the paragraph.' );
+	} );
+
+	it( 'continues the answer after an applied edit when the model said nothing before it', async () => {
+		const { transport, bodies } = createTransport( [
+			editWithoutText,
+			afterEdit,
+		] );
+		const chat = createChat( { provider: anthropic, transport } );
+		const events: AiStreamEvent[] = [];
+		await chat( {
+			system: 'System prompt',
+			messages: [ { role: 'user', text: 'Make it shorter' } ],
+			onEvent: ( event ) => {
+				events.push( event );
+				return event.type === 'edit'
+					? { status: 'applied' }
+					: undefined;
+			},
+			signal: new AbortController().signal,
+		} );
+
+		expect( bodies ).toHaveLength( 2 );
+		expect(
+			events.some( ( event ) => event.type === 'discard_text' )
+		).toBe( false );
+		expect( joinText( events ) ).toBe( 'I cut it to one sentence.' );
+	} );
+
+	it( 'takes back the text before an edit that was not applied, and continues the answer', async () => {
 		const { result, events, bodies } = await run( [ edit, afterEdit ] );
 		await result;
 
@@ -160,9 +225,12 @@ describe( 'createChat with Anthropic', () => {
 				edit: { action: 'replace', markdown: 'A short\nparagraph.' },
 			},
 		] );
-		expect( joinText( events ) ).toBe(
-			'Shortening the paragraph.\n\nI cut it to one sentence.'
-		);
+		expect(
+			events.filter( ( event ) => event.type === 'discard_text' )
+		).toEqual( [
+			{ type: 'discard_text', text: 'Shortening the paragraph.' },
+		] );
+		expect( joinText( events ) ).toBe( 'I cut it to one sentence.' );
 
 		expect( bodies ).toHaveLength( 2 );
 		const [ first, second ] = bodies;
@@ -207,11 +275,7 @@ describe( 'createChat with Anthropic', () => {
 	} );
 
 	it( 'lets the model try again after a failed edit', async () => {
-		const { transport, bodies } = createTransport( [
-			edit,
-			edit,
-			afterEdit,
-		] );
+		const { transport, bodies } = createTransport( [ edit, edit ] );
 		const chat = createChat( { provider: anthropic, transport } );
 		let edits = 0;
 		await chat( {
@@ -229,7 +293,8 @@ describe( 'createChat with Anthropic', () => {
 			signal: new AbortController().signal,
 		} );
 
-		expect( bodies ).toHaveLength( 3 );
+		// The second edit is applied, so the answer ends with it.
+		expect( bodies ).toHaveLength( 2 );
 		expect( bodies[ 1 ].tool_choice ).toEqual( {
 			type: 'auto',
 			disable_parallel_tool_use: true,
@@ -246,21 +311,6 @@ describe( 'createChat with Anthropic', () => {
 				},
 			],
 		} );
-		expect( bodies[ 2 ].tool_choice ).toEqual( bodies[ 1 ].tool_choice );
-		// Both attempts stay in the conversation.
-		expect( bodies[ 2 ].messages ).toHaveLength( 5 );
-		expect( bodies[ 2 ].messages[ 4 ].content ).toEqual( [
-			{
-				type: 'tool_result',
-				tool_use_id: 'toolu_01',
-				content: 'The edit was applied.',
-			},
-			{
-				type: 'text',
-				text: NO_MORE_EDITS,
-				cache_control: { type: 'ephemeral' },
-			},
-		] );
 	} );
 
 	it( 'stops letting the model edit after three failed edits', async () => {

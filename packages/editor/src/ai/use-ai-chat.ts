@@ -183,6 +183,11 @@ export function useAiChat( {
 						addTextToBuffer( event.text );
 						return;
 					}
+					if ( event.type === 'discard_text' ) {
+						commitBufferedText();
+						dispatch( { type: 'DISCARD_TEXT', text: event.text } );
+						return;
+					}
 					if ( event.type === 'usage' ) {
 						commitBufferedText();
 						dispatch( { type: 'USAGE', usage: event.usage } );

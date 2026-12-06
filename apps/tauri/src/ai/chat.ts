@@ -54,12 +54,14 @@ export type ChatOptions = {
 /**
  * Creates the `chat` function of `Platform.ai` for a provider.
  *
- * When the model edits the document, the edit is reported, and the
- * conversation continues in another request so that the model can say
- * what it changed. That request does not allow another edit, unless the
- * edit failed, for example because its text to replace was not in the
- * document, or its input did not match the tool: then the model may try
- * again, up to `MAX_EDIT_ATTEMPTS` edits in all.
+ * The model says what it changes before it calls the edit tool, so when
+ * the edit is applied, the answer ends without another request. When the
+ * model wrote nothing before the edit, or the edit was not applied, the
+ * text is taken back, and the conversation continues in another request
+ * so that the model can say what it did. That request does not allow
+ * another edit, unless the edit failed, for example because its text to
+ * replace was not in the document, or its input did not match the tool:
+ * then the model may try again, up to `MAX_EDIT_ATTEMPTS` edits in all.
  *
  * @param options           The provider, the transport, and the model.
  * @param options.provider
@@ -99,9 +101,12 @@ export function createChat( {
 		onEvent,
 		signal,
 	}: AiChatRequest ): Promise< void > {
-		let hasText = false;
+		// The text shown so far, and the text of the current request.
+		let shownText = '';
+		let requestText = '';
 		const onText = ( text: string ) => {
-			hasText = true;
+			shownText += text;
+			requestText += text;
 			onEvent( { type: 'text', text } );
 		};
 		const onActivity = ( activity: AiActivity ) =>
@@ -111,8 +116,9 @@ export function createChat( {
 		let allowEditTool = true;
 		let attempts = 0;
 		while ( true ) {
-			// Separate the text before an edit from the text after it.
-			let needsSeparator = hasText;
+			// Separate the text of this request from the text before it.
+			let needsSeparator = !! shownText;
+			requestText = '';
 			const answer = await streamAnswer(
 				provider.buildRequest( {
 					model,
@@ -151,6 +157,23 @@ export function createChat( {
 					'The answer was stopped.',
 					'AbortError'
 				);
+			}
+
+			// The model said what it changed before the edit, so once the
+			// edit is applied, the answer is done, and the result does not
+			// need to go back to the model.
+			if ( result?.status === 'applied' && requestText.trim() ) {
+				return;
+			}
+			// Otherwise the result goes back, and the text written before
+			// the edit is taken back, since it may not match what happened.
+			// The model then says what it did again.
+			if ( requestText ) {
+				shownText = shownText.slice(
+					0,
+					shownText.length - requestText.length
+				);
+				onEvent( { type: 'discard_text', text: requestText } );
 			}
 
 			// After a failed edit, the model may correct it and try again.
