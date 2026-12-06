@@ -262,7 +262,10 @@ export function AiChat( { ai, chat, selectionSummary }: Props ) {
 		if (
 			event.key === 'Enter' &&
 			! event.shiftKey &&
-			! event.nativeEvent.isComposing
+			! event.nativeEvent.isComposing &&
+			// Safari ends the composition before the Enter that confirms it,
+			// so that Enter reports keyCode 229 instead.
+			event.nativeEvent.keyCode !== 229
 		) {
 			event.preventDefault();
 			submit();
