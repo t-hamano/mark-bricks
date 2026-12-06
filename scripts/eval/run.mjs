@@ -43,13 +43,13 @@ if ( ! vars.request || typeof vars.document !== 'string' ) {
 }
 
 const envFile = path.join( ROOT, '.env' );
-if ( ! process.env.ANTHROPIC_API_KEY && fs.existsSync( envFile ) ) {
+if ( ! process.env.MARKBRICKS_EVAL_API_KEY && fs.existsSync( envFile ) ) {
 	process.loadEnvFile( envFile );
 }
-const apiKey = process.env.ANTHROPIC_API_KEY;
+const apiKey = process.env.MARKBRICKS_EVAL_API_KEY;
 if ( ! apiKey ) {
 	console.error(
-		'Set ANTHROPIC_API_KEY in .env at the root of the repository.'
+		'Set MARKBRICKS_EVAL_API_KEY in .env at the root of the repository, or in the environment.'
 	);
 	process.exit( 1 );
 }

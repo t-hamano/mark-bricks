@@ -6,10 +6,10 @@ The prompt, the document context, the chat loop, and the Anthropic adapter are t
 
 ## Running
 
-1. Put your Anthropic API key in `.env` at the root of the repository. The file is ignored by Git.
+1. Put your Anthropic API key in `.env` at the root of the repository, as `MARKBRICKS_EVAL_API_KEY`. The file is ignored by Git. A variable of that name in the environment is used instead, as in a cloud environment. It has its own name so that it does not change the key other tools use.
 
     ```sh
-    ANTHROPIC_API_KEY=sk-ant-...
+    MARKBRICKS_EVAL_API_KEY=sk-ant-...
     ```
 
 2. Run the cases. Each run sends real requests and costs a little.
