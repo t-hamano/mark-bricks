@@ -257,6 +257,10 @@ describe( 'AiPanel', () => {
 		expect( card( 'anthropic' ).textContent ).toContain(
 			'The model claude-opus-4-8 is no longer available, so no model is selected.'
 		);
+		expect( card( 'anthropic' ).textContent ).toContain(
+			'No model selected'
+		);
+		expect( card( 'anthropic' ).textContent ).not.toContain( 'Connected' );
 		expect(
 			card( 'anthropic' ).querySelector( '[role="combobox"]' )
 				?.textContent
@@ -268,6 +272,9 @@ describe( 'AiPanel', () => {
 		await render( { models: { anthropic: 'claude-opus-5-5' } } );
 		expect( card( 'anthropic' ).textContent ).not.toContain(
 			'no longer available'
+		);
+		expect( card( 'anthropic' ).textContent ).not.toContain(
+			'No model selected'
 		);
 	} );
 

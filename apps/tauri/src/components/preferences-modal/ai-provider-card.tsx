@@ -158,7 +158,12 @@ export function AiProviderCard( {
 					align="center"
 				>
 					<Card.Title>{ providerInfo.name }</Card.Title>
-					{ hasKey && (
+					{ hasKey && isUnlisted && (
+						<Badge intent="high">
+							{ __( 'No model selected', 'mark-bricks' ) }
+						</Badge>
+					) }
+					{ hasKey && ! isUnlisted && (
 						<Badge intent="stable">
 							{ __( 'Connected', 'mark-bricks' ) }
 						</Badge>
@@ -334,7 +339,7 @@ export function AiProviderCard( {
 						/>
 					) }
 					{ hasKey && isUnlisted && (
-						<Notice.Root intent="warning">
+						<Notice.Root intent="error">
 							<Notice.Description>
 								{ sprintf(
 									/* translators: %s: The id of the AI model that was chosen, such as claude-opus-4-8. */
