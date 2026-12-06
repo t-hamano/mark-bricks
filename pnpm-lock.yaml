@@ -359,6 +359,9 @@ importers:
       '@wordpress/keycodes':
         specifier: ^5.1.0
         version: 5.1.0(@types/react@19.3.0)
+      '@wordpress/notices':
+        specifier: ^6.1.0
+        version: 6.1.0(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/private-apis':
         specifier: ^3.1.0
         version: 3.1.0
