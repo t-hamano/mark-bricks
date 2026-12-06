@@ -181,11 +181,19 @@ function deriveOptions( block: Block ): Options {
 				current.attributes as BlockAttributes;
 			const marker = markdownData?.marker;
 			if ( marker ) {
+				// A list whose type was switched in the editor, or that was
+				// created as an ordered list, keeps a marker of the other
+				// kind, which remark-stringify rejects. The kind's default
+				// marker is written instead.
+				const isOrderedMarker = marker === '.' || marker === ')';
 				if ( ordered && ! options.bulletOrdered ) {
-					options.bulletOrdered =
-						marker as Options[ 'bulletOrdered' ];
+					options.bulletOrdered = (
+						isOrderedMarker ? marker : DEFAULT_ORDERED_MARKER
+					) as Options[ 'bulletOrdered' ];
 				} else if ( ! ordered && ! options.bullet ) {
-					options.bullet = marker as Options[ 'bullet' ];
+					options.bullet = (
+						isOrderedMarker ? DEFAULT_UNORDERED_MARKER : marker
+					) as Options[ 'bullet' ];
 				}
 			}
 			if (
