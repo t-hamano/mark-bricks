@@ -8,8 +8,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
-"POT-Creation-Date: 2026-11-14T12:14:49.238Z\n"
-"PO-Revision-Date: 2026-11-14T12:14:53.526Z\n"
+"POT-Creation-Date: 2026-12-06T06:36:02.244Z\n"
+"PO-Revision-Date: 2026-12-06T06:37:52.681Z\n"
 "Last-Translator: Aki Hamano <->\n"
 "Language-Team: Aki Hamano <->\n"
 "X-Generator: @wp-blocks/make-pot 1.6.6\n"
@@ -17,12 +17,12 @@ msgstr ""
 "X-Domain: mark-bricks\n"
 
 # 1: The number of tokens the AI model read. 2: How many of them it read from the cache, at a lower price. 3: The number of tokens it wrote.
-#: src/components/ai-sidebar/chat.tsx:74
+#: src/components/ai-sidebar/chat.tsx:83
 msgid "%1$s input tokens (%2$s cached), %3$s output tokens"
 msgstr "入力 %1$s トークン（キャッシュ %2$s）、出力 %3$s トークン"
 
 # 1: The number of tokens the AI model read. 2: The number of tokens it wrote.
-#: src/components/ai-sidebar/chat.tsx:85
+#: src/components/ai-sidebar/chat.tsx:94
 msgid "%1$s input tokens, %2$s output tokens"
 msgstr "入力 %1$s トークン、出力 %2$s トークン"
 
@@ -148,11 +148,11 @@ msgstr "適用"
 msgid "Apply to"
 msgstr "適用範囲"
 
-#: src/components/ai-sidebar/chat.tsx:318
+#: src/components/ai-sidebar/chat.tsx:379
 msgid "Ask the AI Assistant"
 msgstr "AI アシスタントに質問"
 
-#: src/components/ai-sidebar/chat.tsx:296
+#: src/components/ai-sidebar/chat.tsx:342
 msgid ""
 "Ask the AI Assistant to write or edit. Your selection, or the line the "
 "cursor is on in the code editor, is sent with your message."
@@ -186,12 +186,12 @@ msgctxt "slide pattern"
 msgid "Binary file"
 msgstr "バイナリファイル"
 
-#: src/components/editor-header/index.tsx:112
+#: src/components/editor-header/index.tsx:114
 msgid "Block Inserter"
 msgstr "ブロックインサーター"
 
-#: src/components/inserter-sidebar/index.tsx:168
-#: src/components/inserter-sidebar/index.tsx:300
+#: src/components/inserter-sidebar/index.tsx:174
+#: src/components/inserter-sidebar/index.tsx:306
 msgid "Blocks"
 msgstr "ブロック"
 
@@ -269,9 +269,9 @@ msgstr "背景色のついたクラシックなテーマ。"
 msgid "Clear formatting"
 msgstr "書式をクリア"
 
-#: src/components/slide-pattern-modal/index.tsx:224
+#: src/components/slide-pattern-modal/index.tsx:225
 #: src/components/list-view-sidebar/index.tsx:64
-#: src/components/inserter-sidebar/index.tsx:284
+#: src/components/inserter-sidebar/index.tsx:290
 #: src/components/ai-sidebar/sidebar.tsx:107
 msgid "Close"
 msgstr "閉じる"
@@ -280,11 +280,11 @@ msgstr "閉じる"
 msgid "Close AI Assistant"
 msgstr "AI アシスタントを閉じる"
 
-#: src/components/editor-header/index.tsx:111
+#: src/components/editor-header/index.tsx:113
 msgid "Close Block Inserter"
 msgstr "ブロックインサーターを閉じる"
 
-#: src/components/editor/index.tsx:111
+#: src/components/editor/index.tsx:113
 msgid "Code editor"
 msgstr "コードエディター"
 
@@ -335,7 +335,7 @@ msgid "Display these keyboard shortcuts."
 msgstr "これらのキーボードショートカットを表示する。"
 
 #: src/components/list-view-sidebar/index.tsx:43
-#: src/components/editor-header/index.tsx:153
+#: src/components/editor-header/index.tsx:155
 msgid "Document Overview"
 msgstr "ドキュメント概観"
 
@@ -347,11 +347,11 @@ msgstr "画像を編集"
 msgid "Edit table"
 msgstr "表を編集"
 
-#: src/components/ai-sidebar/chat.tsx:106
+#: src/components/ai-sidebar/chat.tsx:121
 msgid "Edited the document."
 msgstr "ドキュメントを編集しました。"
 
-#: src/components/ai-sidebar/chat.tsx:55
+#: src/components/ai-sidebar/chat.tsx:62
 msgid "Editing the document…"
 msgstr "ドキュメントを編集しています…"
 
@@ -476,7 +476,7 @@ msgid "Heading"
 msgstr "見出し"
 
 # %d: heading level e.g: "1", "2", "3"
-#: src/block-library/heading/index.ts:51
+#: src/block-library/heading/index.ts:53
 msgid "Heading %d"
 msgstr "見出し %d"
 
@@ -543,7 +543,7 @@ msgstr "高さ"
 msgid "Hide"
 msgstr "非表示"
 
-#: src/components/editor-header/index.tsx:152
+#: src/components/editor-header/index.tsx:154
 msgid "Hide Document Overview"
 msgstr "ドキュメント概観を非表示"
 
@@ -663,11 +663,11 @@ msgid ""
 "side by side."
 msgstr "スライドの背景画像を横並びではなく上から下へ並べます。"
 
-#: src/format-library/link/index.tsx:36
+#: src/format-library/link/index.tsx:37
 msgid "Link"
 msgstr "リンク"
 
-#: src/block-library/list-item/edit.tsx:149
+#: src/block-library/list-item/edit.tsx:146
 msgid "List"
 msgstr "リスト"
 
@@ -675,7 +675,7 @@ msgstr "リスト"
 msgid "List View"
 msgstr "リスト表示"
 
-#: src/block-library/list-item/edit.tsx:147
+#: src/block-library/list-item/edit.tsx:144
 msgid "List text"
 msgstr "リストのテキスト"
 
@@ -700,7 +700,7 @@ msgstr "Markdown"
 msgid "Marp"
 msgstr "Marp"
 
-#: src/components/editor-header/index.tsx:184
+#: src/components/editor-header/index.tsx:183
 msgid "Marp Mode"
 msgstr "Marp モード"
 
@@ -718,11 +718,11 @@ msgstr "Marp パターン"
 msgid "Marp reads these words as settings: %s"
 msgstr "Marp はこれらの単語を設定として読み取ります: %s"
 
-#: src/block-library/html/edit.tsx:80
+#: src/block-library/html/edit.tsx:135
 msgid "Marp slide settings"
 msgstr "Marp スライド設定"
 
-#: src/components/ai-sidebar/chat.tsx:316
+#: src/components/ai-sidebar/chat.tsx:377
 msgid "Message"
 msgstr "メッセージ"
 
@@ -742,6 +742,7 @@ msgstr ""
 "ドキュメントの構造を調べ、空白や不正確な見出しレベルなどの問題に対処します。"
 
 #: src/components/ai-sidebar/sidebar.tsx:97
+#: src/components/ai-sidebar/chat.tsx:361
 msgid "New conversation"
 msgstr "新しい会話"
 
@@ -775,11 +776,11 @@ msgstr "専用アプリ"
 msgid "Open by default"
 msgstr "デフォルトで開く"
 
-#: src/components/ai-sidebar/chat.tsx:288
+#: src/components/ai-sidebar/chat.tsx:334
 msgid "Open settings"
 msgstr "設定を開く"
 
-#: src/block-library/list/edit.tsx:51
+#: src/block-library/list/edit.tsx:50
 msgid "Ordered"
 msgstr "順序付きリスト"
 
@@ -807,7 +808,7 @@ msgstr "ページ番号"
 msgid "Paginate"
 msgstr "ページ番号"
 
-#: src/format-library/link/inline.tsx:138
+#: src/format-library/link/inline.tsx:141
 #: src/format-library/image/inline.tsx:119
 msgid "Paste or type URL"
 msgstr "URL を入力または貼り付け"
@@ -866,11 +867,15 @@ msgctxt "slide pattern"
 msgid "Quote on an image"
 msgstr "画像の上に引用"
 
+#: src/components/ai-sidebar/chat.tsx:64
+msgid "Reading the document…"
+msgstr "ドキュメントを読んでいます…"
+
 #: src/components/front-matter-editor/index.tsx:498
 msgid "Recolor the theme. The colors are written to style."
 msgstr "テーマの色を変更します。色は style に書き込まれます。"
 
-#: src/components/editor-header/index.tsx:137
+#: src/components/editor-header/index.tsx:139
 msgid "Redo"
 msgstr "やり直す"
 
@@ -890,7 +895,7 @@ msgstr "フィルターを削除"
 msgid "Reset"
 msgstr "リセット"
 
-#: src/components/inserter-sidebar/index.tsx:269
+#: src/components/inserter-sidebar/index.tsx:275
 msgid "Reset search"
 msgstr "検索をリセット"
 
@@ -915,15 +920,15 @@ msgstr "ゴシック"
 msgid "Scale"
 msgstr "拡大縮小"
 
-#: src/components/inserter-sidebar/index.tsx:256
+#: src/components/inserter-sidebar/index.tsx:262
 msgid "Search"
 msgstr "検索"
 
-#: src/components/inserter-sidebar/index.tsx:251
+#: src/components/inserter-sidebar/index.tsx:257
 msgid "Search for blocks"
 msgstr "ブロックを検索"
 
-#: src/components/inserter-sidebar/index.tsx:247
+#: src/components/inserter-sidebar/index.tsx:253
 msgid "Search for slide patterns"
 msgstr "スライドパターンを検索"
 
@@ -938,7 +943,7 @@ msgstr "入力しながらスライドを確認"
 msgid "See the <a>Marp documentation</a> for other settings."
 msgstr "その他の設定は<a>Marp のドキュメント</a>を参照してください。"
 
-#: src/components/ai-sidebar/chat.tsx:339
+#: src/components/ai-sidebar/chat.tsx:400
 msgid "Send"
 msgstr "送信"
 
@@ -946,7 +951,7 @@ msgstr "送信"
 msgid "Serif"
 msgstr "明朝"
 
-#: src/components/ai-sidebar/chat.tsx:278
+#: src/components/ai-sidebar/chat.tsx:324
 msgid "Set an API key to use the AI Assistant."
 msgstr "AI アシスタントを使うには API キーを設定してください。"
 
@@ -979,7 +984,7 @@ msgctxt "slide pattern"
 msgid "Show your slides in full screen"
 msgstr "スライドを全画面で表示"
 
-#: src/format-library/link/inline.tsx:115
+#: src/format-library/link/inline.tsx:119
 #: src/format-library/image/inline.tsx:161
 #: src/block-library/image/edit.tsx:312
 msgid "Shown as a tooltip on hover."
@@ -1016,7 +1021,7 @@ msgid "Slide app"
 msgstr "スライドアプリ"
 
 #: src/components/inserter-sidebar/slide-pattern-list.tsx:99
-#: src/components/inserter-sidebar/index.tsx:303
+#: src/components/inserter-sidebar/index.tsx:309
 msgid "Slide patterns"
 msgstr "スライドパターン"
 
@@ -1048,11 +1053,11 @@ msgstr "分割幅"
 msgid "Stack vertically"
 msgstr "縦に並べる"
 
-#: src/components/ai-sidebar/chat.tsx:330
+#: src/components/ai-sidebar/chat.tsx:391
 msgid "Stop"
 msgstr "停止"
 
-#: src/components/ai-sidebar/chat.tsx:133
+#: src/components/ai-sidebar/chat.tsx:148
 msgid "Stopped."
 msgstr "停止しました。"
 
@@ -1101,7 +1106,18 @@ msgstr "各スライドの上部に表示するテキスト。"
 msgid "Text shown at the top of the slide."
 msgstr "スライドの上部に表示するテキストです。"
 
-#: src/components/ai-sidebar/chat.tsx:140
+# %d: The number of blocks.
+#: src/ai/highlight-changes.ts:103
+msgid "The AI changed %d block."
+msgid_plural "The AI changed %d blocks."
+msgstr[0] "AI が %d 個のブロックを変更しました。"
+msgstr[1] "AI が %d 個のブロックを変更しました。"
+
+#: src/ai/highlight-changes.ts:119
+msgid "The AI changed the document."
+msgstr "AI がドキュメントを変更しました。"
+
+#: src/components/ai-sidebar/chat.tsx:155
 msgid "The answer could not be loaded."
 msgstr "回答を読み込めませんでした。"
 
@@ -1113,7 +1129,7 @@ msgstr "スライドの縦横比。"
 msgid "The diagram could not be rendered."
 msgstr "図を描画できませんでした。"
 
-#: src/components/ai-sidebar/chat.tsx:111
+#: src/components/ai-sidebar/chat.tsx:126
 msgid ""
 "The edit was not applied because the selection changed, for example by "
 "switching editors."
@@ -1172,9 +1188,17 @@ msgstr "テーマの色"
 msgid "Theme font"
 msgstr "テーマの書体"
 
-#: src/components/ai-sidebar/chat.tsx:53
+#: src/components/ai-sidebar/chat.tsx:60
 msgid "Thinking…"
 msgstr "考えています…"
+
+#: src/components/ai-sidebar/chat.tsx:354
+msgid ""
+"This conversation has grown long, so each message costs more. Start a new "
+"conversation to keep the cost down."
+msgstr ""
+"会話が長くなったため、メッセージごとのコストが増えています。コストを抑えるに"
+"は新しい会話を始めてください。"
 
 #: src/block-library/html/marp-directive-settings.tsx:198
 msgid "This slide"
@@ -1194,7 +1218,7 @@ msgstr "縦に並んだ 3 枚の画像とテキスト"
 msgid "Tip"
 msgstr "ヒント"
 
-#: src/format-library/link/inline.tsx:100
+#: src/format-library/link/inline.tsx:104
 #: src/format-library/image/inline.tsx:157
 #: src/components/slide-pattern-modal/index.tsx:70
 #: src/block-library/image/edit.tsx:305
@@ -1246,15 +1270,15 @@ msgctxt "slide pattern"
 msgid "Title on an image"
 msgstr "画像の上にタイトル"
 
-#: src/block-library/list-item/edit.tsx:133
+#: src/block-library/list-item/edit.tsx:132
 msgid "Toggle task"
 msgstr "タスクを切り替え"
 
-#: src/block-library/list-item/edit.tsx:162
+#: src/block-library/list-item/edit.tsx:159
 msgid "Turn into a regular item"
 msgstr "通常の項目に変換"
 
-#: src/block-library/list-item/edit.tsx:163
+#: src/block-library/list-item/edit.tsx:160
 msgid "Turn into a task item"
 msgstr "タスク項目に変換"
 
@@ -1291,13 +1315,15 @@ msgstr "URL またはファイルパス"
 msgid ""
 "Unavailable because style uses YAML features the editor can’t change, such "
 "as an anchor or a tag."
-msgstr "style がエディターで変更できない YAML の機能（アンカーやタグなど）を使っているため、利用できません。"
+msgstr ""
+"style がエディターで変更できない YAML の機能（アンカーやタグなど）を使ってい"
+"るため、利用できません。"
 
 #: src/components/keyboard-shortcuts/hooks.ts:134
 msgid "Underline the selected text."
 msgstr "選択したテキストに下線を付ける。"
 
-#: src/components/editor-header/index.tsx:128
+#: src/components/editor-header/index.tsx:130
 msgid "Undo"
 msgstr "元に戻す"
 
@@ -1305,7 +1331,7 @@ msgstr "元に戻す"
 msgid "Undo your last changes."
 msgstr "直前の変更を取り消す。"
 
-#: src/block-library/list/edit.tsx:45
+#: src/block-library/list/edit.tsx:44
 msgid "Unordered"
 msgstr "順序なしリスト"
 
@@ -1320,7 +1346,7 @@ msgctxt "slide pattern"
 msgid "Use any text editor"
 msgstr "好きなテキストエディターで"
 
-#: src/components/ai-sidebar/chat.tsx:57
+#: src/components/ai-sidebar/chat.tsx:66
 msgid "Waiting for the answer…"
 msgstr "回答を待っています…"
 
@@ -1339,7 +1365,7 @@ msgctxt "slide pattern"
 msgid "Write"
 msgstr "書く"
 
-#: src/block-library/html/edit.tsx:52
+#: src/block-library/html/edit.tsx:107
 msgid "Write HTML…"
 msgstr "HTML を入力…"
 
