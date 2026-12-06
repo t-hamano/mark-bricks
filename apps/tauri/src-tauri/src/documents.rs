@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use notify_debouncer_mini::notify::{RecommendedWatcher, RecursiveMode};
-use notify_debouncer_mini::{new_debouncer, DebounceEventResult, Debouncer};
+use notify_debouncer_mini::{new_debouncer, DebounceEventResult, DebouncedEventBatch, Debouncer};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_dialog::DialogExt;
@@ -384,13 +384,19 @@ fn start_watcher(
     let debouncer = new_debouncer(
         Duration::from_millis(300),
         move |result: DebounceEventResult| {
-            let (Ok(events), Some(documents)) = (result, weak.upgrade()) else {
+            let (Ok(batch), Some(documents)) = (result, weak.upgrade()) else {
                 return;
             };
-            let paths: Vec<PathBuf> = events.into_iter().map(|event| event.path).collect();
+            // `None` refreshes every open document, for when events were missed.
+            let paths: Option<Vec<PathBuf>> = match batch {
+                DebouncedEventBatch::Events(events) => {
+                    Some(events.into_iter().map(|event| event.path).collect())
+                }
+                _ => None,
+            };
             let Ok(changes) = documents
                 .lock()
-                .map(|mut registry| registry.refresh(&paths))
+                .map(|mut registry| registry.refresh(paths.as_deref()))
             else {
                 return;
             };
@@ -441,19 +447,25 @@ impl DocumentRegistry {
     }
 
     /// Rereads the documents in the directories of the changed `paths`.
-    fn refresh(&mut self, paths: &[PathBuf]) -> Vec<DocumentChange> {
-        let directories: HashSet<&Path> = paths
-            .iter()
-            .flat_map(|path| [Some(path.as_path()), path.parent()])
-            .flatten()
-            .collect();
+    /// Refreshes the documents in the directories of `paths`, or every open
+    /// document when `paths` is `None`.
+    fn refresh(&mut self, paths: Option<&[PathBuf]>) -> Vec<DocumentChange> {
+        let directories: Option<HashSet<&Path>> = paths.map(|paths| {
+            paths
+                .iter()
+                .flat_map(|path| [Some(path.as_path()), path.parent()])
+                .flatten()
+                .collect()
+        });
         self.documents
             .iter_mut()
             .filter(|(_, document)| {
-                document
-                    .canonical_path
-                    .parent()
-                    .is_some_and(|directory| directories.contains(directory))
+                directories.as_ref().is_none_or(|directories| {
+                    document
+                        .canonical_path
+                        .parent()
+                        .is_some_and(|directory| directories.contains(directory))
+                })
             })
             .filter_map(|(id, document)| {
                 let contents = document.refresh()?;
@@ -1019,7 +1031,7 @@ mod tests {
         // The watcher reports paths in the canonical directories it watches.
         let directory = path.parent().unwrap().canonicalize().unwrap();
         registry
-            .refresh(&[directory.join(path.file_name().unwrap())])
+            .refresh(Some(&[directory.join(path.file_name().unwrap())]))
             .into_iter()
             .map(|change| (change.document_id, change.contents))
             .collect()
