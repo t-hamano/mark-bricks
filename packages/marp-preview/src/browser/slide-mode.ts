@@ -11,6 +11,10 @@ import type { SlideView } from './slide-view';
 const SLIDE_MODE_CLASS = 'is-slide-mode';
 const CURRENT_SLIDE_CLASS = 'is-current';
 
+// Elements inside a slide that keep their own click, such as a link.
+const INTERACTIVE_SELECTOR =
+	'a[href], button, input, select, textarea, summary, label, video, audio, [contenteditable]';
+
 export type SlideMode = {
 	isEnabled: () => boolean;
 	setEnabled: ( enabled: boolean ) => void;
@@ -43,7 +47,8 @@ function findMostVisibleSlide( slides: Element[] ): number {
 /**
  * Adds a slide mode, which presents the slides one at a time, starting from
  * the one most visible in the scrolling view, and lets the arrow, Page Up,
- * Page Down, Home and End keys and the wheel move between them. Leaving it
+ * Page Down, Home and End keys, the wheel and a click on the left or right
+ * half of the window move between them. Leaving it
  * scrolls back to the slide shown last. Outside the slide mode, the current
  * slide is the one most visible in the scrolling view. Only the current slide
  * takes focus with Tab, and the slide mode moves the focus along with it.
@@ -182,6 +187,60 @@ export function createSlideMode(
 		},
 		{ passive: true }
 	);
+
+	// Whether the press that the next click ends started with a list open,
+	// such as a pager's list of slides, which the press closes.
+	let pressedWithPopupOpen = false;
+	window.addEventListener(
+		'pointerdown',
+		() => {
+			pressedWithPopupOpen =
+				document.querySelector( '[data-popup-open]' ) !== null;
+		},
+		{ capture: true, passive: true }
+	);
+
+	window.addEventListener( 'click', ( event ) => {
+		if (
+			! enabled ||
+			pressedWithPopupOpen ||
+			event.button !== 0 ||
+			event.ctrlKey ||
+			event.metaKey ||
+			event.altKey ||
+			event.shiftKey ||
+			! ( event.target instanceof Element ) ||
+			// Leaves a drag that selects text as it is.
+			! (
+				event.target.ownerDocument.defaultView?.getSelection()
+					?.isCollapsed ?? true
+			)
+		) {
+			return;
+		}
+		const slides = view.getSlides();
+		const slide = slides[ current ];
+		const { target } = event;
+		// Takes clicks on the slide shown and on the space around it, but
+		// not on the controls over it, nor on a link in the slide.
+		const isOnSlide = !! slide?.contains( target );
+		const isAround =
+			target === document.documentElement ||
+			target === document.body ||
+			target === slide?.parentElement;
+		if (
+			( ! isOnSlide && ! isAround ) ||
+			target.closest( INTERACTIVE_SELECTOR )
+		) {
+			return;
+		}
+		// The left half goes back a slide, and the right half forward.
+		current = clampSlideIndex(
+			current + ( event.clientX < window.innerWidth / 2 ? -1 : 1 ),
+			slides.length
+		);
+		showCurrentSlide();
+	} );
 
 	window.addEventListener( 'keydown', ( event ) => {
 		if ( ! enabled || event.ctrlKey || event.metaKey || event.altKey ) {

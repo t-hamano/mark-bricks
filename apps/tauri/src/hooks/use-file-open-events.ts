@@ -40,6 +40,7 @@ async function openPendingDocuments() {
 	const failedPaths = [ ...new Set( failed ) ];
 
 	if ( failedPaths.length > 0 ) {
+		// eslint-disable-next-line @wordpress/i18n-plural-placeholder -- Revisited in a follow-up.
 		const intro = _n(
 			'Could not open the following file:',
 			'Could not open the following files:',

@@ -149,6 +149,52 @@ describe( 'createSlidePreview', () => {
 		expect( slides[ 1 ].ownerDocument.activeElement ).toBe( slides[ 1 ] );
 	} );
 
+	it( 'moves between the slides with a click on either half in the slide mode', async () => {
+		const preview = setup();
+		preview.render( renderSlides( DECK ) );
+		await nextFrame();
+		press( 'f' );
+
+		const slides =
+			document.querySelectorAll< SVGSVGElement >( '.marpit > svg' );
+		const click = ( target: Element, clientX: number ) =>
+			act( () => {
+				target.dispatchEvent(
+					new MouseEvent( 'click', { bubbles: true, clientX } )
+				);
+			} );
+		const isCurrent = ( index: number ) =>
+			slides[ index ].classList.contains( 'is-current' );
+
+		click( slides[ 0 ], window.innerWidth - 1 );
+		expect( isCurrent( 1 ) ).toBe( true );
+		click( document.body, 0 );
+		expect( isCurrent( 0 ) ).toBe( true );
+
+		// The controls over the slide keep their clicks.
+		const toolbar = document.querySelector( '.preview-toolbar' );
+		click( toolbar as Element, window.innerWidth - 1 );
+		expect( isCurrent( 0 ) ).toBe( true );
+	} );
+
+	it( 'leaves clicks alone outside the slide mode', async () => {
+		const preview = setup();
+		preview.render( renderSlides( DECK ) );
+		await nextFrame();
+
+		const slides =
+			document.querySelectorAll< SVGSVGElement >( '.marpit > svg' );
+		act( () => {
+			slides[ 0 ].dispatchEvent(
+				new MouseEvent( 'click', {
+					bubbles: true,
+					clientX: window.innerWidth - 1,
+				} )
+			);
+		} );
+		expect( slides[ 0 ].getAttribute( 'tabindex' ) ).toBe( '0' );
+	} );
+
 	it( 'toggles the slide mode with F and leaves it with Escape', () => {
 		const preview = setup();
 
