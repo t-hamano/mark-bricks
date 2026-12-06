@@ -13,6 +13,7 @@ import {
 	toAiMessages,
 	toUserText,
 	type Conversation,
+	type ConversationAction,
 	type DocumentSnapshot,
 } from './conversation';
 import { applyChange, buildMessageContext } from './document-context';
@@ -76,6 +77,42 @@ export function useAiChat( {
 		( () => DocumentSnapshot | undefined ) | null
 	>( null );
 
+	// Streamed text is added to the answer once per frame, instead of once
+	// for each piece the model sends, so a long answer renders less often.
+	const pendingTextRef = useRef( '' );
+	const frameRef = useRef< number | null >( null );
+	const discardText = useCallback( () => {
+		if ( frameRef.current !== null ) {
+			cancelAnimationFrame( frameRef.current );
+			frameRef.current = null;
+		}
+		pendingTextRef.current = '';
+	}, [] );
+	const flushText = useCallback( () => {
+		const text = pendingTextRef.current;
+		discardText();
+		if ( text ) {
+			dispatch( { type: 'APPEND_TEXT', text } );
+		}
+	}, [ discardText ] );
+	const appendText = useCallback(
+		( text: string ) => {
+			pendingTextRef.current += text;
+			if ( frameRef.current === null ) {
+				frameRef.current = requestAnimationFrame( flushText );
+			}
+		},
+		[ flushText ]
+	);
+	// Every other change comes after the text streamed before it.
+	const update = useCallback(
+		( action: ConversationAction ) => {
+			flushText();
+			dispatch( action );
+		},
+		[ flushText ]
+	);
+
 	const send = useCallback(
 		( text: string ) => {
 			const message = text.trim();
@@ -109,7 +146,7 @@ export function useAiChat( {
 					? undefined
 					: { editorMode: mode, document: seenDocument };
 			readDocumentRef.current = readDocument;
-			dispatch( {
+			update( {
 				type: 'START',
 				text: message,
 				context: messageContext,
@@ -130,15 +167,15 @@ export function useAiChat( {
 						return;
 					}
 					if ( event.type === 'text' ) {
-						dispatch( { type: 'APPEND_TEXT', text: event.text } );
+						appendText( event.text );
 						return;
 					}
 					if ( event.type === 'usage' ) {
-						dispatch( { type: 'USAGE', usage: event.usage } );
+						update( { type: 'USAGE', usage: event.usage } );
 						return;
 					}
 					if ( event.type === 'activity' ) {
-						dispatch( {
+						update( {
 							type: 'ACTIVITY',
 							activity: event.activity,
 						} );
@@ -167,7 +204,7 @@ export function useAiChat( {
 					// answer shows only the edit that changed the document,
 					// or that was dropped.
 					if ( result.status !== 'failed' ) {
-						dispatch( {
+						update( {
 							type: 'EDIT',
 							edit: event.edit,
 							applied: result.status === 'applied',
@@ -179,7 +216,7 @@ export function useAiChat( {
 				.then(
 					() => {
 						if ( isCurrent() ) {
-							dispatch( {
+							update( {
 								type: 'FINISH',
 								status: 'done',
 								documentAfter: readDocument(),
@@ -188,7 +225,7 @@ export function useAiChat( {
 					},
 					( error: unknown ) => {
 						if ( isCurrent() ) {
-							dispatch( {
+							update( {
 								type: 'FINISH',
 								status: 'error',
 								error:
@@ -205,7 +242,7 @@ export function useAiChat( {
 					}
 				} );
 		},
-		[ ai, createTarget ]
+		[ ai, createTarget, appendText, update ]
 	);
 
 	const stop = useCallback( () => {
@@ -215,19 +252,20 @@ export function useAiChat( {
 		}
 		controllerRef.current = null;
 		controller.abort();
-		dispatch( {
+		update( {
 			type: 'FINISH',
 			status: 'stopped',
 			documentAfter: readDocumentRef.current?.(),
 		} );
-	}, [] );
+	}, [ update ] );
 
 	const reset = useCallback( () => {
 		const controller = controllerRef.current;
 		controllerRef.current = null;
 		controller?.abort();
+		discardText();
 		dispatch( { type: 'RESET' } );
-	}, [] );
+	}, [ discardText ] );
 
 	// Abandon the answer when the editor closes, so its late edits do not
 	// reach a document that is gone.
@@ -236,8 +274,9 @@ export function useAiChat( {
 			const controller = controllerRef.current;
 			controllerRef.current = null;
 			controller?.abort();
+			discardText();
 		},
-		[]
+		[ discardText ]
 	);
 
 	const last = conversation.messages[ conversation.messages.length - 1 ];

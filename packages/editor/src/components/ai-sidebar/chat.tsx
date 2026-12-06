@@ -2,6 +2,7 @@
  * External dependencies
  */
 import {
+	memo,
 	useEffect,
 	useLayoutEffect,
 	useRef,
@@ -153,7 +154,13 @@ function AssistantMessage( { message }: { message: AssistantChatMessage } ) {
 	);
 }
 
-function Message( { message }: { message: ChatMessage } ) {
+// Messages are not changed in place, so only the answer that changed renders
+// again, and earlier answers keep their parsed Markdown.
+const Message = memo( function ChatMessageItem( {
+	message,
+}: {
+	message: ChatMessage;
+} ) {
 	if ( message.role === 'assistant' ) {
 		return <AssistantMessage message={ message } />;
 	}
@@ -162,7 +169,7 @@ function Message( { message }: { message: ChatMessage } ) {
 			<Text className="ai-chat__message-text">{ message.text }</Text>
 		</div>
 	);
-}
+} );
 
 type Props = {
 	ai: AiPlatform;
