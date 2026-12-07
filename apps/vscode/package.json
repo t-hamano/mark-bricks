@@ -255,7 +255,7 @@
 		"@vscode/vsce": "^4",
 		"esbuild": "^0.28.2",
 		"sass": "^1.108.2",
-		"typescript": "~6.0.3",
+		"typescript": "~7.0.2",
 		"vite": "^8.4.0",
 		"vitest": "^5.1.2",
 		"vscode-uri": "^3.2.0"
