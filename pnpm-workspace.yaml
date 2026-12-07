@@ -2,3 +2,36 @@ packages:
     - 'packages/*'
     - 'apps/*'
     - 'storybook'
+
+# Hoist all dependencies into the workspace-root node_modules (npm-style
+# layout). Required so the Storybook Vite builder can resolve
+# `storybook/internal/*` from its virtual modules, and to avoid
+# phantom-dependency breakage in @wordpress/* packages.
+shamefullyHoist: true
+
+overrides:
+    '@types/react': ^19.3.3
+    '@types/react-dom': ^19.3.0
+
+packageExtensions:
+    '@wp-blocks/make-pot':
+        dependencies:
+            minimatch: ^10
+
+# None of these build scripts are needed: they were already skipped under
+# pnpm 10. pnpm 11+ fails the install for packages not listed here.
+allowBuilds:
+    '@parcel/watcher': false
+    '@vscode/vsce-sign': false
+    '@wp-blocks/make-pot': false
+    esbuild: false
+    tree-sitter: false
+    tree-sitter-javascript: false
+    tree-sitter-php: false
+    tree-sitter-typescript: false
+
+# Keeps the pinned pnpm version out of pnpm-lock.yaml. Recording it makes the
+# lockfile two YAML documents, which GitHub's dependency graph cannot read
+# yet, so Dependabot alerts would stop. CI still installs the pinned version
+# through pnpm/action-setup.
+pmOnFail: ignore

@@ -46,6 +46,10 @@ updates:
       target-branch: main
       schedule:
           interval: weekly
+      # pnpm refuses packages published less than a day ago
+      # (minimumReleaseAge), so wait as long before proposing them.
+      cooldown:
+          default-days: 1
       groups:
           npm-minor-patch:
               update-types:
@@ -80,6 +84,8 @@ updates:
       multi-ecosystem-group: tauri
       patterns:
           - '@tauri-apps/*'
+      cooldown:
+          default-days: 1
       # Without an allow list, dependencies outside the patterns get their own
       # PRs and collide with the npm-minor-patch group.
       allow:

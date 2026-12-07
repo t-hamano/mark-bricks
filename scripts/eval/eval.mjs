@@ -34,6 +34,8 @@ const ROOT = path.resolve( import.meta.dirname, '../..' );
 
 /* eslint-disable no-console -- A command line script reports through the console. */
 // pnpm runs this script, and runs promptfoo with `pnpm dlx`, without a shell.
+// Since pnpm 12, `npm_execpath` is pnpm's native executable, not a script
+// for Node.js, so it is run directly.
 const pnpm = process.env.npm_execpath;
 if ( ! pnpm ) {
 	console.error( 'Run the evaluation with `pnpm eval`.' );
@@ -47,9 +49,8 @@ process.on( 'exit', () =>
 );
 
 const { status, error } = spawnSync(
-	process.execPath,
+	pnpm,
 	[
-		pnpm,
 		'dlx',
 		PROMPTFOO,
 		'eval',
