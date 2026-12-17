@@ -28,7 +28,7 @@ tauri-plugin-single-instance = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 same-file = "1"
-lopdf = { version = "0.47", default-features = false }
+lopdf = { version = "0.48", default-features = false }
 tokio = { version = "1", features = ["time", "macros", "sync"] }
 notify-debouncer-mini = "0.8"
 # Keeps the AI assistant's API key in the OS credential store.
