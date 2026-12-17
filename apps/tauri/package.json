@@ -54,7 +54,7 @@
 	"devDependencies": {
 		"@mark-bricks/fixtures": "workspace:*",
 		"@mark-bricks/i18n-tools": "workspace:*",
-		"@tauri-apps/cli": "^2.13.0",
+		"@tauri-apps/cli": "^2.13.1",
 		"@types/node": "^26.6.12",
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
