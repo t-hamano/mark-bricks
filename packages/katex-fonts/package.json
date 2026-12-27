@@ -19,7 +19,7 @@
 		"test:watch": "vitest"
 	},
 	"dependencies": {
-		"katex": "^0.19.2"
+		"katex": "^0.19.3"
 	},
 	"devDependencies": {
 		"vite": "^8.4.5",
