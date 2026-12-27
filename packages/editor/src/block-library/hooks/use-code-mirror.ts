@@ -1,12 +1,7 @@
 /**
  * External dependencies
  */
-import {
-	defaultKeymap,
-	history,
-	historyKeymap,
-	indentWithTab,
-} from '@codemirror/commands';
+import { defaultKeymap, indentWithTab } from '@codemirror/commands';
 import {
 	defaultHighlightStyle,
 	LanguageDescription,
@@ -197,8 +192,11 @@ export function useCodeMirror( {
 			parent,
 			state: EditorState.create( {
 				doc: normalize( text ),
+				// No history of its own: undo and redo go through the
+				// editor's history, whose shortcuts also handle the keys
+				// pressed here. With both, one press undid twice, and the
+				// two steps undid each other.
 				extensions: [
-					history(),
 					EditorView.lineWrapping,
 					...( placeholderText
 						? [ placeholder( placeholderText ) ]
@@ -212,7 +210,6 @@ export function useCodeMirror( {
 						{ key: 'ArrowDown', run: exitBlock( true ) },
 						indentWithTab,
 						...defaultKeymap,
-						...historyKeymap,
 					] ),
 					EditorView.domEventHandlers( {
 						copy: handleClipboard,
