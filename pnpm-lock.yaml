@@ -517,8 +517,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/roboto-mono':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.1
+        version: 6.0.1
       '@mark-bricks/katex-fonts':
         specifier: workspace:*
         version: link:../katex-fonts
@@ -1801,8 +1801,8 @@ packages:
   '@fontsource/lato@5.3.1':
     resolution: {integrity: sha512-3fCexcl0jgsXaKforqhq4OW8R+Fumi0hJMwQGFfbr6yOBWpKhv8HF5DeLnNMB2LKGbTnh8Mv2jvXIXSsEeZHGg==}
 
-  '@fontsource/roboto-mono@5.3.1':
-    resolution: {integrity: sha512-yjxz2b7hK2UgC+cL2GTslEH5lQwSiG9kjryGvUek1lySCq/3Z04k4CqDeho0CAEo/v9zGDXK7HFZ/F3tt47HsA==}
+  '@fontsource/roboto-mono@6.0.1':
+    resolution: {integrity: sha512-l18dybjEyAeyqQWxbzVDiC6Don80ZxyZhTY3uS3bxXjuRKnMII9YLbyfRpkxMl5z+ErXh7l3seqCtZHn4It6cA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -9206,7 +9206,7 @@ snapshots:
 
   '@fontsource/lato@5.3.1': {}
 
-  '@fontsource/roboto-mono@5.3.1': {}
+  '@fontsource/roboto-mono@6.0.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
