@@ -34,7 +34,7 @@
 	},
 	"dependencies": {
 		"@fontsource/lato": "^5.3.1",
-		"@fontsource/roboto-mono": "^5.3.1",
+		"@fontsource/roboto-mono": "^6.0.1",
 		"@mark-bricks/katex-fonts": "workspace:*",
 		"@marp-team/marp-core": "^4.4.0",
 		"@wordpress/element": "^10.3.0",
